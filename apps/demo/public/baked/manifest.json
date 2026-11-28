@@ -1,0 +1,336 @@
+{
+  "generator": "https://ambientcss.com/bake",
+  "prefix": "ambk",
+  "presets": [
+    {
+      "files": {
+        "both": {
+          "url": "/baked/studio.css",
+          "bytes": 21303
+        },
+        "light": {
+          "url": "/baked/studio-light.css",
+          "bytes": 14512
+        },
+        "dark": {
+          "url": "/baked/studio-dark.css",
+          "bytes": 14080
+        }
+      },
+      "id": "studio",
+      "label": "Studio",
+      "blurb": "Ambient's calibrated default: cool softbox key from the top-left, bright fill.",
+      "dark": "the softbox dimmed on a dark ground, coral lume.",
+      "tokens": {
+        "light": {
+          "surface": "#e2e2e9",
+          "text": "#383a4c",
+          "lume": "#363849"
+        },
+        "dark": {
+          "surface": "#1f2134",
+          "text": "#868bb6",
+          "lume": "#ffa07a"
+        }
+      },
+      "notes": "/baked/studio.md"
+    },
+    {
+      "files": {
+        "both": {
+          "url": "/baked/overhead.css",
+          "bytes": 20581
+        },
+        "light": {
+          "url": "/baked/overhead-light.css",
+          "bytes": 14127
+        },
+        "dark": {
+          "url": "/baked/overhead-dark.css",
+          "bytes": 13730
+        }
+      },
+      "id": "overhead",
+      "label": "Overhead office",
+      "blurb": "Neutral ceiling panels straight above; soft, short shadows.",
+      "dark": "after hours: panels at a fraction, cyan lume.",
+      "tokens": {
+        "light": {
+          "surface": "#e0e1e3",
+          "text": "#4d5156",
+          "lume": "#3c3f44"
+        },
+        "dark": {
+          "surface": "#272b31",
+          "text": "#929caa",
+          "lume": "#7adeff"
+        }
+      },
+      "notes": "/baked/overhead.md"
+    },
+    {
+      "files": {
+        "both": {
+          "url": "/baked/sun.css",
+          "bytes": 21585
+        },
+        "light": {
+          "url": "/baked/sun-light.css",
+          "bytes": 14653
+        },
+        "dark": {
+          "url": "/baked/sun-dark.css",
+          "bytes": 14198
+        }
+      },
+      "id": "sun",
+      "label": "Sun / moon",
+      "blurb": "Strong high sun, weak sky fill: deep, crisp shadows.",
+      "dark": "moonlight from the same angle: cold, almost no fill.",
+      "tokens": {
+        "light": {
+          "surface": "#dfddd6",
+          "text": "#39372d",
+          "lume": "#474438"
+        },
+        "dark": {
+          "surface": "#182238",
+          "text": "#778fc5",
+          "lume": "#7ac8ff"
+        }
+      },
+      "notes": "/baked/sun.md"
+    },
+    {
+      "files": {
+        "both": {
+          "url": "/baked/golden.css",
+          "bytes": 21522
+        },
+        "light": {
+          "url": "/baked/golden-light.css",
+          "bytes": 14613
+        },
+        "dark": {
+          "url": "/baked/golden-dark.css",
+          "bytes": 14182
+        }
+      },
+      "id": "golden",
+      "label": "Golden hour / dusk",
+      "blurb": "Low warm sun from the right, amber cast.",
+      "dark": "the last of the sun: low amber, amber lume.",
+      "tokens": {
+        "light": {
+          "surface": "#ebdac9",
+          "text": "#553b20",
+          "lume": "#5c4023"
+        },
+        "dark": {
+          "surface": "#36271c",
+          "text": "#bd9a7f",
+          "lume": "#ffc17a"
+        }
+      },
+      "notes": "/baked/golden.md"
+    },
+    {
+      "files": {
+        "both": {
+          "url": "/baked/overcast.css",
+          "bytes": 21425
+        },
+        "light": {
+          "url": "/baked/overcast-light.css",
+          "bytes": 14572
+        },
+        "dark": {
+          "url": "/baked/overcast-dark.css",
+          "bytes": 14123
+        }
+      },
+      "id": "overcast",
+      "label": "Overcast",
+      "blurb": "Diffuse blue-grey sky: fill nearly equals key, barely-there shadows.",
+      "dark": "a rainy evening: dim and even, teal lume.",
+      "tokens": {
+        "light": {
+          "surface": "#ccd4dc",
+          "text": "#566a7b",
+          "lume": "#34414b"
+        },
+        "dark": {
+          "surface": "#28333c",
+          "text": "#879caf",
+          "lume": "#94fcff"
+        }
+      },
+      "notes": "/baked/overcast.md"
+    },
+    {
+      "files": {
+        "both": {
+          "url": "/baked/desk.css",
+          "bytes": 21267
+        },
+        "light": {
+          "url": "/baked/desk-light.css",
+          "bytes": 14513
+        },
+        "dark": {
+          "url": "/baked/desk-dark.css",
+          "bytes": 14039
+        }
+      },
+      "id": "desk",
+      "label": "Desk lamp",
+      "blurb": "Warm lamp at the top-left in a bright room.",
+      "dark": "the same lamp in a dark room: high contrast, warm lume.",
+      "tokens": {
+        "light": {
+          "surface": "#e2d8c9",
+          "text": "#604e34",
+          "lume": "#53442d"
+        },
+        "dark": {
+          "surface": "#372c1b",
+          "text": "#bda279",
+          "lume": "#ffc991"
+        }
+      },
+      "notes": "/baked/desk.md"
+    }
+  ],
+  "classes": [
+    {
+      "name": "surface",
+      "selector": ".ambk-surface",
+      "description": "flat lit surface, paper-thin sheet, resting on the surface"
+    },
+    {
+      "name": "card",
+      "selector": ".ambk-card",
+      "description": "flat lit surface, paper-thin sheet, lifted 8px"
+    },
+    {
+      "name": "card-e0",
+      "selector": ".ambk-card-e0",
+      "description": "flat lit surface, paper-thin sheet, resting on the surface"
+    },
+    {
+      "name": "card-e2",
+      "selector": ".ambk-card-e2",
+      "description": "flat lit surface, paper-thin sheet, lifted 16px"
+    },
+    {
+      "name": "card-e3",
+      "selector": ".ambk-card-e3",
+      "description": "flat lit surface, paper-thin sheet, lifted 24px"
+    },
+    {
+      "name": "panel",
+      "selector": ".ambk-panel",
+      "description": "flat lit surface, rounded (filleted) edge, 4.5mm slab, resting on the surface"
+    },
+    {
+      "name": "button",
+      "selector": ".ambk-button",
+      "description": "flat lit surface, chamfered edge, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface"
+    },
+    {
+      "name": "key",
+      "selector": ".ambk-key",
+      "description": "flat lit surface, rounded (filleted) edge, glossy, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface"
+    },
+    {
+      "name": "well",
+      "selector": ".ambk-well",
+      "description": "recessed groove / well, 4.5mm deep, resting on the surface"
+    },
+    {
+      "name": "knob",
+      "selector": ".ambk-knob",
+      "description": "convex (domed) face, deep fillet, 9mm body, resting on the surface"
+    },
+    {
+      "name": "dish",
+      "selector": ".ambk-dish",
+      "description": "concave (dished) face, chamfered edge, 4.5mm slab, resting on the surface"
+    },
+    {
+      "name": "glass",
+      "selector": ".ambk-glass",
+      "description": "no fill (transparent), frosted glass (put it over content), 4.5mm slab, lifted 8px"
+    },
+    {
+      "name": "metal",
+      "selector": ".ambk-metal",
+      "description": "flat lit surface, chamfered edge, brushed metal, 4.5mm slab, resting on the surface"
+    },
+    {
+      "name": "rubber",
+      "selector": ".ambk-rubber",
+      "description": "flat lit surface, rounded (filleted) edge, bead-blasted rubber, 4.5mm slab, resting on the surface"
+    },
+    {
+      "name": "led",
+      "selector": ".ambk-led",
+      "description": "flat lit surface, paper-thin sheet, emissive glow halo instead of a shadow"
+    },
+    {
+      "name": "elevation-1",
+      "selector": ".ambk-elevation-1",
+      "description": "shadow only, no fill: paper-thin sheet, lifted 8px"
+    },
+    {
+      "name": "elevation-2",
+      "selector": ".ambk-elevation-2",
+      "description": "shadow only, no fill: paper-thin sheet, lifted 16px"
+    },
+    {
+      "name": "elevation-3",
+      "selector": ".ambk-elevation-3",
+      "description": "shadow only, no fill: paper-thin sheet, lifted 24px"
+    },
+    {
+      "name": "thickness-1",
+      "selector": ".ambk-thickness-1",
+      "description": "shadow only, no fill: 4.5mm body, resting on the surface"
+    },
+    {
+      "name": "thickness-2",
+      "selector": ".ambk-thickness-2",
+      "description": "shadow only, no fill: 9mm body, resting on the surface"
+    },
+    {
+      "name": "elevation-1 thickness-1",
+      "selector": ".ambk-elevation-1.ambk-thickness-1",
+      "description": "shadow only, no fill: 4.5mm body, lifted 8px"
+    },
+    {
+      "name": "elevation-1 thickness-2",
+      "selector": ".ambk-elevation-1.ambk-thickness-2",
+      "description": "shadow only, no fill: 9mm body, lifted 8px"
+    },
+    {
+      "name": "elevation-2 thickness-1",
+      "selector": ".ambk-elevation-2.ambk-thickness-1",
+      "description": "shadow only, no fill: 4.5mm body, lifted 16px"
+    },
+    {
+      "name": "elevation-2 thickness-2",
+      "selector": ".ambk-elevation-2.ambk-thickness-2",
+      "description": "shadow only, no fill: 9mm body, lifted 16px"
+    },
+    {
+      "name": "elevation-3 thickness-1",
+      "selector": ".ambk-elevation-3.ambk-thickness-1",
+      "description": "shadow only, no fill: 4.5mm body, lifted 24px"
+    },
+    {
+      "name": "elevation-3 thickness-2",
+      "selector": ".ambk-elevation-3.ambk-thickness-2",
+      "description": "shadow only, no fill: 9mm body, lifted 24px"
+    }
+  ]
+}

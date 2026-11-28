@@ -1,0 +1,360 @@
+/* Ambient CSS, baked — static, no custom properties to set.
+   light "Studio" (dark): x -1, y -1, key 0.3, fill 0.06, hue 234, saturation 25%, lume hue 17, albedo #5a5a5a
+   Classes:
+   .ambk-surface — flat lit surface, paper-thin sheet, resting on the surface
+   .ambk-card — flat lit surface, paper-thin sheet, lifted 8px
+   .ambk-card-e0 — flat lit surface, paper-thin sheet, resting on the surface
+   .ambk-card-e2 — flat lit surface, paper-thin sheet, lifted 16px
+   .ambk-card-e3 — flat lit surface, paper-thin sheet, lifted 24px
+   .ambk-panel — flat lit surface, rounded (filleted) edge, 4.5mm slab, resting on the surface
+   .ambk-button — flat lit surface, chamfered edge, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface
+   .ambk-key — flat lit surface, rounded (filleted) edge, glossy, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface
+   .ambk-well — recessed groove / well, 4.5mm deep, resting on the surface
+   .ambk-knob — convex (domed) face, deep fillet, 9mm body, resting on the surface
+   .ambk-dish — concave (dished) face, chamfered edge, 4.5mm slab, resting on the surface
+   .ambk-glass — no fill (transparent), frosted glass (put it over content), 4.5mm slab, lifted 8px
+   .ambk-metal — flat lit surface, chamfered edge, brushed metal, 4.5mm slab, resting on the surface
+   .ambk-rubber — flat lit surface, rounded (filleted) edge, bead-blasted rubber, 4.5mm slab, resting on the surface
+   .ambk-led — flat lit surface, paper-thin sheet, emissive glow halo instead of a shadow
+   .ambk-elevation-1 — shadow only, no fill: paper-thin sheet, lifted 8px
+   .ambk-elevation-2 — shadow only, no fill: paper-thin sheet, lifted 16px
+   .ambk-elevation-3 — shadow only, no fill: paper-thin sheet, lifted 24px
+   .ambk-thickness-1 — shadow only, no fill: 4.5mm body, resting on the surface
+   .ambk-thickness-2 — shadow only, no fill: 9mm body, resting on the surface
+   .ambk-elevation-1.ambk-thickness-1 — shadow only, no fill: 4.5mm body, lifted 8px
+   .ambk-elevation-1.ambk-thickness-2 — shadow only, no fill: 9mm body, lifted 8px
+   .ambk-elevation-2.ambk-thickness-1 — shadow only, no fill: 4.5mm body, lifted 16px
+   .ambk-elevation-2.ambk-thickness-2 — shadow only, no fill: 9mm body, lifted 16px
+   .ambk-elevation-3.ambk-thickness-1 — shadow only, no fill: 4.5mm body, lifted 24px
+   .ambk-elevation-3.ambk-thickness-2 — shadow only, no fill: 9mm body, lifted 24px
+*/
+
+:root {
+  color-scheme: dark;
+  --ambk-surface: #1f2134;
+  --ambk-text: #868bb6;
+  --ambk-lume: #ffa07a;
+}
+
+.ambk-surface {
+  background-color: #1f2134;
+}
+
+.ambk-card {
+  border-radius: 12px;
+  background-color: #1f2134;
+  box-shadow: #00000052 6.8px 6.8px 4.8px 0.8px;
+}
+
+.ambk-card-e0 {
+  border-radius: 12px;
+  background-color: #1f2134;
+}
+
+.ambk-card-e2 {
+  border-radius: 12px;
+  background-color: #1f2134;
+  box-shadow: #0000003f 13.6px 13.6px 9.6px 0.8px;
+}
+
+.ambk-card-e3 {
+  border-radius: 12px;
+  background-color: #1f2134;
+  box-shadow: #0000002b 20.4px 20.4px 14.4px 0.8px;
+}
+
+.ambk-panel {
+  border-radius: 12px;
+  background-color: #1f2134;
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #0000005b -1.4px -1.4px 2px 0px inset;
+}
+
+.ambk-button {
+  border-radius: 8px;
+  background-color: #1f2134;
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #00000049 -1px -1px 0px 0px inset;
+  transition: box-shadow .2s ease;
+}
+
+.ambk-button:hover {
+  box-shadow:
+    #00000052 10.6px 10.6px 7.5px 0.8px,
+    #0000000b 9.65px 9.65px 6.8px 0.9px,
+    #0000000b 8.7px 8.7px 6.15px 0.6px,
+    #0000000b 7.75px 7.75px 5.5px 0.3px,
+    #00000049 -1px -1px 0px 0px inset;
+}
+
+.ambk-button:active {
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #00000049 -1px -1px 0px 0px inset;
+}
+
+.ambk-key {
+  border-radius: 10px;
+  background-color: #1f2134;
+  background-image:
+    linear-gradient(135deg, #ffffff19 0%, #fff0 10%, #fff0 24%, #ffffff52 30%, #fff0 36%, #fff0 100%),
+    linear-gradient(#ffffff03 0%, #fff0 45%, #0000 60%, #00000002 100%);
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #0000005b -1.4px -1.4px 2px 0px inset;
+  filter: brightness(1.04) contrast(1.01);
+  transition: box-shadow .2s ease;
+}
+
+.ambk-key:hover {
+  box-shadow:
+    #00000052 10.6px 10.6px 7.5px 0.8px,
+    #0000000b 9.65px 9.65px 6.8px 0.9px,
+    #0000000b 8.7px 8.7px 6.15px 0.6px,
+    #0000000b 7.75px 7.75px 5.5px 0.3px,
+    #0000005b -1.4px -1.4px 2px 0px inset;
+}
+
+.ambk-key:active {
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #0000005b -1.4px -1.4px 2px 0px inset;
+}
+
+.ambk-well {
+  border-radius: 8px;
+  background-color: #202235;
+  box-shadow: #0000005e 3.6px 3.6px 2.7px 0px inset;
+}
+
+.ambk-knob {
+  border-radius: 9999px;
+  background-image: linear-gradient(#282b43 0%, #222539 35%, #1f2134 50%, #1d1e30 65%, #171826 100%);
+  box-shadow:
+    #00000042 7.6px 7.6px 5.4px 0.8px,
+    #00000016 5.7px 5.7px 4px 1.8px,
+    #00000016 3.8px 3.8px 2.7px 1.2px,
+    #00000016 1.9px 1.9px 1.4px 0.6px,
+    #0000005b -2.8px -2.8px 2px 0px inset;
+}
+
+.ambk-dish {
+  border-radius: 9999px;
+  background-image: linear-gradient(#171826 0%, #1d1e30 35%, #1f2134 50%, #222539 65%, #282b43 100%);
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #00000049 -1px -1px 0px 0px inset;
+}
+
+:where(.ambk-glass),
+:where(.ambk-metal),
+:where(.ambk-rubber) {
+  position: relative;
+}
+
+.ambk-glass {
+  border-radius: 16px;
+  inset: 0px;
+  -webkit-backdrop-filter: blur(2.14px);
+  backdrop-filter: blur(2.14px);
+  background-color: #6369a23b;
+  background-image:
+    linear-gradient(to left, #ffffff1b 0px, #ffffff2d 0.75px, #ffffff19 1.75px, #0000 3.5px),
+    linear-gradient(to top, #ffffff1b 0px, #ffffff2d 0.75px, #ffffff19 1.75px, #0000 3.5px);
+  box-shadow:
+    #00000014 10.6px 10.6px 7.5px 0.8px,
+    #00000003 9.65px 9.65px 6.8px 0.9px,
+    #00000003 8.7px 8.7px 6.15px 0.6px,
+    #00000003 7.75px 7.75px 5.5px 0.3px;
+  isolation: isolate;
+}
+
+.ambk-glass::after {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  border-style: solid;
+  border-width: 4px;
+  border-color: #0000000f #0000003d #0000003d #0000000f;
+  box-shadow: #0000000f 0px 0px 11px 0px;
+  filter: blur(2.6px);
+  pointer-events: none;
+  translate: 10.28px 10.28px;
+  z-index: -1;
+}
+
+.ambk-metal {
+  border-radius: 6px;
+  inset: 0px;
+  overflow: hidden;
+  background-color: #1f2134;
+  background-image: linear-gradient(#fff0 0%, #fff0 -30%, #ffffff13 12%, #fff0 54%, #fff0 100%);
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #00000049 -1px -1px 0px 0px inset;
+  isolation: isolate;
+}
+
+.ambk-metal::before {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.015625%200.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23t)%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 512px;
+  mix-blend-mode: screen;
+  opacity: 0.176;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-metal::after {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.015625%200.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23t)%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 512px;
+  mix-blend-mode: multiply;
+  opacity: 0.176;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-rubber {
+  border-radius: 12px;
+  inset: 0px;
+  overflow: hidden;
+  background-color: #1f2134;
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px,
+    #0000005b -1.4px -1.4px 2px 0px inset;
+  isolation: isolate;
+}
+
+.ambk-rubber::before {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%200.9%22%20numOctaves%3D%222%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 96px;
+  mix-blend-mode: screen;
+  opacity: 0.355;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-rubber::after {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%200.9%22%20numOctaves%3D%222%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 96px;
+  mix-blend-mode: multiply;
+  opacity: 0.355;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-led {
+  border-radius: 9999px;
+  background-color: #1f2134;
+  box-shadow: #ffa07a 0px 0px 6.2px 0px;
+}
+
+.ambk-elevation-1 {
+  box-shadow: #00000052 6.8px 6.8px 4.8px 0.8px;
+}
+
+.ambk-elevation-2 {
+  box-shadow: #0000003f 13.6px 13.6px 9.6px 0.8px;
+}
+
+.ambk-elevation-3 {
+  box-shadow: #0000002b 20.4px 20.4px 14.4px 0.8px;
+}
+
+.ambk-thickness-1 {
+  box-shadow:
+    #00000042 3.8px 3.8px 2.7px 0.8px,
+    #0001 2.85px 2.85px 2px 0.9px,
+    #0001 1.9px 1.9px 1.35px 0.6px,
+    #0001 0.95px 0.95px 0.7px 0.3px;
+}
+
+.ambk-thickness-2 {
+  box-shadow:
+    #00000042 7.6px 7.6px 5.4px 0.8px,
+    #00000016 5.7px 5.7px 4px 1.8px,
+    #00000016 3.8px 3.8px 2.7px 1.2px,
+    #00000016 1.9px 1.9px 1.4px 0.6px;
+}
+
+.ambk-elevation-1.ambk-thickness-1 {
+  box-shadow:
+    #00000052 10.6px 10.6px 7.5px 0.8px,
+    #0000000b 9.65px 9.65px 6.8px 0.9px,
+    #0000000b 8.7px 8.7px 6.15px 0.6px,
+    #0000000b 7.75px 7.75px 5.5px 0.3px;
+}
+
+.ambk-elevation-1.ambk-thickness-2 {
+  box-shadow:
+    #00000052 14.4px 14.4px 10.2px 0.8px,
+    #0000000f 12.5px 12.5px 8.8px 1.8px,
+    #0000000f 10.6px 10.6px 7.5px 1.2px,
+    #0000000f 8.7px 8.7px 6.2px 0.6px;
+}
+
+.ambk-elevation-2.ambk-thickness-1 {
+  box-shadow:
+    #0000003f 17.4px 17.4px 12.3px 0.8px,
+    #00000006 16.45px 16.45px 11.6px 0.9px,
+    #00000006 15.5px 15.5px 10.95px 0.6px,
+    #00000006 14.55px 14.55px 10.3px 0.3px;
+}
+
+.ambk-elevation-2.ambk-thickness-2 {
+  box-shadow:
+    #0000003f 21.2px 21.2px 15px 0.8px,
+    #00000007 19.3px 19.3px 13.6px 1.8px,
+    #00000007 17.4px 17.4px 12.3px 1.2px,
+    #00000007 15.5px 15.5px 11px 0.6px;
+}
+
+.ambk-elevation-3.ambk-thickness-1 {
+  box-shadow: #0000002b 24.2px 24.2px 17.1px 0.8px;
+}
+
+.ambk-elevation-3.ambk-thickness-2 {
+  box-shadow: #0000002b 28px 28px 19.8px 0.8px;
+}

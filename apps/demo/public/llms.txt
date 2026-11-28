@@ -1,0 +1,7 @@
+# Ambient CSS
+
+> Physically based lighting for CSS: shadows, edges, materials and glows that respond to one global light.
+
+- [Baked stylesheets for AI agents](https://ambientcss.com/baked/llms.txt): static, ready-to-link CSS for six lighting environments (light, dark or both), with one class per surface and usage rules. Start here if you are building a UI and want realistic shadows without a dependency.
+- [Bake](https://ambientcss.com/bake): compile a custom light, set of surfaces and dark-mode switch to static CSS.
+- [Documentation](https://kikkupico.github.io/ambientcss/): the full, dynamic library (`@ambientcss/css`, `@ambientcss/components`).

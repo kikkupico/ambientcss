@@ -13,7 +13,7 @@
    Because the measurement IS the stylesheet, the output cannot drift from
    ambient.css: rebuild this app and it bakes whatever the source says. */
 
-import { ambientClasses, type Level, type Light, type Recipe, type Settings } from "./model";
+import { ambientClasses, basicRecipes, classList, expandRecipes, selectorOf, type Level, type Light, type Mode, type Recipe, type Settings } from "./model";
 
 type Part = Record<string, string>;
 export type Snap = { host: Part; before: Part | null; after: Part | null };
@@ -317,6 +317,10 @@ class Frame {
     return f;
   }
 
+  setRootClass(cls: string) {
+    this.doc.documentElement.className = cls;
+  }
+
   setCss(css: string) {
     this.doc.getElementById("css")!.textContent = css;
     this.refreshBaseline();
@@ -328,6 +332,7 @@ class Frame {
       `--amb-key-light-intensity:${light.key}`, `--amb-fill-light-intensity:${light.fill}`,
       `--amb-light-hue:${light.hue}`, `--amb-light-saturation:${light.sat}%`,
     ];
+    d.push(`--amb-lume-hue:${light.lume ?? 17}`);
     if (light.albedo.trim()) d.push(`--amb-albedo:${light.albedo.trim()}`);
     this.doc.getElementById("light")!.textContent = `:root{${d.join(";")}}`;
     this.refreshBaseline();
@@ -491,16 +496,40 @@ const prettyValue = (k: string, v: string) => {
 
 /* ------------------------------------------------------------------ API */
 
+type Tokens = { surface: string; text: string; lume: string };
+type StateName = "base" | "hover" | "active";
+
+/** One environment, measured: every recipe's snapshots under that light. */
+export type ModeBake = {
+  mode: Mode;
+  light: Light;
+  snaps: Record<string, Snap>;
+  states: Record<string, StateSnaps>;
+  tokens: Tokens;
+};
+
 export type BakeResult = {
   css: string;
   notes: string;
   bytes: number;
-  snaps: Record<string, Snap>;
-  states: Record<string, StateSnaps>;
-  tokens: { surface: string; text: string; lume: string };
+  /** The recipes actually baked: the person's, plus their -e / -t siblings. */
+  recipes: Recipe[];
+  modes: ModeBake[];
+  /** One line per environment, for headers and notes. */
+  lightLines: string[];
 };
 
 export type Mismatch = { recipe: string; part: PartName; prop: string; expected: string | undefined; got: string | undefined };
+
+/** What each emitted rule declares, per recipe / state / part, so a later
+    layer (the dark block) can work out what it must restate over it. */
+type Declared = Record<StateName, Partial<Record<PartName, Part>>>;
+
+export const DARK_MEDIA = "@media (prefers-color-scheme: dark)";
+const DARK_MEDIA_RE = /@media \(prefers-color-scheme: ?dark\)/g;
+
+const stateSnap = (b: ModeBake, id: string, st: StateName): Snap | null =>
+  st === "base" ? b.snaps[id]! : b.states[id]![st];
 
 export class Baker {
   private constructor(private probe: Frame, private check: Frame, readonly ambientCss: string) {}
@@ -510,87 +539,192 @@ export class Baker {
     return new Baker(probe, check, ambientCss);
   }
 
-  bake(s: Settings, describe: (r: Recipe) => string, lightLabel: string): BakeResult {
-    this.probe.setLight(s.light);
-    const pre = s.prefix.trim() || "bk";
-    const rules: Rule[] = [];
+  private measure(mode: Mode, light: Light, recipes: Recipe[]): ModeBake {
+    this.probe.setLight(light);
     const snaps: Record<string, Snap> = {};
     const states: Record<string, StateSnaps> = {};
+    for (const r of recipes) {
+      // shadows are pruned jointly below, across states AND modes
+      const at = (lvl: Level) => this.probe.snap(ambientClasses(r, lvl).join(" "), r.radius, false);
+      snaps[r.id] = at(r.elevation);
+      states[r.id] = { hover: r.hover !== null ? at(r.hover) : null, active: r.active !== null ? at(r.active) : null };
+    }
     const tokens = {
       surface: this.probe.token("var(--amb-lit)"),
       text: this.probe.token("var(--amb-label)"),
       lume: this.probe.token("var(--amb-lume)"),
     };
-    if (s.tokens)
-      rules.push({
-        sel: [":root"],
-        decls: [
-          [`--${pre}-surface`, tokens.surface],
-          [`--${pre}-text`, tokens.text],
-          [`--${pre}-lume`, tokens.lume],
-        ],
-      });
+    return { mode, light, snaps, states, tokens };
+  }
 
-    for (const r of s.recipes) {
-      const cls = `.${pre}-${r.name}`;
-      const hasStates = r.hover !== null || r.active !== null;
-      const at = (lvl: Level) => this.probe.snap(ambientClasses(r, lvl).join(" "), r.radius, !hasStates);
-      const snap = at(r.elevation);
-      const hover = r.hover !== null ? at(r.hover) : null;
-      const active = r.active !== null ? at(r.active) : null;
-      if (hasStates) this.jointPrune([snap, hover, active].filter((x): x is Snap => !!x));
-      snaps[r.id] = snap;
-      states[r.id] = { hover, active };
+  bake(s: Settings, describe: (r: Recipe) => string, labels: Record<Mode, string>): BakeResult {
+    const pre = s.prefix.trim() || "ambk";
+    const recipes = [...expandRecipes(s.recipes), ...basicRecipes(s.basics)];
+    const modeList: Mode[] = s.mode === "both" ? ["light", "dark"] : [s.mode];
+    const modes = modeList.map((m) => this.measure(m, s[m], recipes));
+    for (const r of recipes)
+      this.jointPrune(
+        modes.flatMap((b) => [b.snaps[r.id]!, b.states[r.id]!.hover, b.states[r.id]!.active]).filter((x): x is Snap => !!x)
+      );
 
-      // ambient positions material hosts at ZERO specificity (:where), so a
-      // host that positions itself keeps its own; keep that in the output
-      const host = { ...snap.host };
-      const pos = host["position"];
-      delete host["position"];
-      if (pos) rules.push({ sel: [`:where(${cls})`], decls: [["position", pos]] });
+    const both = modes.length === 2;
+    const first = modes[0]!;
+    const rules: Rule[] = [];
+    const root: Decl[] = [];
+    if (both) root.push(["color-scheme", s.darkTrigger === "media" ? "light dark" : "light"]);
+    else if (first.mode === "dark") root.push(["color-scheme", "dark"]);
+    if (s.tokens) root.push(...tokenDecls(pre, first.tokens));
+    if (root.length) rules.push({ sel: [":root"], decls: root });
 
-      const hostDecls = printPart(host, null);
-      const stateRules: Rule[] = [];
-      const changed = new Set<string>();
-      // :active is pressed WHILE hovered on a pointer, and without hover on
-      // touch, so it must restate whatever differs from either
-      const seq: [string, Snap | null, Snap[]][] = [
-        ["hover", hover, [snap]],
-        ["active", active, hover ? [snap, hover] : [snap]],
-      ];
-      for (const [state, ss, refs] of seq) {
-        if (!ss) continue;
-        for (const p of PARTS) {
-          const d = this.stateDelta(p, refs.map((x) => x[p]), ss[p]);
-          if (!d) continue;
-          delete d["position"];
-          if (p === "host") Object.keys(d).forEach((k) => changed.add(k));
-          if (Object.keys(d).length)
-            stateRules.push({ sel: [`${cls}:${state}${p === "host" ? "" : "::" + p}`], decls: printPart(d, null) });
-        }
-      }
-      if (changed.size) {
-        const props = [...changed].filter((k) => k === "box-shadow" || k === "backdrop-filter" || k.startsWith("background"));
-        if (props.length) hostDecls.push(["transition", props.map((k) => `${k} .2s ease`).join(", ")]);
-      }
-      rules.push({ sel: [cls], decls: hostDecls });
-      for (const p of ["before", "after"] as const) {
-        if (snap[p]) rules.push({ sel: [`${cls}::${p}`], decls: printPart(snap[p]!, snap.host) });
-      }
-      rules.push(...stateRules);
+    const declared: Record<string, Declared> = {};
+    for (const r of recipes) rules.push(...this.baseRules(r, selectorOf(pre, r), first, (declared[r.id] = { base: {}, hover: {}, active: {} })));
+
+    let body = printRules(rules, s.minify);
+    if (both) {
+      const dark = modes[1]!;
+      const dRules: Rule[] = [];
+      const dRoot: Decl[] = [];
+      if (s.darkTrigger === "class") dRoot.push(["color-scheme", "dark"]);
+      if (s.tokens) dRoot.push(...tokenDecls(pre, dark.tokens));
+      const cls = s.darkClass.trim().replace(/^\./, "") || "dark";
+      if (dRoot.length) dRules.push({ sel: [s.darkTrigger === "media" ? ":root" : `.${cls}`], decls: dRoot });
+      for (const r of recipes) dRules.push(...this.overRules(r, selectorOf(pre, r), first, dark, declared[r.id]!));
+      if (s.darkTrigger === "class")
+        for (const r of dRules) if (r.sel[0] !== `.${cls}`) r.sel = r.sel.map((x) => `:where(.${cls}) ${x}`);
+      const inner = printRules(dRules, s.minify);
+      if (inner)
+        body +=
+          s.darkTrigger === "class"
+            ? (s.minify ? "" : "\n\n/* dark */\n") + inner
+            : s.minify
+              ? `${DARK_MEDIA.replace(": ", ":")}{${inner}}`
+              : `\n\n${DARK_MEDIA} {\n${inner.replace(/^(?=.)/gm, "  ")}\n}`;
     }
 
-    const body = printRules(rules, s.minify);
-    const L = s.light;
-    const lightLine = `light ${lightLabel}: x ${L.x}, y ${L.y}, key ${L.key}, fill ${L.fill}, hue ${L.hue}, saturation ${L.sat}%${L.albedo.trim() ? `, albedo ${L.albedo.trim()}` : ""}`;
+    const lightLine = (b: ModeBake) => {
+      const L = b.light;
+      return `${both ? `${b.mode} mode — ` : ""}light ${labels[b.mode]}: x ${L.x}, y ${L.y}, key ${L.key}, fill ${L.fill}, hue ${L.hue}, saturation ${L.sat}%, lume hue ${L.lume}${L.albedo.trim() ? `, albedo ${L.albedo.trim()}` : ""}`;
+    };
+    const lines = modes.map(lightLine);
+    const sw = both
+      ? s.darkTrigger === "media"
+        ? `   Dark follows the OS setting (prefers-color-scheme).\n`
+        : `   Dark applies inside any element with class="${s.darkClass.replace(/^\./, "") || "dark"}" (e.g. on <html>).\n`
+      : "";
     const header = s.minify
-      ? `/* ambient css, baked — ${lightLine} */\n`
-      : `/* Ambient CSS, baked for ONE light — static, no custom properties to set.\n   ${lightLine}\n   Classes:\n${s.recipes
-          .map((r) => `   .${pre}-${r.name} — ${describe(r)}`)
+      ? `/* ambient css, baked — ${lines.join(" | ")} */\n`
+      : `/* Ambient CSS, baked — static, no custom properties to set.\n${lines.map((l) => `   ${l}\n`).join("")}${sw}   Classes:\n${recipes
+          .map((r) => `   ${selectorOf(pre, r)} — ${describe(r)}`)
           .join("\n")}\n*/\n\n`;
     const css = header + body + "\n";
-    const notes = agentNotes(s, pre, describe, lightLine, tokens);
-    return { css, notes, bytes: new Blob([css]).size, snaps, states, tokens };
+    const notes = agentNotes(s, pre, recipes, describe, lines, modes);
+    return { css, notes, bytes: new Blob([css]).size, recipes, modes, lightLines: lines };
+  }
+
+  /** The first (or only) environment: complete rules, plus :hover / :active deltas. */
+  private baseRules(r: Recipe, cls: string, b: ModeBake, dec: Declared): Rule[] {
+    const rules: Rule[] = [];
+    const snap = b.snaps[r.id]!;
+    const { hover, active } = b.states[r.id]!;
+    // ambient positions material hosts at ZERO specificity (:where), so a
+    // host that positions itself keeps its own; keep that in the output
+    const host = { ...snap.host };
+    const pos = host["position"];
+    delete host["position"];
+    if (pos) rules.push({ sel: [`:where(${cls})`], decls: [["position", pos]] });
+    dec.base.host = host;
+
+    const hostDecls = printPart(host, null);
+    const stateRules: Rule[] = [];
+    const changed = new Set<string>();
+    // :active is pressed WHILE hovered on a pointer, and without hover on
+    // touch, so it must restate whatever differs from either
+    const seq: [StateName, Snap | null, Snap[]][] = [
+      ["hover", hover, [snap]],
+      ["active", active, hover ? [snap, hover] : [snap]],
+    ];
+    for (const [state, ss, refs] of seq) {
+      if (!ss) continue;
+      for (const p of PARTS) {
+        const d = this.stateDelta(p, refs.map((x) => x[p]), ss[p]);
+        if (!d) continue;
+        delete d["position"];
+        if (p === "host") Object.keys(d).forEach((k) => changed.add(k));
+        if (Object.keys(d).length) {
+          dec[state][p] = d;
+          stateRules.push({ sel: [`${cls}:${state}${p === "host" ? "" : "::" + p}`], decls: printPart(d, null) });
+        }
+      }
+    }
+    if (changed.size) {
+      const props = Array.from(changed).filter((k) => k === "box-shadow" || k === "backdrop-filter" || k.startsWith("background"));
+      if (props.length) hostDecls.push(["transition", props.map((k) => `${k} .2s ease`).join(", ")]);
+    }
+    rules.push({ sel: [cls], decls: hostDecls });
+    for (const p of ["before", "after"] as const) {
+      if (snap[p]) {
+        dec.base[p] = snap[p]!;
+        rules.push({ sel: [`${cls}::${p}`], decls: printPart(snap[p]!, snap.host) });
+      }
+    }
+    rules.push(...stateRules);
+    return rules;
+  }
+
+  /** The dark layer, printed AFTER every light rule at the same specificity
+      (inside a media query, or behind a zero-specificity :where(.dark)).
+      Each dark rule restates exactly what the cascade would otherwise get
+      wrong in its own state: for a key, the value that would win without it
+      is the highest-specificity, latest rule already emitted that declares
+      it — note a light :hover (0,2,0) beats a dark base rule (0,1,0), so the
+      dark :hover must override the LIGHT :hover too, not just the dark base. */
+  private overRules(r: Recipe, cls: string, light: ModeBake, dark: ModeBake, lit: Declared): Rule[] {
+    const rules: Rule[] = [];
+    const drk: Declared = { base: {}, hover: {}, active: {} };
+    const hasHover = !!light.states[r.id]!.hover;
+    const order: StateName[] = ["base", "hover", "active"];
+    for (const st of order) {
+      const want = stateSnap(dark, r.id, st);
+      if (!want) continue;
+      // the contexts in which this rule is the top one: :active may or may not be hovered
+      const ctxs: StateName[][] = st === "base" ? [[]] : st === "hover" ? [["hover"]] : hasHover ? [["active"], ["hover", "active"]] : [["active"]];
+      for (const p of PARTS) {
+        if (!want[p] && !Object.values(lit).some((d) => d[p])) continue;
+        const bl = this.probe.baselineOf(p);
+        const desired = (k: string) => want[p]?.[k] ?? bl[k];
+        const stack = (ctx: StateName[]): Part[] => {
+          // increasing priority: specificity 1 (light base, dark base), then 2 in source order
+          const out: (Part | undefined)[] = [lit.base[p], drk.base[p]];
+          if (ctx.includes("hover")) out.push(lit.hover[p]);
+          if (ctx.includes("active")) out.push(lit.active[p]);
+          if (ctx.includes("hover") && st === "active") out.push(drk.hover[p]);
+          return out.filter((x): x is Part => !!x);
+        };
+        const keys = new Set(Object.keys(want[p] ?? {}));
+        const stacks = ctxs.map(stack);
+        stacks.forEach((sk) => sk.forEach((d) => Object.keys(d).forEach((k) => keys.add(k))));
+        const out: Part = {};
+        keys.forEach((k) => {
+          if (k === "position" || k === "content") return;
+          const v = desired(k);
+          if (v === undefined) return;
+          const miss = stacks.some((sk) => {
+            let cur = bl[k];
+            for (const d of sk) if (k in d) cur = d[k];
+            return cur !== v;
+          });
+          if (miss) out[k] = v;
+        });
+        if (!Object.keys(out).length) continue;
+        // complete the shorthand families the printer folds (not the bg lists:
+        // those are per-layer computed values, and equal means equal)
+        for (const fam of [...FAMILIES.slice(0, -1), ["background-position-x", "background-position-y"]])
+          if (fam.some((k) => k in out)) for (const k of fam) { const v = desired(k); if (v !== undefined) out[k] = v; }
+        drk[st][p] = out;
+        rules.push({ sel: [`${cls}${st === "base" ? "" : ":" + st}${p === "host" ? "" : "::" + p}`], decls: printPart(out, null) });
+      }
+    }
+    return rules;
   }
 
   /** Drop the box-shadow layers that are no-ops in EVERY state, so the
@@ -602,7 +736,7 @@ export class Baker {
       const layers = vals.map((v) => (v === "none" ? null : splitTop(v)));
       const lens = new Set(layers.filter(Boolean).map((l) => l!.length));
       const aligned = lens.size === 1;
-      const n = [...lens][0] ?? 0;
+      const n = Array.from(lens)[0] ?? 0;
       const keep = Array.from({ length: n }, (_, i) => layers.some((l) => l && !shadowLayerIsNoop(l[i]!)));
       list.forEach((sn, j) => {
         const part = sn[p];
@@ -622,10 +756,10 @@ export class Baker {
     const s = state ?? bl;
     const keys = new Set([...Object.keys(s), ...refs.flatMap((r) => Object.keys(r ?? {}))]);
     const out: Part = {};
-    for (const k of keys) {
+    keys.forEach((k) => {
       const sv = s[k] ?? bl[k];
       if (sv !== undefined && refs.some((r) => ((r ?? bl)[k] ?? bl[k]) !== sv)) out[k] = sv;
-    }
+    });
     for (const fam of FAMILIES)
       if (fam.some((k) => k in out)) for (const k of fam) { const v = s[k] ?? bl[k]; if (v !== undefined) out[k] = v; }
     if ("background-image" in out && out["background-image"] !== "none")
@@ -636,50 +770,95 @@ export class Baker {
 
   /** Re-measure the baked CSS on its own, without ambient.css, and diff
       against the source — base styles, and the :hover / :active rules via
-      stand-in classes (computed style cannot see a real pointer state). */
-  verify(css: string, s: Settings, result: Pick<BakeResult, "snaps" | "states">): Mismatch[] {
-    this.check.setCss(css.replace(/:hover\b/g, ".bk-is-hover").replace(/:active\b/g, ".bk-is-active"));
-    const pre = s.prefix.trim() || "bk";
+      stand-in classes (computed style cannot see a real pointer state) —
+      once per environment, with the dark switch forced off, then on. */
+  verify(css: string, s: Settings, result: Pick<BakeResult, "modes" | "recipes">): Mismatch[] {
+    const pre = s.prefix.trim() || "ambk";
     const bad: Mismatch[] = [];
-    const cmp = (name: string, want: Snap, got: Snap) => {
-      for (const p of PARTS) {
-        const a = want[p] ?? {}, b = got[p] ?? {};
-        for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
-          if (k === "display" || k.startsWith("transition")) continue;
-          const av = k === "box-shadow" ? pruneShadow(a[k]) : a[k];
-          if (av !== b[k] && !(av === "none" && b[k] === undefined))
-            bad.push({ recipe: name, part: p, prop: k, expected: av, got: b[k] });
+    const both = result.modes.length === 2;
+    const cls = s.darkClass.trim().replace(/^\./, "") || "dark";
+    result.modes.forEach((b, i) => {
+      const on = both && i === 1;
+      let c = css.replace(/:hover\b/g, ".bk-is-hover").replace(/:active\b/g, ".bk-is-active");
+      if (both && s.darkTrigger === "media") c = c.replace(DARK_MEDIA_RE, on ? "@media all" : "@media not all");
+      this.check.setRootClass(both && s.darkTrigger === "class" && on ? cls : "");
+      this.check.setCss(c);
+      const tag = both ? `${b.mode} · ` : "";
+      const cmp = (name: string, want: Snap, got: Snap) => {
+        for (const p of PARTS) {
+          const a = want[p] ?? {}, g = got[p] ?? {};
+          new Set([...Object.keys(a), ...Object.keys(g)]).forEach((k) => {
+            if (k === "display" || k.startsWith("transition")) return;
+            const av = k === "box-shadow" ? pruneShadow(a[k]) : a[k];
+            if (av !== g[k] && !(av === "none" && g[k] === undefined))
+              bad.push({ recipe: tag + name, part: p, prop: k, expected: av, got: g[k] });
+          });
+        }
+      };
+      for (const r of result.recipes) {
+        const want = b.snaps[r.id];
+        if (!want) continue;
+        const k = classList(pre, r).join(" ");
+        // radius is printed into the class, so the check probe gets none inline
+        cmp(r.name, want, this.check.snap(k, 0));
+        const st = b.states[r.id];
+        if (st?.hover) cmp(`${r.name}:hover`, st.hover, this.check.snap(`${k} bk-is-hover`, 0));
+        if (st?.active) {
+          cmp(`${r.name}:active`, st.active, this.check.snap(`${k} bk-is-active`, 0));
+          if (st.hover) cmp(`${r.name}:hover:active`, st.active, this.check.snap(`${k} bk-is-active bk-is-hover`, 0));
         }
       }
-    };
-    for (const r of s.recipes) {
-      const want = result.snaps[r.id];
-      if (!want) continue;
-      const c = `${pre}-${r.name}`;
-      // radius is printed into the class, so the check probe gets none inline
-      cmp(r.name, want, this.check.snap(c, 0));
-      const st = result.states[r.id];
-      if (st?.hover) cmp(`${r.name}:hover`, st.hover, this.check.snap(`${c} bk-is-hover`, 0));
-      if (st?.active)
-        cmp(`${r.name}:active`, st.active, this.check.snap(`${c} bk-is-active${st.hover ? " bk-is-hover" : ""}`, 0));
-    }
+    });
+    this.check.setRootClass("");
     return bad;
   }
 }
 
+/** The bare elevation / thickness classes, which (unlike the recipes) combine. */
+function basicNotes(pre: string, basics: Recipe[]): string[] {
+  if (!basics.length) return [];
+  const one = (k: string) => basics.filter((r) => r.classes!.length === 1 && r.classes![0]!.startsWith(k)).map((r) => `\`.${classList(pre, r)[0]}\``);
+  const es = one("elevation-"), ts = one("thickness-");
+  const pair = basics.find((r) => r.classes!.length === 2 && r.thickness) ?? basics.find((r) => r.classes!.length === 2);
+  return [
+    ``,
+    `Basic classes — shadow only, for any element of your own (an image, a div with its own background, a popover):`,
+    ``,
+    ...(es.length ? [`- ${es.join(", ")} — lifted 8px per level: a sheet floating over the surface.`] : []),
+    ...(ts.length ? [`- ${ts.join(", ")} — the body's height (4.5mm per level), resting on the surface: the shadow a slab casts at its own feet.`] : []),
+    ...(pair
+      ? [`- These two DO combine: \`class="${classList(pre, pair).join(" ")}"\` is a ${Number(pair.thickness) * 4.5}mm slab lifted ${pair.elevation * 8}px. Every pair of the listed levels is baked.`]
+      : []),
+    `- They draw no fill: give the element a background (\`var(--${pre}-surface)\` reads as the same material as the page). The shadow follows the element's border-radius. Don't add them to a recipe class above; they set box-shadow too.`,
+  ];
+}
+
+const tokenDecls = (pre: string, t: Tokens): Decl[] => [
+  [`--${pre}-surface`, t.surface],
+  [`--${pre}-text`, t.text],
+  [`--${pre}-lume`, t.lume],
+];
+
 function agentNotes(
   s: Settings,
   pre: string,
+  recipes: Recipe[],
   describe: (r: Recipe) => string,
-  lightLine: string,
-  tokens: { surface: string; text: string; lume: string }
+  lightLines: string[],
+  modes: ModeBake[]
 ): string {
+  const both = modes.length === 2;
+  const cls = s.darkClass.trim().replace(/^\./, "") || "dark";
+  const tok = (k: keyof Tokens) =>
+    modes.map((b) => `${b.tokens[k]}${both ? ` (${b.mode})` : ""}`).join(" / ") + (s.tokens ? ` — \`var(--${pre}-${k})\`` : "");
   const lines = [
-    `## Baked Ambient CSS (${lightLine})`,
+    `## Baked Ambient CSS`,
     ``,
-    `Static CSS — no variables to set, no JavaScript, no dependency. Paste the stylesheet once; apply ONE of these classes per element (they are complete on their own and are not meant to be combined with each other):`,
+    ...lightLines.map((l) => `- ${l}`),
     ``,
-    ...s.recipes.map((r) => {
+    `Static CSS — no variables to set, no JavaScript, no dependency. Paste the stylesheet once; apply ONE of these classes per element (they are complete on their own and are not meant to be combined with each other; \`-e{n}\` / \`-t{n}\` siblings are the same recipe at another elevation / thickness — swap the class, don't add it):`,
+    ``,
+    ...recipes.filter((r) => !r.classes).map((r) => {
       const notes: string[] = [];
       if (r.material === "glass") notes.push("place over other content: it blurs and tints what is behind it");
       if (["brushed", "brushed-round", "blasted"].includes(r.material))
@@ -687,10 +866,20 @@ function agentNotes(
       if (r.surface === "none" && r.material !== "glass") notes.push("transparent fill: give it a background yourself");
       return `- \`.${pre}-${r.name}\` — ${describe(r)}${r.radius ? `, ${r.radius >= 9999 ? "pill / circle" : `${r.radius}px corners`}` : ""}.${notes.length ? ` Note: ${notes.join("; ")}.` : ""}`;
     }),
+    ...basicNotes(pre, recipes.filter((r) => r.classes)),
+    ``,
+    `Choosing a class: the page background is the resting surface; things that float over it (cards, menus, dialogs) take a higher elevation the more they float; things you press (buttons, keys) are slabs with an edge and a hover/active state; inputs and tracks are grooves (recessed); knobs and dials are convex; glass goes over content.`,
     ``,
     `Every shadow, highlight and gradient assumes the light above, so:`,
-    `- Put these elements on a background of ${tokens.surface}${s.tokens ? ` (\`var(--${pre}-surface)\`)` : ""}: the surface colour under this light. Other backgrounds work, but the edge highlights were measured against it.`,
-    `- Use ${tokens.text}${s.tokens ? ` (\`var(--${pre}-text)\`)` : ""} for label text and ${tokens.lume}${s.tokens ? ` (\`var(--${pre}-lume)\`)` : ""} for an accent or indicator glow.`,
+    ...(both
+      ? [
+          s.darkTrigger === "media"
+            ? `- Light and dark switch on their own with the OS setting (\`prefers-color-scheme\`). Nothing to do.`
+            : `- Dark mode applies to everything inside an element with \`class="${cls}"\` — put it on \`<html>\` to switch the whole page. (Not on the styled element itself: the dark rules are \`:where(.${cls}) .${pre}-…\`.)`,
+        ]
+      : []),
+    `- Put these elements on a background of ${tok("surface")}: the surface colour under this light. Other backgrounds work, but the edge highlights were measured against it.`,
+    `- Use ${tok("text")} for label text and ${tok("lume")} for an accent or indicator glow.`,
     `- Don't override \`box-shadow\`, \`background\` or \`filter\` on these classes, or you will remove the lighting. Width, height, padding, layout and text are yours to set. \`border-radius\` can be changed; the shadows follow it.`,
     `- Don't mirror or rotate them: the light direction is baked in.`,
   ];

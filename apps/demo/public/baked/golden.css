@@ -1,0 +1,616 @@
+/* Ambient CSS, baked — static, no custom properties to set.
+   light mode — light "Golden hour / dusk": x 1, y -0.5, key 0.95, fill 0.45, hue 30, saturation 45%, lume hue 17
+   dark mode — light "Golden hour / dusk" (dark): x 1, y -0.5, key 0.3, fill 0.04, hue 26, saturation 32%, lume hue 32, albedo #5a5a5a
+   Dark follows the OS setting (prefers-color-scheme).
+   Classes:
+   .ambk-surface — flat lit surface, paper-thin sheet, resting on the surface
+   .ambk-card — flat lit surface, paper-thin sheet, lifted 8px
+   .ambk-card-e0 — flat lit surface, paper-thin sheet, resting on the surface
+   .ambk-card-e2 — flat lit surface, paper-thin sheet, lifted 16px
+   .ambk-card-e3 — flat lit surface, paper-thin sheet, lifted 24px
+   .ambk-panel — flat lit surface, rounded (filleted) edge, 4.5mm slab, resting on the surface
+   .ambk-button — flat lit surface, chamfered edge, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface
+   .ambk-key — flat lit surface, rounded (filleted) edge, glossy, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface
+   .ambk-well — recessed groove / well, 4.5mm deep, resting on the surface
+   .ambk-knob — convex (domed) face, deep fillet, 9mm body, resting on the surface
+   .ambk-dish — concave (dished) face, chamfered edge, 4.5mm slab, resting on the surface
+   .ambk-glass — no fill (transparent), frosted glass (put it over content), 4.5mm slab, lifted 8px
+   .ambk-metal — flat lit surface, chamfered edge, brushed metal, 4.5mm slab, resting on the surface
+   .ambk-rubber — flat lit surface, rounded (filleted) edge, bead-blasted rubber, 4.5mm slab, resting on the surface
+   .ambk-led — flat lit surface, paper-thin sheet, emissive glow halo instead of a shadow
+   .ambk-elevation-1 — shadow only, no fill: paper-thin sheet, lifted 8px
+   .ambk-elevation-2 — shadow only, no fill: paper-thin sheet, lifted 16px
+   .ambk-elevation-3 — shadow only, no fill: paper-thin sheet, lifted 24px
+   .ambk-thickness-1 — shadow only, no fill: 4.5mm body, resting on the surface
+   .ambk-thickness-2 — shadow only, no fill: 9mm body, resting on the surface
+   .ambk-elevation-1.ambk-thickness-1 — shadow only, no fill: 4.5mm body, lifted 8px
+   .ambk-elevation-1.ambk-thickness-2 — shadow only, no fill: 9mm body, lifted 8px
+   .ambk-elevation-2.ambk-thickness-1 — shadow only, no fill: 4.5mm body, lifted 16px
+   .ambk-elevation-2.ambk-thickness-2 — shadow only, no fill: 9mm body, lifted 16px
+   .ambk-elevation-3.ambk-thickness-1 — shadow only, no fill: 4.5mm body, lifted 24px
+   .ambk-elevation-3.ambk-thickness-2 — shadow only, no fill: 9mm body, lifted 24px
+*/
+
+:root {
+  color-scheme: light dark;
+  --ambk-surface: #ebdac9;
+  --ambk-text: #553b20;
+  --ambk-lume: #5c4023;
+}
+
+.ambk-surface {
+  background-color: #ebdac9;
+}
+
+.ambk-card {
+  border-radius: 12px;
+  background-color: #ebdac9;
+  box-shadow: #0000005b -6.8px 3.4px 4.8px 0.8px;
+}
+
+.ambk-card-e0 {
+  border-radius: 12px;
+  background-color: #ebdac9;
+}
+
+.ambk-card-e2 {
+  border-radius: 12px;
+  background-color: #ebdac9;
+  box-shadow: #00000047 -13.6px 6.8px 9.6px 0.8px;
+}
+
+.ambk-card-e3 {
+  border-radius: 12px;
+  background-color: #ebdac9;
+  box-shadow: #00000034 -20.4px 10.2px 14.4px 0.8px;
+}
+
+.ambk-panel {
+  border-radius: 12px;
+  background-color: #ebdac9;
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffc2 -1.4px 0.7px 2px 0px inset,
+    #0000006a 1.4px -0.7px 2px 0px inset;
+}
+
+.ambk-button {
+  border-radius: 8px;
+  background-color: #ebdac9;
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffd7 -1px 0.5px 0px 0px inset,
+    #0005 1px -0.5px 0px 0px inset;
+  transition: box-shadow .2s ease;
+}
+
+.ambk-button:hover {
+  box-shadow:
+    #0000005b -10.6px 5.3px 7.5px 0.8px,
+    #0000000b -9.65px 4.83px 6.8px 0.9px,
+    #0000000b -8.7px 4.35px 6.15px 0.6px,
+    #0000000b -7.75px 3.88px 5.5px 0.3px,
+    #ffffffd7 -1px 0.5px 0px 0px inset,
+    #0005 1px -0.5px 0px 0px inset;
+}
+
+.ambk-button:active {
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffd7 -1px 0.5px 0px 0px inset,
+    #0005 1px -0.5px 0px 0px inset;
+}
+
+.ambk-key {
+  border-radius: 10px;
+  background-color: #ebdac9;
+  background-image:
+    linear-gradient(243.435deg, #ffffff28 0%, #fff0 10%, #fff0 24%, #ffffff59 30%, #fff0 36%, #fff0 100%),
+    linear-gradient(#ffffff19 0%, #fff0 45%, #0000 60%, #0000000b 100%);
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffc2 -1.4px 0.7px 2px 0px inset,
+    #0000006a 1.4px -0.7px 2px 0px inset;
+  filter: brightness(1.04) contrast(1.01);
+  transition: box-shadow .2s ease;
+}
+
+.ambk-key:hover {
+  box-shadow:
+    #0000005b -10.6px 5.3px 7.5px 0.8px,
+    #0000000b -9.65px 4.83px 6.8px 0.9px,
+    #0000000b -8.7px 4.35px 6.15px 0.6px,
+    #0000000b -7.75px 3.88px 5.5px 0.3px,
+    #ffffffc2 -1.4px 0.7px 2px 0px inset,
+    #0000006a 1.4px -0.7px 2px 0px inset;
+}
+
+.ambk-key:active {
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffc2 -1.4px 0.7px 2px 0px inset,
+    #0000006a 1.4px -0.7px 2px 0px inset;
+}
+
+.ambk-well {
+  border-radius: 8px;
+  background-color: #ecddcd;
+  box-shadow:
+    #0000006e -3.6px 1.8px 2.7px 0px inset,
+    #ffffffc9 2.7px -1.35px 5.1px 0px inset;
+}
+
+.ambk-knob {
+  border-radius: 9999px;
+  background-image: linear-gradient(#eee1d3 0%, #ecdccd 35%, #ebdac9 50%, #e9d8c6 65%, #e7d3bf 100%);
+  box-shadow:
+    #0000004b -7.6px 3.8px 5.4px 0.8px,
+    #00000016 -5.7px 2.85px 4px 1.8px,
+    #00000016 -3.8px 1.9px 2.7px 1.2px,
+    #00000016 -1.9px 0.95px 1.4px 0.6px,
+    #ffffffc2 -2.8px 1.4px 2px 0px inset,
+    #0000006a 2.8px -1.4px 2px 0px inset;
+}
+
+.ambk-dish {
+  border-radius: 9999px;
+  background-image: linear-gradient(#e7d3bf 0%, #e9d8c6 35%, #ebdac9 50%, #ecdccd 65%, #eee1d3 100%);
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffd7 -1px 0.5px 0px 0px inset,
+    #0005 1px -0.5px 0px 0px inset;
+}
+
+:where(.ambk-glass),
+:where(.ambk-metal),
+:where(.ambk-rubber) {
+  position: relative;
+}
+
+.ambk-glass {
+  border-radius: 16px;
+  inset: 0px;
+  -webkit-backdrop-filter: blur(2.14px);
+  backdrop-filter: blur(2.14px);
+  background-color: #dcbfa239;
+  background-image:
+    linear-gradient(to right, #ffffff4b 0px, #ffffff7d 0.75px, #ffffff45 1.75px, #0000 3.5px),
+    linear-gradient(to top, #ffffff25 0px, #ffffff3e 0.75px, #fff2 1.75px, #0000 3.5px);
+  box-shadow:
+    #00000016 -10.6px 5.3px 7.5px 0.8px,
+    #00000003 -9.65px 4.83px 6.8px 0.9px,
+    #00000003 -8.7px 4.35px 6.15px 0.6px,
+    #00000003 -7.75px 3.88px 5.5px 0.3px;
+  isolation: isolate;
+}
+
+.ambk-glass::after {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  border-style: solid;
+  border-width: 4px;
+  border-color: #0000000f #0000000f #00000026 #0000003d;
+  box-shadow: #0000000f 0px 0px 11px 0px;
+  filter: blur(2.6px);
+  pointer-events: none;
+  translate: -10.28px 5.14px;
+  z-index: -1;
+}
+
+.ambk-metal {
+  border-radius: 6px;
+  inset: 0px;
+  overflow: hidden;
+  background-color: #ebdac9;
+  background-image: linear-gradient(#fff0 0%, #fff0 -9%, #ffffff25 33%, #fff0 75%, #fff0 100%);
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffd7 -1px 0.5px 0px 0px inset,
+    #0005 1px -0.5px 0px 0px inset;
+  isolation: isolate;
+}
+
+.ambk-metal::before {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.015625%200.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23t)%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 512px;
+  mix-blend-mode: screen;
+  opacity: 0.184;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-metal::after {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.015625%200.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url(%23t)%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 512px;
+  mix-blend-mode: multiply;
+  opacity: 0.184;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-rubber {
+  border-radius: 12px;
+  inset: 0px;
+  overflow: hidden;
+  background-color: #ebdac9;
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px,
+    #ffffffc2 -1.4px 0.7px 2px 0px inset,
+    #0000006a 1.4px -0.7px 2px 0px inset;
+  isolation: isolate;
+}
+
+.ambk-rubber::before {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%200.9%22%20numOctaves%3D%222%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 96px;
+  mix-blend-mode: screen;
+  opacity: 0.48;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-rubber::after {
+  border-radius: inherit;
+  content: "";
+  position: absolute;
+  inset: 0px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22linearRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.9%200.9%22%20numOctaves%3D%222%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
+  background-size: 96px;
+  mix-blend-mode: multiply;
+  opacity: 0.48;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ambk-led {
+  border-radius: 9999px;
+  background-color: #ebdac9;
+  box-shadow: #5c4023 0px 0px 6.2px 0px;
+}
+
+.ambk-elevation-1 {
+  box-shadow: #0000005b -6.8px 3.4px 4.8px 0.8px;
+}
+
+.ambk-elevation-2 {
+  box-shadow: #00000047 -13.6px 6.8px 9.6px 0.8px;
+}
+
+.ambk-elevation-3 {
+  box-shadow: #00000034 -20.4px 10.2px 14.4px 0.8px;
+}
+
+.ambk-thickness-1 {
+  box-shadow:
+    #0000004b -3.8px 1.9px 2.7px 0.8px,
+    #0001 -2.85px 1.43px 2px 0.9px,
+    #0001 -1.9px 0.95px 1.35px 0.6px,
+    #0001 -0.95px 0.48px 0.7px 0.3px;
+}
+
+.ambk-thickness-2 {
+  box-shadow:
+    #0000004b -7.6px 3.8px 5.4px 0.8px,
+    #00000016 -5.7px 2.85px 4px 1.8px,
+    #00000016 -3.8px 1.9px 2.7px 1.2px,
+    #00000016 -1.9px 0.95px 1.4px 0.6px;
+}
+
+.ambk-elevation-1.ambk-thickness-1 {
+  box-shadow:
+    #0000005b -10.6px 5.3px 7.5px 0.8px,
+    #0000000b -9.65px 4.83px 6.8px 0.9px,
+    #0000000b -8.7px 4.35px 6.15px 0.6px,
+    #0000000b -7.75px 3.88px 5.5px 0.3px;
+}
+
+.ambk-elevation-1.ambk-thickness-2 {
+  box-shadow:
+    #0000005b -14.4px 7.2px 10.2px 0.8px,
+    #0000000f -12.5px 6.25px 8.8px 1.8px,
+    #0000000f -10.6px 5.3px 7.5px 1.2px,
+    #0000000f -8.7px 4.35px 6.2px 0.6px;
+}
+
+.ambk-elevation-2.ambk-thickness-1 {
+  box-shadow:
+    #00000047 -17.4px 8.7px 12.3px 0.8px,
+    #00000006 -16.45px 8.23px 11.6px 0.9px,
+    #00000006 -15.5px 7.75px 10.95px 0.6px,
+    #00000006 -14.55px 7.28px 10.3px 0.3px;
+}
+
+.ambk-elevation-2.ambk-thickness-2 {
+  box-shadow:
+    #00000047 -21.2px 10.6px 15px 0.8px,
+    #00000007 -19.3px 9.65px 13.6px 1.8px,
+    #00000007 -17.4px 8.7px 12.3px 1.2px,
+    #00000007 -15.5px 7.75px 11px 0.6px;
+}
+
+.ambk-elevation-3.ambk-thickness-1 {
+  box-shadow: #00000034 -24.2px 12.1px 17.1px 0.8px;
+}
+
+.ambk-elevation-3.ambk-thickness-2 {
+  box-shadow: #00000034 -28px 14px 19.8px 0.8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ambk-surface: #36271c;
+    --ambk-text: #bd9a7f;
+    --ambk-lume: #ffc17a;
+  }
+
+  .ambk-surface,
+  .ambk-card-e0 {
+    background-color: #36271c;
+  }
+
+  .ambk-card {
+    background-color: #36271c;
+    box-shadow: #00000053 -6.8px 3.4px 4.8px 0.8px;
+  }
+
+  .ambk-card-e2 {
+    background-color: #36271c;
+    box-shadow: #0000003f -13.6px 6.8px 9.6px 0.8px;
+  }
+
+  .ambk-card-e3 {
+    background-color: #36271c;
+    box-shadow: #0000002c -20.4px 10.2px 14.4px 0.8px;
+  }
+
+  .ambk-panel,
+  .ambk-rubber {
+    background-color: #36271c;
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1.4px 0.7px 2px 0px inset,
+      #0000005c 1.4px -0.7px 2px 0px inset;
+  }
+
+  .ambk-button {
+    background-color: #36271c;
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1px 0.5px 0px 0px inset,
+      #0000004a 1px -0.5px 0px 0px inset;
+  }
+
+  .ambk-button:hover {
+    box-shadow:
+      #00000053 -10.6px 5.3px 7.5px 0.8px,
+      #0000000b -9.65px 4.83px 6.8px 0.9px,
+      #0000000b -8.7px 4.35px 6.15px 0.6px,
+      #0000000b -7.75px 3.88px 5.5px 0.3px,
+      #fff0 -1px 0.5px 0px 0px inset,
+      #0000004a 1px -0.5px 0px 0px inset;
+  }
+
+  .ambk-button:active {
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1px 0.5px 0px 0px inset,
+      #0000004a 1px -0.5px 0px 0px inset;
+  }
+
+  .ambk-key {
+    background-color: #36271c;
+    background-image:
+      linear-gradient(243.435deg, #ffffff19 0%, #fff0 10%, #fff0 24%, #ffffff52 30%, #fff0 36%, #fff0 100%),
+      linear-gradient(#ffffff02 0%, #fff0 45%, #0000 60%, #00000001 100%);
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1.4px 0.7px 2px 0px inset,
+      #0000005c 1.4px -0.7px 2px 0px inset;
+  }
+
+  .ambk-key:hover {
+    box-shadow:
+      #00000053 -10.6px 5.3px 7.5px 0.8px,
+      #0000000b -9.65px 4.83px 6.8px 0.9px,
+      #0000000b -8.7px 4.35px 6.15px 0.6px,
+      #0000000b -7.75px 3.88px 5.5px 0.3px,
+      #fff0 -1.4px 0.7px 2px 0px inset,
+      #0000005c 1.4px -0.7px 2px 0px inset;
+  }
+
+  .ambk-key:active {
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1.4px 0.7px 2px 0px inset,
+      #0000005c 1.4px -0.7px 2px 0px inset;
+  }
+
+  .ambk-well {
+    background-color: #37281c;
+    box-shadow:
+      #0000005f -3.6px 1.8px 2.7px 0px inset,
+      #fff0 2.7px -1.35px 5.1px 0px inset;
+  }
+
+  .ambk-knob {
+    background-image: linear-gradient(#3d2d20 0%, #38291d 35%, #36271c 50%, #33251a 65%, #2e2118 100%);
+    box-shadow:
+      #00000043 -7.6px 3.8px 5.4px 0.8px,
+      #00000016 -5.7px 2.85px 4px 1.8px,
+      #00000016 -3.8px 1.9px 2.7px 1.2px,
+      #00000016 -1.9px 0.95px 1.4px 0.6px,
+      #fff0 -2.8px 1.4px 2px 0px inset,
+      #0000005c 2.8px -1.4px 2px 0px inset;
+  }
+
+  .ambk-dish {
+    background-image: linear-gradient(#2e2118 0%, #33251a 35%, #36271c 50%, #38291d 65%, #3d2d20 100%);
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1px 0.5px 0px 0px inset,
+      #0000004a 1px -0.5px 0px 0px inset;
+  }
+
+  .ambk-glass {
+    background-color: #aa7c593b;
+    background-image:
+      linear-gradient(to right, #ffffff1b 0px, #ffffff2d 0.75px, #ffffff19 1.75px, #0000 3.5px),
+      linear-gradient(to top, #ffffff0e 0px, #ffffff17 0.75px, #ffffff0c 1.75px, #0000 3.5px);
+    box-shadow:
+      #00000014 -10.6px 5.3px 7.5px 0.8px,
+      #00000003 -9.65px 4.83px 6.8px 0.9px,
+      #00000003 -8.7px 4.35px 6.15px 0.6px,
+      #00000003 -7.75px 3.88px 5.5px 0.3px;
+  }
+
+  .ambk-metal {
+    background-color: #36271c;
+    background-image: linear-gradient(#fff0 0%, #fff0 -9%, #ffffff13 33%, #fff0 75%, #fff0 100%);
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px,
+      #fff0 -1px 0.5px 0px 0px inset,
+      #0000004a 1px -0.5px 0px 0px inset;
+  }
+
+  .ambk-metal::before,
+  .ambk-metal::after {
+    opacity: 0.143;
+  }
+
+  .ambk-rubber::before,
+  .ambk-rubber::after {
+    opacity: 0.373;
+  }
+
+  .ambk-led {
+    background-color: #36271c;
+    box-shadow: #ffc17a 0px 0px 6.2px 0px;
+  }
+
+  .ambk-elevation-1 {
+    box-shadow: #00000053 -6.8px 3.4px 4.8px 0.8px;
+  }
+
+  .ambk-elevation-2 {
+    box-shadow: #0000003f -13.6px 6.8px 9.6px 0.8px;
+  }
+
+  .ambk-elevation-3 {
+    box-shadow: #0000002c -20.4px 10.2px 14.4px 0.8px;
+  }
+
+  .ambk-thickness-1 {
+    box-shadow:
+      #00000043 -3.8px 1.9px 2.7px 0.8px,
+      #0001 -2.85px 1.43px 2px 0.9px,
+      #0001 -1.9px 0.95px 1.35px 0.6px,
+      #0001 -0.95px 0.48px 0.7px 0.3px;
+  }
+
+  .ambk-thickness-2 {
+    box-shadow:
+      #00000043 -7.6px 3.8px 5.4px 0.8px,
+      #00000016 -5.7px 2.85px 4px 1.8px,
+      #00000016 -3.8px 1.9px 2.7px 1.2px,
+      #00000016 -1.9px 0.95px 1.4px 0.6px;
+  }
+
+  .ambk-elevation-1.ambk-thickness-1 {
+    box-shadow:
+      #00000053 -10.6px 5.3px 7.5px 0.8px,
+      #0000000b -9.65px 4.83px 6.8px 0.9px,
+      #0000000b -8.7px 4.35px 6.15px 0.6px,
+      #0000000b -7.75px 3.88px 5.5px 0.3px;
+  }
+
+  .ambk-elevation-1.ambk-thickness-2 {
+    box-shadow:
+      #00000053 -14.4px 7.2px 10.2px 0.8px,
+      #0000000f -12.5px 6.25px 8.8px 1.8px,
+      #0000000f -10.6px 5.3px 7.5px 1.2px,
+      #0000000f -8.7px 4.35px 6.2px 0.6px;
+  }
+
+  .ambk-elevation-2.ambk-thickness-1 {
+    box-shadow:
+      #0000003f -17.4px 8.7px 12.3px 0.8px,
+      #00000006 -16.45px 8.23px 11.6px 0.9px,
+      #00000006 -15.5px 7.75px 10.95px 0.6px,
+      #00000006 -14.55px 7.28px 10.3px 0.3px;
+  }
+
+  .ambk-elevation-2.ambk-thickness-2 {
+    box-shadow:
+      #0000003f -21.2px 10.6px 15px 0.8px,
+      #00000007 -19.3px 9.65px 13.6px 1.8px,
+      #00000007 -17.4px 8.7px 12.3px 1.2px,
+      #00000007 -15.5px 7.75px 11px 0.6px;
+  }
+
+  .ambk-elevation-3.ambk-thickness-1 {
+    box-shadow: #0000002c -24.2px 12.1px 17.1px 0.8px;
+  }
+
+  .ambk-elevation-3.ambk-thickness-2 {
+    box-shadow: #0000002c -28px 14px 19.8px 0.8px;
+  }
+}

@@ -1,0 +1,60 @@
+/* ---- components: layout, fills and focus only — the lighting is above ---- */
+:root { --ambk-accent: coral; --ambk-thumb: 1.25em; }
+
+/* zero specificity: resets the browser's form-control chrome, never the light */
+:where(.ambk-ui-button, .ambk-ui-switch, .ambk-ui-field) {
+  appearance: none; margin: 0; border: 0; font: inherit; color: var(--ambk-text);
+}
+:where([class*="ambk-ui-"]):focus-visible { outline: 2px solid var(--ambk-accent); outline-offset: 3px; }
+
+/* #region panel */
+.ambk-ui-panel { padding: 1.25em; color: var(--ambk-text); }
+/* #endregion */
+
+/* #region card */
+.ambk-ui-card { padding: 1em; color: var(--ambk-text); }
+/* #endregion */
+
+/* #region button */
+.ambk-ui-button { padding: .55em 1.1em; font-weight: 600; cursor: pointer; }
+.ambk-ui-button:disabled { opacity: .5; cursor: default; }
+/* #endregion */
+
+/* #region switch */
+.ambk-ui-switch { position: relative; display: inline-block; width: 2.75em; height: 1.5em; padding: 0; cursor: pointer; vertical-align: middle; }
+.ambk-ui-switch-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--ambk-accent); opacity: 0; transition: opacity .2s; }
+.ambk-ui-switch[data-on] .ambk-ui-switch-fill { opacity: .6; }
+.ambk-ui-switch-thumb { position: absolute; top: .18em; left: .18em; width: 1.14em; height: 1.14em; transition: transform .2s ease; }
+.ambk-ui-switch[data-on] .ambk-ui-switch-thumb { transform: translateX(1.25em); }
+/* #endregion */
+
+/* #region segmented */
+.ambk-ui-segmented { display: inline-flex; gap: .3em; padding: .3em; }
+.ambk-ui-segment { padding: .45em .9em; }
+/* #endregion */
+
+/* #region knob */
+.ambk-ui-knob { position: relative; display: inline-block; width: 4em; height: 4em; border-radius: 50%; touch-action: none; cursor: ns-resize; vertical-align: middle; }
+.ambk-ui-knob-socket { position: absolute; inset: 0; }
+.ambk-ui-knob-dial, .ambk-ui-knob-pointer { position: absolute; inset: 14%; }
+.ambk-ui-knob-pointer { pointer-events: none; }
+.ambk-ui-knob-pointer::after { content: ""; position: absolute; left: 50%; top: 9%; width: .16em; height: 26%; margin-left: -.08em; border-radius: .08em; background: var(--ambk-accent); }
+/* #endregion */
+
+/* #region slider */
+.ambk-ui-slider { position: relative; display: block; min-width: 8em; height: var(--ambk-thumb); touch-action: none; cursor: pointer; }
+.ambk-ui-slider-track { position: absolute; left: 0; right: 0; top: 50%; height: .5em; margin-top: -.25em; overflow: hidden; }
+.ambk-ui-slider-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ambk-accent); opacity: .6; }
+.ambk-ui-slider-thumb { position: absolute; top: 0; width: var(--ambk-thumb); height: var(--ambk-thumb); }
+/* #endregion */
+
+/* #region field */
+.ambk-ui-field { padding: .6em .85em; background-clip: padding-box; }
+.ambk-ui-field::placeholder { color: var(--ambk-text); opacity: .55; }
+/* #endregion */
+
+/* #region led */
+.ambk-ui-led { position: relative; display: inline-block; width: .8em; height: .8em; vertical-align: middle; }
+.ambk-ui-led::after { content: ""; position: absolute; inset: 26%; border-radius: 50%; background: var(--ambk-accent); opacity: .2; transition: opacity .2s, box-shadow .2s; }
+.ambk-ui-led[data-on]::after { opacity: 1; box-shadow: 0 0 .45em .1em var(--ambk-accent); }
+/* #endregion */

@@ -7,7 +7,8 @@
     "build": "node ../../scripts/vite-build-compat.mjs build",
     "deploy": "wrangler deploy",
     "hero-media": "node scripts/build-hero-media.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prebake": "node scripts/prebake.mjs"
   },
   "dependencies": {
     "@ambientcss/components": "workspace:*",
@@ -19,6 +20,7 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "1.57.0",
     "typescript": "^5.8.2",
     "vite": "^6.1.0"
   }
