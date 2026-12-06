@@ -36,7 +36,7 @@ than about `#33375e`. A dark UI is a dark material under dim light.
 Bake opens with a choice. Links that carry settings skip it, and the header switches between the two.
 
 - **CSS only.** The recipes above, as a stylesheet.
-- **React + CSS.** The successor to the docs site's (now deprecated) Kit Builder. It generates
+- **React + CSS.** It generates
   `ambk-ui.tsx` and `ambk.css` for the chosen components: Panel, Card, Button, Switch, Segmented, Knob,
   Slider, Field and LED. Each component is built from fixed lit *parts* (`ui/catalog.ts`), and each part is
   an ordinary recipe. Lighting is either:

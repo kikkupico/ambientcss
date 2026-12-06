@@ -65,7 +65,11 @@ const config: Config = {
           label: "Docs"
         },
         {
-          // the Kit Builder is deprecated in favour of Bake's React target
+          to: "/kit-builder",
+          label: "Kit Builder",
+          position: "left"
+        },
+        {
           href: "https://ambientcss.com/bake",
           label: "Bake",
           position: "left"
