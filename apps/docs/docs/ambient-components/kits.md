@@ -27,6 +27,15 @@ same state, and differ only in the kit above them.
 
 <KitComparisonPreview />
 
+:::caution[The Kit Builder is deprecated]
+
+For new work, use [Bake](https://ambientcss.com/bake) with **React + CSS**: it
+generates standalone controls with their stylesheet, lighting either baked to
+static CSS or dynamic on ambient.css. The Kit Builder below still works, and
+`ControlKit` itself is unchanged.
+
+:::
+
 Or build one without writing any of it: the [Kit Builder](/kit-builder) lists
 each control on the left, runs the one you pick on a stage in the kit's own
 light, and shows its parts as layers beside it — select a layer and you are

@@ -1,0 +1,55 @@
+# Ambient CSS, baked
+
+> Static CSS for physically based shadows, edges and materials under ONE lighting environment, precompiled from Ambient CSS (https://ambientcss.com). No variables, no JavaScript, no dependency: link one stylesheet and put one class on an element.
+
+## How to use (for AI agents)
+
+1. Pick an environment below and link its stylesheet. `{preset}.css` switches light/dark with the OS (`prefers-color-scheme`); `{preset}-light.css` and `{preset}-dark.css` are single-mode.
+2. Set the page background to `var(--ambk-surface)` and text colour to `var(--ambk-text)`. Use `var(--ambk-lume)` for an accent / indicator glow.
+3. Give each element ONE `ambk-*` recipe class. Recipes are complete on their own; never combine two of them on one element. To change elevation, swap `ambk-card` for `ambk-card-e2`, don't add a class. The one exception is the basic classes: `ambk-elevation-N` and `ambk-thickness-N` are bare shadows (no fill) for elements you style yourself, and one of each combines (`class="ambk-elevation-2 ambk-thickness-1"`).
+4. Choose by what the thing IS: the page is `ambk-surface`; floating things (cards, menus, dialogs) are `ambk-card` / `ambk-card-e2` / `ambk-card-e3`, higher the more they float; pressable things are `ambk-button` / `ambk-key` (they lift on hover and press on click); inputs and tracks are `ambk-well`; knobs and dials `ambk-knob`; overlays `ambk-glass` (over content).
+5. Set size, padding, layout, typography and `border-radius` freely. Do NOT override `box-shadow`, `background`, `filter` or `backdrop-filter` on these classes, and don't mirror or rotate them — the light direction is baked in.
+
+For other combinations (another light, prefix, surface colour, class-based dark switch, more elevations or thicknesses), use the Bake tool at https://ambientcss.com/bake — its "Notes for AI agents" tab explains the result.
+
+## Environments
+
+- [Studio](https://ambientcss.com/baked/studio.css): Ambient's calibrated default: cool softbox key from the top-left, bright fill. After dark: the softbox dimmed on a dark ground, coral lume. Surface #e2e2e9 / #1f2134. [light only](https://ambientcss.com/baked/studio-light.css) · [dark only](https://ambientcss.com/baked/studio-dark.css) · [notes](https://ambientcss.com/baked/studio.md)
+- [Overhead office](https://ambientcss.com/baked/overhead.css): Neutral ceiling panels straight above; soft, short shadows. After dark: after hours: panels at a fraction, cyan lume. Surface #e0e1e3 / #272b31. [light only](https://ambientcss.com/baked/overhead-light.css) · [dark only](https://ambientcss.com/baked/overhead-dark.css) · [notes](https://ambientcss.com/baked/overhead.md)
+- [Sun / moon](https://ambientcss.com/baked/sun.css): Strong high sun, weak sky fill: deep, crisp shadows. After dark: moonlight from the same angle: cold, almost no fill. Surface #dfddd6 / #182238. [light only](https://ambientcss.com/baked/sun-light.css) · [dark only](https://ambientcss.com/baked/sun-dark.css) · [notes](https://ambientcss.com/baked/sun.md)
+- [Golden hour / dusk](https://ambientcss.com/baked/golden.css): Low warm sun from the right, amber cast. After dark: the last of the sun: low amber, amber lume. Surface #ebdac9 / #36271c. [light only](https://ambientcss.com/baked/golden-light.css) · [dark only](https://ambientcss.com/baked/golden-dark.css) · [notes](https://ambientcss.com/baked/golden.md)
+- [Overcast](https://ambientcss.com/baked/overcast.css): Diffuse blue-grey sky: fill nearly equals key, barely-there shadows. After dark: a rainy evening: dim and even, teal lume. Surface #ccd4dc / #28333c. [light only](https://ambientcss.com/baked/overcast-light.css) · [dark only](https://ambientcss.com/baked/overcast-dark.css) · [notes](https://ambientcss.com/baked/overcast.md)
+- [Desk lamp](https://ambientcss.com/baked/desk.css): Warm lamp at the top-left in a bright room. After dark: the same lamp in a dark room: high contrast, warm lume. Surface #e2d8c9 / #372c1b. [light only](https://ambientcss.com/baked/desk-light.css) · [dark only](https://ambientcss.com/baked/desk-dark.css) · [notes](https://ambientcss.com/baked/desk.md)
+
+## Classes (in every stylesheet)
+
+- `.ambk-surface` — flat lit surface, paper-thin sheet, resting on the surface
+- `.ambk-card` — flat lit surface, paper-thin sheet, lifted 8px
+- `.ambk-card-e0` — flat lit surface, paper-thin sheet, resting on the surface
+- `.ambk-card-e2` — flat lit surface, paper-thin sheet, lifted 16px
+- `.ambk-card-e3` — flat lit surface, paper-thin sheet, lifted 24px
+- `.ambk-panel` — flat lit surface, rounded (filleted) edge, 4.5mm slab, resting on the surface
+- `.ambk-button` — flat lit surface, chamfered edge, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface
+- `.ambk-key` — flat lit surface, rounded (filleted) edge, glossy, 4.5mm slab, resting on the surface; :hover → lifted 8px; :active → resting on the surface
+- `.ambk-well` — recessed groove / well, 4.5mm deep, resting on the surface
+- `.ambk-knob` — convex (domed) face, deep fillet, 9mm body, resting on the surface
+- `.ambk-dish` — concave (dished) face, chamfered edge, 4.5mm slab, resting on the surface
+- `.ambk-glass` — no fill (transparent), frosted glass (put it over content), 4.5mm slab, lifted 8px
+- `.ambk-metal` — flat lit surface, chamfered edge, brushed metal, 4.5mm slab, resting on the surface
+- `.ambk-rubber` — flat lit surface, rounded (filleted) edge, bead-blasted rubber, 4.5mm slab, resting on the surface
+- `.ambk-led` — flat lit surface, paper-thin sheet, emissive glow halo instead of a shadow
+- `.ambk-elevation-1` — shadow only, no fill: paper-thin sheet, lifted 8px
+- `.ambk-elevation-2` — shadow only, no fill: paper-thin sheet, lifted 16px
+- `.ambk-elevation-3` — shadow only, no fill: paper-thin sheet, lifted 24px
+- `.ambk-thickness-1` — shadow only, no fill: 4.5mm body, resting on the surface
+- `.ambk-thickness-2` — shadow only, no fill: 9mm body, resting on the surface
+- `.ambk-elevation-1.ambk-thickness-1` — shadow only, no fill: 4.5mm body, lifted 8px
+- `.ambk-elevation-1.ambk-thickness-2` — shadow only, no fill: 9mm body, lifted 8px
+- `.ambk-elevation-2.ambk-thickness-1` — shadow only, no fill: 4.5mm body, lifted 16px
+- `.ambk-elevation-2.ambk-thickness-2` — shadow only, no fill: 9mm body, lifted 16px
+- `.ambk-elevation-3.ambk-thickness-1` — shadow only, no fill: 4.5mm body, lifted 24px
+- `.ambk-elevation-3.ambk-thickness-2` — shadow only, no fill: 9mm body, lifted 24px
+
+## Machine-readable
+
+- [manifest.json](https://ambientcss.com/baked/manifest.json): presets, file URLs, sizes, colour tokens, classes.

@@ -15,3 +15,9 @@ declare module "*.jpg" {
   const src: string;
   export default src;
 }
+/* Vite's ?raw suffix imports a file's text. Only that one form is declared,
+   rather than pulling in all of vite/client's globals. */
+declare module "*?raw" {
+  const text: string;
+  export default text;
+}

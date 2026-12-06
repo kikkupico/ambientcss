@@ -876,6 +876,20 @@ export function App() {
                 Docs
               </span>
             </a>
+            <a
+              className="finale-link amb-button amb-groove ambx-press ambx-press-md"
+              href="/bake"
+              title="Compile static CSS for one lighting environment"
+            >
+              <span className="amb-button-cap ambient amb-chamfer amb-surface amb-heading-3 amb-mat-matte">
+                <svg className="finale-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <rect x="6" y="9" width="12" height="8" rx="1" />
+                  <path d="M7 6.5h.01M10 6.5h.01" />
+                </svg>
+                Bake CSS
+              </span>
+            </a>
           </div>
           <div
             className="finale-top-button"
