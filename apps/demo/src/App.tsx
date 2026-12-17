@@ -842,7 +842,7 @@ export function App() {
             <img
               className="made-with-shot amb-rounded-md"
               src={kubernetes3dShot}
-              alt="kubernetes3d.com — Kubernetes visualized as a synth rack, built with Ambient CSS"
+              alt="kubernetes3d.com — a live Kubernetes cluster drawn as a server room, built with Ambient CSS"
               loading="lazy"
             />
             <span className="made-with-caption">kubernetes3d.com ↗</span>
