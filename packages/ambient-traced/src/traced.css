@@ -29,6 +29,21 @@
 @property --ambt-chamfer { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ambt-fillet { syntax: "<number>"; inherits: false; initial-value: 0; }
 
+/* The scene light and the parts made for it (.amb-scene, .amb-raised ...). */
+@property --ambt-distance { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-span { syntax: "<length>"; inherits: false; initial-value: 448px; }
+@property --ambt-lead { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --ambt-ground { syntax: "<color>"; inherits: false; initial-value: #ddd; }
+@property --ambt-paint { syntax: "<color>"; inherits: false; initial-value: #ddd; }
+@property --ambt-shade { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --ambt-height { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-gap { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-gap-depth { syntax: "<number>"; inherits: false; initial-value: 9; }
+@property --ambt-curve { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-edge-width { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-edge { syntax: "<color>"; inherits: false; initial-value: #ddd; }
+
 /* Emission, in multiples of paper white, tinted by the background colour. */
 @property --ambt-emit { syntax: "<number>"; inherits: false; initial-value: 0; }
 /* 0 = dielectric, 1 = bare metal. */
@@ -54,8 +69,21 @@
 /* Ribs round the rim; the element becomes a knurled ring. */
 @property --ambt-knurl { syntax: "<number>"; inherits: false; initial-value: 0; }
 
-:where([data-amb-traced]),
+:where([data-amb-traced], [data-ambt-scene]),
 :where([data-amb-traced]) :where(*) {
+  --ambt-distance: var(--amb-light-distance);
+  --ambt-span: var(--amb-light-span);
+  --ambt-lead: var(--_amb-lead, 0px);
+  --ambt-ground: var(--amb-ground);
+  --ambt-paint: var(--_paint);
+  --ambt-shade: var(--amb-shade);
+  --ambt-height: var(--amb-height);
+  --ambt-depth: var(--amb-depth);
+  --ambt-gap: var(--amb-gap);
+  --ambt-gap-depth: var(--amb-gap-depth);
+  --ambt-curve: var(--amb-curve);
+  --ambt-edge-width: var(--amb-edge-width);
+  --ambt-edge: var(--amb-edge-color);
   --ambt-lx: var(--amb-light-x);
   --ambt-ly: var(--amb-light-y);
   --ambt-key: var(--amb-key-light-intensity);
@@ -159,6 +187,17 @@
   [data-amb-traced="on"] [data-ambt]:not([data-ambt="square"]) {
     background-clip: border-area !important;
   }
+}
+
+/* The finishes paint their relief, and edged parts their face, in pseudo-elements;
+   a scene paints the lamp's fade over everything in it. All of it is traced. */
+[data-amb-traced="on"] [data-ambt]:is(.amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::before,
+[data-amb-traced="on"] [data-ambt]:is(.amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::after,
+[data-amb-traced="on"] [data-ambt]:is(.amb-edge, .amb-edge-satin, .amb-edge-cut)::before,
+[data-amb-traced="on"] .amb-scene::after,
+.amb-scene[data-amb-traced="on"]::after,
+.amb-scene:has([data-amb-traced="on"])::after {
+  display: none !important;
 }
 
 [data-amb-traced]:not([data-amb-traced="on"]) > .ambt-stage {

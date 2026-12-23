@@ -1,6 +1,6 @@
 """The .amb-mat-* finishes inside a scene, against the `finishes` sheet:
 
-    python3 v4/score_finishes.py <dir of .npy> <work dir>
+    python3 v4/score_finishes.py <dir of .npy> <work dir> [traced]
 
 Mean light on each patch (as linear light), and round the spun ones every 15 deg.
 """
@@ -35,7 +35,10 @@ for d in (0, 1, 2):
 open(f"{out}/shoot.cjs", "w").write(f"""const pw=require("module").createRequire("{ROOT}/apps/demo/package.json")("playwright");
 (async()=>{{const b=await pw.chromium.launch({{channel:"chrome"}});const c=await b.newContext({{viewport:{{width:600,height:448}},deviceScaleFactor:2}});
 await Promise.all({json.dumps(names)}.map(async n=>{{const p=await c.newPage();await p.goto(`file://{out}/${{n}}.html`);await p.screenshot({{path:`{out}/${{n}}.png`}})}}));await b.close()}})()""")
-subprocess.run(["node", f"{out}/shoot.cjs"], check=True)
+if "traced" in sys.argv:
+    subprocess.run(["node", f"{ROOT}/packages/ambient-traced/fit/scenes.mjs", os.path.abspath(out), *names], check=True)
+else:
+    subprocess.run(["node", f"{out}/shoot.cjs"], check=True)
 Y, X = np.mgrid[0:896, 0:1200] / 2 + .25
 lin = lambda v: np.where(v <= 10.3, v / 255 / 12.92, ((v / 255 + .055) / 1.055) ** 2.4)
 enc = lambda v: np.clip(np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055), 0, 1) * 255

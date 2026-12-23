@@ -1,6 +1,9 @@
 import { useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { AmbientProvider, AmbientSelect } from "@ambientcss/components";
+import { AmbientProvider, AmbientSelect, AmbientSwitch } from "@ambientcss/components";
+import { AmbientTraced } from "@ambientcss/traced/react";
+import type { AmbientTracedStatus } from "@ambientcss/traced/react";
+import "@ambientcss/traced/traced.css";
 import { LiveConsole } from "./LiveConsole";
 import { RoomDialog } from "./RoomDialog";
 import { isDark, roomStyle } from "./rooms";
@@ -98,12 +101,22 @@ const LINKS = [
 export function App() {
   const { mode, room, pick, tune } = useRoom();
   const [tuning, setTuning] = useState(false);
+  const [tracing, setTracing] = useState(() => location.pathname.startsWith("/traced"));
+  const [status, setStatus] = useState<AmbientTracedStatus>("css");
   const live = useRef<HTMLElement>(null);
   const dark = isDark(room);
 
   return (
     <div className="page" data-dark={dark} style={roomStyle(room)}>
       <AmbientProvider scene={false} className="modes" theme={room.theme} style={{ ...roomStyle(room), "--amb-albedo": room.paint } as CSSProperties}>
+        <AmbientSwitch
+          size="md"
+          label={status === "unsupported" ? "Needs WebGPU" : status === "preparing" ? "Starting" : "Ray traced"}
+          aria-label="Ray traced"
+          value={tracing && status !== "unsupported"}
+          disabled={status === "unsupported"}
+          onChange={setTracing}
+        />
         <AmbientSelect
           size="sm"
           orientation="horizontal"
@@ -120,6 +133,7 @@ export function App() {
       </AmbientProvider>
       {tuning ? <RoomDialog room={room} onChange={tune} onClose={() => setTuning(false)} /> : null}
 
+      <AmbientTraced enabled={tracing} onStatus={setStatus}>
       <header className="hero">
         <h1>ambient</h1>
         <p>Physically based CSS. Place one lamp, and every shadow, edge and curve follows.</p>
@@ -141,7 +155,9 @@ export function App() {
 
       <section ref={live}>
         <h2>The same console, live</h2>
-        <p>Every part is HTML and box-shadow. Press play and turn something.</p>
+        <p>{status === "traced"
+            ? "The same HTML, now ray traced on your GPU with Blender's lamps. It still plays."
+            : "Every part is HTML and box-shadow. Press play and turn something."}</p>
         <LiveConsole room={room} />
       </section>
 
@@ -194,6 +210,7 @@ export function App() {
           ))}
         </nav>
       </footer>
+      </AmbientTraced>
     </div>
   );
 }

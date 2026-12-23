@@ -26,4 +26,12 @@ const traced = mountTraced(root, {
     if (traced.enabled && s.samples >= s.maxSamples) document.title = "ready";
   }
 });
-if (await traced.prepare()) traced.enable();
+if (q.has("bare")) {
+  // fit/scenes.mjs brings its own scene.
+  (window as unknown as { trace: (html: string) => void }).trace = async (html) => {
+    root.className = "";
+    root.style.cssText = "width:600px;height:448px";
+    plate.outerHTML = html;
+    if (await traced.prepare()) traced.enable();
+  };
+} else if (await traced.prepare()) traced.enable();

@@ -18,9 +18,11 @@ body { margin: 0; }
   --quiet: #a4a8b4;
   color-scheme: dark;
 }
-.page > * { max-width: 800px; margin-inline: auto; }
+.page :is(.hero, section, .end) { max-width: 800px; margin-inline: auto; }
 
-.modes { position: fixed; z-index: 20; top: 16px; right: 16px; font-family: inherit; }
+.modes { position: fixed; z-index: 20; top: 16px; right: 16px; display: flex; align-items: center; gap: 18px; font-family: "Michroma", sans-serif; }
+.modes .ambx-stack { flex-direction: row; align-items: center; gap: 10px; }
+.modes .ambx-label { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); order: -1; }
 .modes .amb-plugin-key-text { display: grid; }
 .modes .amb-plugin-key-light { bottom: 8%; }
 
@@ -119,6 +121,7 @@ a:focus-visible, .room :focus-visible { outline: 2px solid var(--ambx-accent); o
 .room-line:last-child { margin: 0; justify-content: flex-end; gap: 14px; }
 
 @media (max-width: 620px) {
+  .modes { position: absolute; }
   .scene { padding: 40px 16px; }
   .scene-grid { grid-template-columns: repeat(2, 1fr); }
   .puck { width: 68px; --amb-radius: 34; }

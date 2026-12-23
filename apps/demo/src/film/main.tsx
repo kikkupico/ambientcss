@@ -30,3 +30,15 @@ const show = (time: number) => {
 };
 show(0);
 Object.assign(window, { showFilm: show, filmRoom: room, filmFrame: FRAME, filmSeconds: LIVE_SECONDS });
+
+/* &traced: the same page through the ray tracer, to score it against Blender. */
+if (new URLSearchParams(location.search).has("traced")) {
+  const [{ mountTraced }] = await Promise.all([import("@ambientcss/traced"), import("@ambientcss/traced/traced.css")]);
+  const traced = mountTraced(document.getElementById("root")!, {
+    maxSamples: Number(new URLSearchParams(location.search).get("samples") ?? 512),
+    onFrame: (s) => {
+      if (traced.enabled && s.samples >= s.maxSamples) document.title = "ready";
+    },
+  });
+  if (await traced.prepare()) traced.enable();
+}

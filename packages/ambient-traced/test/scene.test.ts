@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { lampTint, parseColor, toLinear } from "../src/color";
 import { exposureOf, splitColor, stack } from "../src/scene";
-import { FLAG } from "../src/shaders";
+import { FLAG, LIGHT_FLOATS } from "../src/shaders";
+import { studioLight } from "../src/studio";
 
 type Args = { box: [number, number, number, number]; thickness?: number; elevation?: number; ambient?: boolean; groove?: boolean; alpha?: number; knurl?: number; parent?: object };
 
@@ -70,5 +71,52 @@ describe("stack", () => {
     // The mock's contains() inspects the child element it is handed.
     expect(s[2]!.zt).toBe(4.5);
     expect(s[1]!.flags & FLAG.unseen).toBeTruthy();
+  });
+  const part = (kind: "raised" | "sunk", rise: number, box: [number, number, number, number], el: object | null = {}) => {
+    const it = item({ box });
+    return Object.assign(it, { el, look: { ...it.look, part: kind, rise } });
+  };
+  it("measures a cap in an opening from the panel, and stands it on the floor", () => {
+    const s = stack([page(), part("raised", 16, [0, 0, 200, 200]), part("sunk", 9, [20, 20, 80, 60]), part("raised", 2.5, [22, 22, 40, 58])]);
+    expect([s[2]!.zb, s[2]!.zt]).toEqual([16, 7]);
+    expect([s[3]!.zb, s[3]!.zt]).toEqual([7, 18.5]);
+  });
+  it("does not dig a second gap in an opening", () => {
+    const s = stack([page(), part("sunk", 9, [0, 0, 80, 40]), part("sunk", 9, [10, 5, 40, 35], null)]);
+    expect(s[2]!.flags & FLAG.unseen).toBeTruthy();
+  });
+});
+
+describe("studioLight", () => {
+  const light = { x: 0, y: -1, key: 1, fill: 0.5, distance: 0, span: 448, lead: 0 };
+  /** Light on a level face `t` of the way through the fade, summed over the lamps. */
+  const face = (d: number[], t: number) => {
+    let e = 0;
+    for (let i = 0; i < 3; i++) {
+      const [y, z, hw, hh, uy, uz, rad, area] = d.slice(20 + i * 8, 28 + i * 8) as [number, number, number, number, number, number, number, number];
+      const n = 24;
+      for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+        const u = ((a + 0.5) / n) * 2 - 1;
+        const v = ((b + 0.5) / n) * 2 - 1;
+        const q = [u * hw, y + uy * v * hh - (0.5 - t) * d[10]!, z + uz * v * hh];
+        const r2 = q[0]! ** 2 + q[1]! ** 2 + q[2]! ** 2;
+        const facing = -(q[1]! * uz - q[2]! * uy) / Math.sqrt(r2);
+        e += (rad * area * Math.max(0, facing) * (q[2]! / Math.sqrt(r2))) / r2 / Math.PI / n / n;
+      }
+    }
+    return e;
+  };
+  it("fills the shader's struct", () => expect(studioLight({ ...light, box: null }, 0)).toHaveLength(LIGHT_FLOATS));
+  it("lights a face as brightly as the CSS does, however far or large", () => {
+    for (const distance of [0, 1]) for (const span of [448, 900]) {
+      const d = studioLight({ ...light, distance, span, box: { l: 0, t: 0, r: (span * 600) / 448, b: span } }, 0);
+      // --_ref makes this exactly the key level at t = .2; the lamp model is the rig's, not the fit's.
+      expect(face(d, 0.2) / 0.6396).toBeGreaterThan(1.03);
+      expect(face(d, 0.2) / 0.6396).toBeLessThan(1.14);
+    }
+  });
+  it("follows the fade to the near end of a long scene", () => {
+    const d = studioLight({ ...light, box: { l: 0, t: 0, r: 600, b: 2000 } }, 0);
+    expect(d[13]).toBe(224);
   });
 });

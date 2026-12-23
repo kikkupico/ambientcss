@@ -27,6 +27,26 @@ RMS L* error inside the element, per pixel:
 | Glass, resting / raised | 1.1 to 2.2 / 3.1 to 4.1 |
 | Mean of all scenes | 1.4 |
 
+## Scenes
+
+The v4 classes are scored on the sheets `.amb-scene` was fitted to
+(`ambient3d/v4/shapes.py`), by the CSS's own scorers:
+
+```sh
+python3 ambient3d/v4/score.py <renders> <work dir> traced
+python3 ambient3d/v4/score_finishes.py <renders> <work dir> traced
+```
+
+Mean difference as seen, of 255, over 24 sheets of heights, openings, gaps, curves
+and edges, pale and dark, three lamp distances, two directions: **1.3**, against 2.6
+for the CSS (99th percentile 9 against 19). Finishes, RMS L\* of the average tone over
+nine lamps: brushed 2.0, spun 1.0, rubber 0.8, shiny 0.3. The demo's console against
+its Blender film frame (`/film?traced&mode=day`): 2.2 by day and 2.0 by night, against
+6.0 and 3.5 for the CSS.
+
+Nothing was fitted for this. The lamps are `stage.py`'s: same places, sizes and
+watts, with radiance watts / (pi area), checked on a bare diffuse plate.
+
 ## Where the constants come from
 
 - **Metals**: aluminium F0 .91, the rig's roughness .55, anisotropy .75 and

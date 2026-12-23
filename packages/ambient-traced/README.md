@@ -1,11 +1,11 @@
 # @ambientcss/traced
 
 **Experimental and unpublished.** A WebGPU path tracer for Ambient CSS. It reads
-the page you already have (boxes, radii, `--amb-*` variables) as a 3D scene and
+the page you already have (boxes, radii, heights, `--amb-*` variables) as a 3D scene and
 renders it on a canvas *underneath* the live DOM. Text, layout, focus, input
 and ARIA stay ordinary HTML. Without WebGPU, the CSS simply stays.
 
-Try it: `pnpm --filter demo dev`, then open `/traced`.
+Try it: `pnpm --filter demo dev`, then turn on **Ray traced** at the top.
 
 ## Use
 
@@ -26,7 +26,10 @@ if (await traced.prepare()) traced.enable(); // false: no WebGPU
 
 ## What it adds over the CSS
 
-- Soft shadows from the area light the `ambient3d` rig uses, cast onto whatever
+- Inside `.amb-scene`, the lamps of the v4 Blender studio themselves: the softbox and
+  two strips that `.amb-scene` is fitted to, at the scene's own size. Parts
+  (`.amb-raised`, `.amb-sunk`, `.amb-dish`, edges, gaps) are solids of the height they say
+- Soft shadows from those lamps, or the older rig's outside a scene, cast onto whatever
   is really there, including other controls and groove floors
 - One bounce of indirect light, so colour bleeds between neighbours
 - Lamps that light their surroundings. `--amb-lume` becomes a lamp by itself in
@@ -37,6 +40,8 @@ if (await traced.prepare()) traced.enable(); // false: no WebGPU
 
 Flat, open surfaces are normalised to land on the tone `--amb-lit` paints.
 Materials are Blender's, scored against renders in [`fit/`](./fit/README.md).
+Plain backgrounds in a scene are print: they keep their colour. `.amb-self-lit` things
+keep theirs too, and light what is around them.
 
 ## Cost
 
@@ -62,6 +67,8 @@ Set these on your own parts. They do nothing when ray traced mode is off.
 
 ## Known limits
 
+- A dome casts the shadow of a flat part of its height.
+- A root inside a scene turns off the CSS fade of that whole scene. Wrap the scene instead.
 - `position: fixed` and `sticky` subtrees keep their CSS paint. Give such a
   layer its own root.
 - Elements painted with a custom gradient or image stay in the DOM, above the canvas.

@@ -11,8 +11,8 @@
    exposure 1 reads 1.0 — which is what makes a flat, open surface land on the
    same tone --amb-lit paints. */
 
-export const PRIM_FLOATS = 44;
-export const LIGHT_FLOATS = 12;
+export const PRIM_FLOATS = 52;
+export const LIGHT_FLOATS = 44;
 export const FRAME_BYTES = 96;
 
 /** What a frosted pane lets through to its own shadow: of the lamp, and of
@@ -26,7 +26,9 @@ export const FLAG = {
   fillet: 4,
   spun: 8,
   /** Casts, but is not itself drawn (an .ambient box with no paint). */
-  unseen: 16
+  unseen: 16,
+  /** Its round-over is bare metal. */
+  rim: 32
 } as const;
 
 const common = /* wgsl */ `
@@ -64,14 +66,25 @@ struct Prim {
   clip: vec4f,
   wall: vec3f, layer: f32,
   spec: f32, inner: f32, crown: f32, frost: f32,
-  band: vec2f, pad0: vec2f,
+  band: vec2f, rimRough: f32, pad0: f32,
+  rim: vec3f, pad1: f32,
+  reach: vec4f,       // where the shadows it casts are followed to
 }
 
 struct Light {
   pos: vec3f, radius: f32,
   tint: vec3f, key: f32,
-  fill: f32, pad0: f32, pad1: f32, pad2: f32,
+  fill: f32,
+  studio: f32,        // 1: lit by \`lamps\`; 0: by the softbox at \`pos\`
+  span: f32, level: f32,
+  anchor: vec2f, axis: vec2f,
+  low: f32, high: f32, across: f32, pad0: f32,
+  lamps: array<Lamp, 3>,
 }
+
+/* One lamp of the v4 studio, in the rig's frame: x across, y towards the lamp,
+   z up from the lit face. */
+struct Lamp { at: vec2f, half: vec2f, up: vec2f, rad: f32, area: f32 }
 
 struct Tile { start: u32, count: u32, emitStart: u32, emitCount: u32 }
 
@@ -90,6 +103,7 @@ const GROOVE = 2u;
 const FILLET = 4u;
 const SPUN = 8u;
 const UNSEEN = 16u;
+const RIM = 32u;
 /* --amb-albedo is a metal's painted tone; aluminium's .49 stands for the .91
    it really reflects (ambient3d/traced_materials.py). */
 const METAL = 0.91 / 0.49;
@@ -271,6 +285,13 @@ fn span(P: Prim, o: vec2f, d: vec2f) -> vec2f {
   return r;
 }
 
+/* Shadows are followed as far as the CPU listed their caster; they fade out over
+   the last of that, or the tile grid would show. */
+fn within(P: Prim, p: vec2f) -> f32 {
+  let m = min(p - P.reach.xy, P.reach.zw - p);
+  return clamp(min(m.x, m.y) / 12.0, 0.0, 1.0);
+}
+
 struct Hit { t: f32, id: u32, n: vec3f, wall: bool }
 
 /* Closest hit. A groove only matters to a ray that starts inside it: the
@@ -299,7 +320,8 @@ fn trace(o: vec3f, d: vec3f, self_: u32, tmax: f32) -> Hit {
       }
       continue;
     }
-    if (P.opacity < 1.0 && rnd() > P.opacity) { continue; }
+    let solid = P.opacity * within(P, o.xy);
+    if (solid < 1.0 && rnd() > solid) { continue; }
     if ((P.flags & GLASS) != 0u && rnd() < GLASS_FILL) { continue; }
     let dz = select(-1.0, 1.0, d.z >= 0.0) * max(abs(d.z), 1e-5);
     let ta = (P.zb - o.z) / dz;
@@ -329,9 +351,13 @@ fn trace(o: vec3f, d: vec3f, self_: u32, tmax: f32) -> Hit {
    scope of the element casting it. With one light on the page the two
    readings are the same. */
 fn visible(o: vec3f, self_: u32, jitter: vec2f) -> f32 {
+  return visibleTo(o, self_, jitter, lightDir(lights[prims[self_].light], jitter));
+}
+fn visibleTo(o: vec3f, self_: u32, jitter: vec2f, towards: vec3f) -> f32 {
   var T = 1.0;
   var last = NONE;
-  var d = vec3f(0.0);
+  var d = towards;
+  let studio = lights[prims[self_].light].studio > 0.5;
   let layer = prims[self_].layer;
   for (var i = 0u; i < tl.count; i++) {
     let id = lists[tl.start + i];
@@ -343,7 +369,10 @@ fn visible(o: vec3f, self_: u32, jitter: vec2f) -> f32 {
     } else if (id == self_ || zt - zb < 0.05 || zt <= o.z + 0.01) { continue; }
     let P = prims[id];
     if (P.layer < layer) { continue; }
-    if (P.light != last) { last = P.light; d = lightDir(lights[last], jitter); }
+    if (!studio && P.light != last) {
+      last = P.light;
+      if (lights[last].studio > 0.5) { d = towards; } else { d = lightDir(lights[last], jitter); }
+    }
     let q = toLocal(P, o.xy - P.c);
     let ld = toLocal(P, d.xy);
     let s = span(P, q, ld);
@@ -361,7 +390,7 @@ fn visible(o: vec3f, self_: u32, jitter: vec2f) -> f32 {
         // it becomes a shadow of its own as the pane lifts off.
         T *= select(GLASS_KEY, mix(1.0, GLASS_KEY, clamp((P.zb - o.z) / 4.0, 0.0, 1.0)), s.x < 0.0);
       }
-      else { T *= 1.0 - P.opacity; }
+      else { T *= 1.0 - P.opacity * within(P, o.xy); }
       if (T < 0.01) { return 0.0; }
     }
   }
@@ -406,6 +435,90 @@ fn lightDir(L: Light, u: vec2f) -> vec3f {
   let b = lampAxes(normalize(L.pos));
   let k = (u * 2.0 - 1.0) * L.radius;
   return normalize(L.pos + b[0] * k.x + b[1] * k.y);
+}
+
+/* ---- the v4 studio: a softbox and two strips, ambient3d/v4/stage.py ------- */
+
+/* Where a point stands under the lamps. The fade ends where the CSS's does. */
+fn stand(L: Light, p: vec3f) -> vec3f {
+  let r = p.xy - L.anchor;
+  return vec3f(clamp(dot(r, vec2f(-L.axis.y, L.axis.x)), -L.across, L.across),
+               clamp(dot(r, L.axis), L.low * L.span, L.high * L.span), p.z - L.level);
+}
+fn toRig(L: Light, v: vec3f) -> vec3f { return vec3f(dot(v.xy, vec2f(-L.axis.y, L.axis.x)), dot(v.xy, L.axis), v.z); }
+fn fromRig(L: Light, v: vec3f) -> vec3f { return vec3f(vec2f(-L.axis.y, L.axis.x) * v.x + L.axis * v.y, v.z); }
+
+/* The odds of sampling each lamp: about what each gives this surface. */
+fn lampOdds(L: Light, q: vec3f, n: vec3f) -> vec3f {
+  var w = vec3f(0.0);
+  for (var i = 0; i < 3; i++) {
+    let B = L.lamps[i];
+    let to = vec3f(0.0, B.at) - q;
+    let r2 = dot(to, to);
+    let d = to / sqrt(r2);
+    w[i] = B.rad * B.area * max(dot(n, d), 0.04) * max(-dot(d, vec3f(0.0, B.up.y, -B.up.x)), 0.02) / r2;
+  }
+  return w / max(w.x + w.y + w.z, 1e-9);
+}
+
+struct LampRay { d: vec3f, rad: f32, pdf: f32 }
+fn sampleLamps(L: Light, p: vec3f, n: vec3f) -> LampRay {
+  let q = stand(L, p);
+  let odds = lampOdds(L, q, toRig(L, n));
+  let pickLamp = rnd();
+  var i = 0;
+  if (pickLamp > odds.x) { i = select(2, 1, pickLamp <= odds.x + odds.y); }
+  let B = L.lamps[i];
+  let k = rnd2() * 2.0 - 1.0;
+  let to = vec3f(k.x * B.half.x, B.at + B.up * k.y * B.half.y) - q;
+  let r2 = dot(to, to);
+  let d = to / sqrt(r2);
+  let c = -dot(d, vec3f(0.0, B.up.y, -B.up.x));
+  if (c <= 1e-4) { return LampRay(vec3f(0.0, 0.0, 1.0), 0.0, 1.0); }
+  return LampRay(fromRig(L, d), B.rad, odds[i] * r2 / (c * B.area));
+}
+
+/* What a ray that leaves the page sees of the lamps, weighed against the chance
+   that sampleLamps found the same light (\`pdf\` is the ray's own). */
+fn seeLamps(L: Light, p: vec3f, n: vec3f, dir: vec3f, pdf: f32) -> f32 {
+  let q = stand(L, p);
+  let d = toRig(L, dir);
+  let odds = lampOdds(L, q, toRig(L, n));
+  var best = 1e9;
+  var e = 0.0;
+  for (var i = 0; i < 3; i++) {
+    let B = L.lamps[i];
+    let f = vec3f(0.0, B.up.y, -B.up.x);
+    let c = -dot(d, f);
+    if (c <= 1e-4) { continue; }
+    let to = vec3f(0.0, B.at) - q;
+    let t = -dot(to, f) / c;
+    if (t <= 0.0 || t >= best) { continue; }
+    let h = d * t - to;
+    if (abs(h.x) > B.half.x || abs(dot(h.yz, B.up)) > B.half.y) { continue; }
+    best = t;
+    e = B.rad * pdf / (pdf + odds[i] * t * t / (c * B.area));
+  }
+  return e;
+}
+
+/* Lamp light a matte surface gives back, per unit of paint. */
+fn keyOn(L: Light, p: vec3f, n: vec3f, id: u32) -> f32 {
+  if (L.studio > 0.5) {
+    let s = sampleLamps(L, p, n);
+    let c = dot(n, s.d);
+    if (c <= 0.0 || s.rad <= 0.0) { return 0.0; }
+    return s.rad * c / (PI * s.pdf) * visibleTo(p, id, vec2f(0.5), s.d);
+  }
+  let ju = rnd2();
+  let ld = lightDir(L, ju);
+  let c = dot(n, ld);
+  if (c <= 0.0 || L.key <= 0.0) { return 0.0; }
+  return L.key * c / lampLevel(L) * visible(p, id, ju);
+}
+fn room(L: Light, z: f32) -> f32 {
+  if (L.studio > 0.5) { return L.fill; }
+  return L.fill * sky(z);
 }
 
 /* ambient3d's white studio (amb_model.studio_profile and studio_norm),
@@ -475,7 +588,7 @@ fn lampFade(r: f32) -> f32 {
   return x * x;
 }
 
-struct Surf { pos: vec3f, n: vec3f, t: vec3f, id: u32 }
+struct Surf { pos: vec3f, n: vec3f, t: vec3f, id: u32, rim: bool }
 
 fn surface(id: u32, p: vec2f) -> Surf {
   let P = prims[id];
@@ -484,6 +597,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
   var tilt = 0.0;
   var z = P.zt;
   var nl = vec2f(0.0);
+  var rim = false;
   if (P.knurl > 0.0) {
     e = knurlSdf(P, q);
     let into = clamp((length(q) - P.inner) / max(P.half.x - P.inner, 0.1), 0.0, 1.0);
@@ -495,6 +609,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
     let d = -e.z;
     let w = P.bevel;
     if (d < w && w > 0.0) {
+      rim = (P.flags & RIM) != 0u;
       if ((P.flags & FILLET) != 0u) {
         let x = clamp(1.0 - d / w, 0.0, 0.999);
         tilt = x / sqrt(1.0 - x * x);
@@ -506,7 +621,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
       nl = e.xy * tilt;
     }
   }
-  nl -= P.dish * q / max(P.half, vec2f(1.0));
+  if (!rim) { nl -= P.dish * q / max(P.half, vec2f(1.0)); }
 
   // Micro-relief rides in the element's own space, so it moves with it.
   var tang = vec2f(1.0, 0.0);
@@ -518,7 +633,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
     nl -= g / 0.025 * P.grain;
   }
   let n = normalize(vec3f(toWorld(P, nl), 1.0));
-  return Surf(vec3f(p, z), n, vec3f(toWorld(P, tang), 0.0), id);
+  return Surf(vec3f(p, z), n, vec3f(toWorld(P, tang), 0.0), id, rim);
 }
 
 /* A ray heading down past the element lands on whatever is drawn there. */
@@ -530,6 +645,7 @@ fn ground(o: vec3f, d: vec3f, self_: u32, drop: f32) -> vec3f {
   let id = lists[tl.start + k - 1u];
   let G = prims[id];
   let L = lights[G.light];
+  if (L.studio > 0.5) { return G.color * (keyOn(L, vec3f(p, G.zt + 0.02), vec3f(0.0, 0.0, 1.0), id) + L.fill) + G.emit; }
   return G.color * (L.key * visible(vec3f(p, G.zt + 0.02), id, rnd2()) + L.fill) + G.emit;
 }
 
@@ -537,9 +653,10 @@ fn ground(o: vec3f, d: vec3f, self_: u32, drop: f32) -> vec3f {
 fn terminal(h: Hit, o: vec3f, d: vec3f) -> vec3f {
   let P = prims[h.id];
   let L = lights[P.light];
+  let c = select(P.color, P.wall, h.wall);
+  if (L.studio > 0.5) { return c * (keyOn(L, o + d * h.t + h.n * 0.05, h.n, h.id) + L.fill * 0.5) + select(P.emit, vec3f(0.0), h.wall); }
   let ld = normalize(L.pos);
   let ndl = max(dot(h.n, ld), 0.0);
-  let c = select(P.color, P.wall, h.wall);
   var key = 0.0;
   if (ndl > 0.0) { key = L.key * ndl / ld.z * visible(o + d * h.t + h.n * 0.05, h.id, rnd2()); }
   return c * (key + L.fill * 0.5) + select(P.emit, vec3f(0.0), h.wall);
@@ -551,17 +668,13 @@ fn bounce(h: Hit, o: vec3f, d: vec3f) -> vec3f {
   let L = lights[P.light];
   let c = select(P.color, P.wall, h.wall);
   let p = o + d * h.t + h.n * 0.05;
-  let ju = rnd2();
-  let ld = lightDir(L, ju);
-  let ndl = max(dot(h.n, ld), 0.0);
-  var e = vec3f(0.0);
-  if (ndl > 0.0 && L.key > 0.0) { e += L.key * ndl / lampLevel(L) * visible(p, h.id, ju); }
+  var e = vec3f(keyOn(L, p, h.n, h.id));
   let u = rnd2();
   let d2 = basis(h.n) * vec3f(disk(u), sqrt(max(0.0, 1.0 - u.x)));
   let h2 = trace(p, d2, h.id, 400.0);
   if (h2.id != NONE) { e += terminal(h2, p, d2); }
   else if (d2.z < 0.0) { e += ground(p, d2, h.id, max(p.z - P.zb, 0.1)); }
-  else { e += L.fill * sky(d2.z); }
+  else { e += room(L, d2.z); }
   return c * e + select(P.emit, vec3f(0.0), h.wall);
 }
 
@@ -596,10 +709,17 @@ fn bumpMirror(P: Prim, n: vec3f) -> vec3f {
   return normalize(vec3f(n.xy / length(n.xy) * 0.99, 1.0));
 }
 
-fn shade(S: Surf, V: vec3f) -> vec3f {
-  let P = prims[S.id];
+fn shade(S: Surf, eye: vec3f) -> vec3f {
+  var P = prims[S.id];
+  // Ink is its own colour, whatever the light.
+  if (P.spec <= 0.0 && P.metal <= 0.0 && all(P.color <= vec3f(0.0))) { return P.emit; }
   let far = lights[P.light];
-  let L = nearLamp(P, far, S.pos.xy);
+  let studio_ = far.studio > 0.5;
+  var L = far;
+  if (!studio_) { L = nearLamp(P, far, S.pos.xy); }
+  // The v4 rig's camera looks straight down.
+  let V = select(eye, vec3f(0.0, 0.0, 1.0), studio_);
+  if (S.rim) { P.color = P.rim; P.metal = 1.0; P.rough = P.rimRough; P.aniso = 0.0; P.grain = 0.0; }
   let n = S.n;
   let o = S.pos + n * 0.02;
   var out = P.emit;
@@ -608,7 +728,7 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   // diffuse base gets what the specular layer lets through. A metal's tone
   // carries the lamp's tint, which its reflections are about to apply again.
   let gn = bumpMirror(P, glossNormal(P, S));
-  let f0 = mix(vec3f(0.04 * P.spec), min(P.color * METAL / max(L.tint, vec3f(0.25)), vec3f(1.0)), P.metal);
+  let f0 = mix(vec3f(0.04 * P.spec), min(P.color * select(METAL, 1.0, S.rim) / max(L.tint, vec3f(0.25)), vec3f(1.0)), P.metal);
   let glossy = max(P.spec, P.metal) > 0.0;
   let gdv = max(dot(gn, V), 0.03);
   let F = select(vec3f(0.0), schlick(f0, gdv), glossy);
@@ -632,10 +752,29 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   let multi = 1.0 + fss * (1.0 - loss) / (1.0 - fss * loss) * loss / (1.0 - loss);
 
   // Key: sample the softbox. A lobe tighter than the lamp finds it by itself.
+  let tight = P.rough < 0.3;
+  var ps = select(0.0, clamp(max(F.x, max(F.y, F.z)) * 1.4 + (1.0 - P.rough) * 0.25, 0.12, 0.85), glossy);
+  if (P.metal >= 1.0) { ps = 1.0; }
+  if (studio_) {
+    let s = sampleLamps(L, S.pos, n);
+    let ndl = dot(n, s.d);
+    let gdl = dot(gn, s.d);
+    if (s.rad > 0.0 && (ndl > 0.0 || gdl > 0.0)) {
+      let e = s.rad / s.pdf * visibleTo(o, S.id, vec2f(0.5), s.d);
+      out += diffuse * e / PI * max(ndl, 0.0) * bumpShade(P, n, s.d);
+      if (glossy && gdl > 0.0) {
+        let l = vec3f(dot(s.d, T), dot(s.d, B), gdl);
+        let h = normalize(v + l);
+        let D = ggxD(h, a);
+        // Balance heuristic against finding the lamp by reflection, below.
+        let mine = ps * D / (4.0 * v.z * (1.0 + lambda(v, a)));
+        out += schlick(f0, dot(v, h)) * D / (4.0 * v.z * (1.0 + lambda(v, a) + lambda(l, a))) * e * multi * s.pdf / (s.pdf + mine);
+      }
+    }
+  }
   let ju = rnd2();
   let ld = lightDir(L, ju);
-  let tight = P.rough < 0.3;
-  if (L.key > 0.0 && ld.z > 0.0) {
+  if (!studio_ && L.key > 0.0 && ld.z > 0.0) {
     let ndl = dot(n, ld);
     let gdl = dot(gn, ld);
     if (ndl > 0.0 || gdl > 0.0) {
@@ -699,8 +838,7 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   }
 
   // Indirect: choose a lobe, trace it.
-  let ps = select(0.0, clamp(max(F.x, max(F.y, F.z)) * 1.4 + (1.0 - P.rough) * 0.25, 0.12, 0.85), glossy);
-  if (rnd() < ps) {
+  if (rnd() <= ps) {
     let h = vndf(v, a, rnd2());
     let l = reflect(-v, h);
     if (l.z > 0.0) {
@@ -710,7 +848,9 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
       if (d.z > 0.0) {
         let hit = trace(o, d, S.id, 400.0);
         if (hit.id != NONE) { Li = bounce(hit, o, d); }
-        else { Li = studio(L, d, tight); }
+        else if (studio_) {
+          Li = vec3f(L.fill + seeLamps(L, S.pos, n, d, ps * ggxD(h, a) / (4.0 * v.z * (1.0 + lambda(v, a)))));
+        } else { Li = studio(L, d, tight); }
       } else {
         Li = ground(o, d, S.id, S.pos.z - P.zb);
       }
@@ -723,7 +863,7 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
     var Li: vec3f;
     if (hit.id != NONE) { Li = bounce(hit, o, d); }
     else if (d.z < 0.0) { Li = ground(o, d, S.id, S.pos.z - P.zb); }
-    else { Li = vec3f(L.fill * sky(d.z)); }
+    else { Li = vec3f(room(L, d.z)); }
     out += diffuse * Li * bumpShade(P, n, d) / (1.0 - ps);
   }
   return out;
@@ -761,8 +901,9 @@ fn radiance(p0: vec2f) -> vec3f {
     // glass (derived/notes/glass.md): a veil, the backdrop dimmed and
     // blurred, a dark band along the lit edge and a bright one opposite.
     let L = lights[P.light];
-    let ju = rnd2();
-    var veil = P.color * P.alpha * (L.key * visible(S.pos, id, ju) + L.fill);
+    var lit = 0.0;
+    if (L.studio > 0.5) { lit = keyOn(L, S.pos, vec3f(0.0, 0.0, 1.0), id); } else { lit = L.key * visible(S.pos, id, rnd2()); }
+    var veil = P.color * P.alpha * (lit + L.fill);
     let e = sdf(P, toLocal(P, p - P.c));
     let facing = dot(toWorld(P, e.xy), normalize(L.pos.xy + vec2f(1e-3, 0.0))) / 0.7071;
     let gain = select(0.0, P.band.x * clamp(facing, 0.0, 1.0), -e.z < 1.917) + select(0.0, P.band.y * clamp(-facing, 0.0, 1.0), -e.z < 2.05);

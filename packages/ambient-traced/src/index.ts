@@ -115,6 +115,10 @@ export function mountTraced(root: HTMLElement, options: TracedOptions = {}): Tra
     for (const el of marked.keys()) if (!now.has(el)) el.removeAttribute("data-ambt");
     marked = new Map(now);
   };
+  const forget = () => {
+    for (const el of marked.keys()) el.removeAttribute("data-ambt");
+    root.closest(".amb-scene")?.removeAttribute("data-ambt-scene");
+  };
 
   /** Anything mid-animation has to be re-read each frame. */
   const animating = (): boolean => {
@@ -175,7 +179,7 @@ export function mountTraced(root: HTMLElement, options: TracedOptions = {}): Tra
     if (frame) renderer!.setScene(frame);
 
     if (samples < maxSamples) {
-      const count = samples < 8 && frame?.changed ? Math.min(spp, 2) : spp;
+      const count = samples < 8 && frame?.changed && frame.fresh > 0.25 ? Math.min(spp, 2) : spp;
       const t0 = performance.now();
       inFlight++;
       void renderer!
@@ -356,7 +360,7 @@ export function mountTraced(root: HTMLElement, options: TracedOptions = {}): Tra
       disable();
       warm?.();
       for (const fn of cleanup) fn();
-      for (const el of marked.keys()) el.removeAttribute("data-ambt");
+      forget();
       renderer?.destroy();
       stage?.remove();
       delete root.dataset.ambTraced;

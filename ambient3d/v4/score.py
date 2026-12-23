@@ -1,6 +1,6 @@
 """Draw the test shapes with the v4 classes and score them against Blender:
 
-    python3 v4/score.py <dir of .npy> <work dir> [webkit]
+    python3 v4/score.py <dir of .npy> <work dir> [webkit | traced]
 
 Prints the difference as seen (of 255) and writes pairs-*.png to look at.
 """
@@ -67,7 +67,10 @@ js = f"""const {{createRequire}}=require("module");const pw=createRequire("{ROOT
 (async()=>{{const b=await {'pw.webkit.launch()' if engine == 'webkit' else 'pw.chromium.launch({channel:"chrome"})'};const c=await b.newContext({{viewport:{{width:600,height:448}},deviceScaleFactor:2}});
 await Promise.all([0,1,2,3].map(async i=>{{const p=await c.newPage();for(const n of {json.dumps(shots)}.filter((_,k)=>k%4==i)){{await p.goto(`file://{out}/${{n}}.html`);await p.screenshot({{path:`{out}/${{n}}.png`}})}}}}));await b.close()}})()"""
 open(f"{out}/shoot.cjs", "w").write(js)
-subprocess.run(["node", f"{out}/shoot.cjs"], check=True)
+if "traced" in sys.argv:
+    subprocess.run(["node", f"{ROOT}/packages/ambient-traced/fit/scenes.mjs", os.path.abspath(out), *shots], check=True)
+else:
+    subprocess.run(["node", f"{out}/shoot.cjs"], check=True)
 
 enc = lambda v: np.clip(np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055), 0, 1) * 255
 rows = {}
