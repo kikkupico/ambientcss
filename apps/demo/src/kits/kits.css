@@ -1,0 +1,13 @@
+.kits-hero + section { padding-top: 32px; }
+.page p a { color: inherit; text-underline-offset: 3px; }
+.kit-panel { display: grid; gap: 48px; }
+.kit-panel .ambx-label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--amb-label); }
+.kit-row { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center; gap: 36px 24px; }
+.kit-keys { display: grid; justify-items: center; gap: 32px; }
+.kit-buttons { display: flex; gap: 16px; }
+.kit-panel button { font-family: inherit; }
+
+@media (max-width: 620px) {
+  .kit-row:first-child { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
+  .kit-keys { width: 100%; }
+}
