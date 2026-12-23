@@ -26,7 +26,7 @@ import { PARTS } from "./parts";
 import { MATERIALS, PANEL_MATERIALS } from "./config";
 import type { KitConfig, MaterialChoice } from "./config";
 import type { FamilyName } from "./catalog";
-import { SEED_LABELS, seedsFor } from "./seeds";
+import { SEED_LABELS, SEEDS } from "./seeds";
 import type { SeedName } from "./seeds";
 import {
   ColorInput,
@@ -524,7 +524,7 @@ export function ControlEditor({
           hint={
             state.dressed
               ? "This kit draws these controls."
-              : "Off: these controls fall back to the library's grounded look."
+              : "Off: these controls fall back to the library's default look."
           }
           checked={state.dressed}
           onChange={(dressed) => patch(family, { dressed })}
@@ -533,7 +533,7 @@ export function ControlEditor({
           label="Start from"
           hint="Replaces this control's layers. Undo brings them back."
           value={state.seed}
-          options={seedsFor(family).map((seed) => ({ value: seed, label: SEED_LABELS[seed] }))}
+          options={SEEDS.map((seed) => ({ value: seed, label: SEED_LABELS[seed] }))}
           onChange={(seed) => onSeed(family, seed)}
         />
       </Section>
@@ -726,6 +726,7 @@ export function SceneEditor({
       <Section title="Light">
         <LightPad x={theme.lightX} y={theme.lightY} onChange={(lightX, lightY) => patch("theme", { lightX, lightY })} />
         <Slider label="Key light" hint="Below 0.5 the room goes dark." value={theme.keyLight} min={0} max={1} step={0.02} onChange={(keyLight) => patch("theme", { keyLight })} />
+        <Slider label="Lamp distance" value={theme.lightDistance} min={0} max={1} step={0.05} onChange={(lightDistance) => patch("theme", { lightDistance })} />
         <Slider label="Fill light" value={theme.fillLight} min={0} max={1} step={0.02} onChange={(fillLight) => patch("theme", { fillLight })} />
         <Slider label="Hue" value={theme.lightHue} min={0} max={360} unit="°" onChange={(lightHue) => patch("theme", { lightHue })} />
         <Slider label="Saturation" value={theme.lightSaturation} min={0} max={100} unit="%" onChange={(lightSaturation) => patch("theme", { lightSaturation })} />

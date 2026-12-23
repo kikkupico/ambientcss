@@ -3,7 +3,7 @@ import { AmbientTravel } from "../controls/AmbientTravel";
 import type { AmbientTravelProps } from "../controls/AmbientTravel";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
-import { groundedKit } from "../kits/grounded";
+import { pluginKit } from "../kits/plugin";
 import type { AmbientMaterial } from "../core/material";
 
 export type AmbientFaderSize = "sm" | "md" | "lg";
@@ -34,7 +34,7 @@ export function AmbientFader({
   const { dress, defaults } = useDress(
     "travel",
     { variant, material, orientation: "vertical", ...look },
-    groundedKit.travel!
+    pluginKit.travel!
   );
   return (
     <AmbientTravel

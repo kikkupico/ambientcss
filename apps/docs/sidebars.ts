@@ -9,6 +9,7 @@ const sidebars: SidebarsConfig = {
       items: [
         "guide/getting-started",
         "guide/concept",
+        "guide/upgrading-to-v4",
         "guide/demo",
         "guide/contributing"
       ]
@@ -32,6 +33,7 @@ const sidebars: SidebarsConfig = {
         "ambient-css/overview",
         "ambient-css/install",
         "ambient-css/usage",
+        "ambient-css/scene",
         "ambient-css/global-settings",
         "ambient-css/classes",
         "ambient-css/grounded"

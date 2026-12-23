@@ -2,11 +2,12 @@
 title: Classes
 ---
 
-import { CssRenderedExamples } from "@site/src/components/CssRenderedExamples";
+These classes light one element at a time, and take the scene's light when they are
+inside [`amb-scene`](./scene.mdx). For new work, start with a scene.
 
 ## Surfaces
 
-Surfaces define the convexity and lighting response of an element. All AmbientCSS elements start with `.ambient`.
+Surfaces define the convexity and lighting response of an element. The elements below start with `.ambient`.
 
 ### Flat Surfaces
 
@@ -68,7 +69,7 @@ The standard skeuomorphic surface. Use `amb-mat-matte` (or no class) for a flat,
 
 ### Shiny
 
-Adds a light-reflective gradient that aligns with the global light source. Use `amb-mat-shiny` for polished plastic or metal finishes.
+Adds a reflection of the lamp: a small bright spot that moves with the global light source. (Not in a scene, where a flat face mirrors the room and only curves and edges catch the lamp.) Use `amb-mat-shiny` for polished plastic and lacquer.
 
 ```html
 <div class="ambient amb-surface amb-mat-shiny amb-elevation-2">Shiny Surface</div>
@@ -96,11 +97,10 @@ film — a faint attenuator with no bands.
 
 ### Brushed
 
-Brushed aluminium: a pale, anisotropic micro-relief fitted against a
-photographed crop. Use `amb-mat-brushed` for machined faceplates and metal
-caps. The streaks never rotate — only the light crossing them moves — so the
-finish shades most when the lamp is across the grain and goes almost smooth
-when it runs along it.
+Brushed aluminium, for machined faceplates and metal caps. Its brightness depends
+on the lamp far more than paint's does: white when the light comes from straight
+above or below, across the grain, and dark when it comes from the side. A wide
+panel is bright toward the lamp and fades away from it.
 
 ```html
 <div class="ambient amb-surface amb-mat-brushed amb-elevation-1">Brushed Surface</div>
@@ -108,12 +108,9 @@ when it runs along it.
 
 ### Brushed round
 
-The same aluminium spun about the element's centre instead of run across it —
-the lathe finish on a knob cap or a volume dial, so put `amb-mat-brushed-round`
-on round faces. The streaks converge to a bright hotspot at the centre, and two
-opposed arcs swing round the rim as the lamp moves, which is the tangent of a
-circular groove going to zero in exactly two places rather than an effect
-painted on.
+The same aluminium spun about the element's centre: the lathe finish on a knob
+cap or a volume dial, so put `amb-mat-brushed-round` on round faces. Two bright
+fans lie along the lamp's axis and swing with it, over concentric rings.
 
 ```html
 <div class="ambient amb-surface amb-mat-brushed-round amb-elevation-1"
@@ -122,33 +119,23 @@ painted on.
 
 ### Blasted
 
-Bead-blasted elastomer: a dark, isotropic micro-relief about three times the
-depth of the brushed grain. Use `amb-mat-blasted` for pads, feet, grips and
-overmoulded caps.
+Rubber with the texture of a bead-blasted mould. Use `amb-mat-blasted` for pads,
+feet, grips and overmoulded caps.
 
 ```html
 <div class="ambient amb-surface amb-mat-blasted amb-elevation-1">Blasted Surface</div>
 ```
 
-None of the three carries a `--amb-albedo` of its own — same as Matte and
-Shiny, they add relief and nothing else, and take colour from whatever the
-surface already has (see [Colouring every material](#colouring-every-material)
-below). Each was fitted at a reference tone, though, and the grain's
-amplitude does not follow the tone law far from it: colour a finish a long
-way from its reference and the relief reads too strong or too weak.
+None of the three carries a `--amb-albedo` of its own, same as Matte and Shiny:
+they take colour from whatever the surface already has (see
+[Colouring every material](#colouring-every-material) below). For the look they
+were fitted at, use `color(srgb-linear 0.49 0.49 0.49)` for aluminium and
+`color(srgb-linear 0.066 0.066 0.066)` for black rubber. On the metals an albedo
+counts for no more than 0.538, which is a perfect mirror.
 
-`amb-mat-blasted` was named for the finishing process (bead-blasting), not
-the substance underneath it — the same pattern `amb-mat-brushed` follows —
-so it stays a fair name for that texture on any material, not only rubber.
-
-The rubber is matte in the specular sense. The two metals are not: each also
-carries a broad sheen, anisotropic in its own grain's direction. On the linear
-finish that is a band across the grain, so `--amb-light-y` slides it and
-`--amb-light-x` deliberately does nothing; on the spun one it is the pair of
-lobes on the lamp's axis. The sheen rides the key light and is painted on the
-element's own background, so a component that has already spoken for
-`background-image` (`.amb-surface-concave`, `.amb-surface-convex`) keeps its
-own and shows the relief alone.
+The metals and Shiny paint their light on the element's own `background-image`, so a
+component that has already spoken for it (`.amb-surface-concave`,
+`.amb-surface-convex`) keeps its own.
 
 Scale the relief with `--amb-grain-amount` (default `1`; `0` leaves the flat
 material). It inherits, so a panel can dial down everything inside it. A
@@ -165,8 +152,7 @@ turning the grain down never deletes the brushed anisotropy.
 
 Materials aren't skinned with a colour, they're lit. None of the five —
 Matte, Shiny, Brushed, Brushed round, Blasted — carries a `--amb-albedo` of
-its own: each is relief and specular only, painted on top of whatever
-`.amb-surface` is already showing, so all five take colour exactly the way
+its own, so all five take colour exactly the way
 [Flat Surfaces](#flat-surfaces) does — override `--amb-albedo` on the
 element:
 
@@ -183,9 +169,7 @@ element:
 ```
 
 Left unset, all five render at whatever `--amb-albedo` they inherit — the
-reference ground by default. Brushed, Brushed round and Blasted's grain was
-fitted at a specific reference tone each (stated above); set `--amb-albedo`
-to that value for the exact calibrated look, same as any other override.
+reference ground by default.
 
 **Glass is the one exception.** It's translucent rather than pigmented, so
 it has no albedo to override — `--amb-albedo` set on a glass element does
@@ -206,9 +190,8 @@ material's colour, on every finish except glass, instead of a second
 `--amb-albedo`.
 
 Two costs worth knowing before you reach for these. Each material paints its
-relief in `::before` and `::after` (and glass paints its shadow ring in
-`::after`), so an element that already uses one of its own pseudo-elements
-needs the grain on an inner layer instead. And the
+relief in `::before` (and glass paints its shadow ring in `::after`), so an
+element that already uses that pseudo-element needs the grain on an inner layer instead. And the
 host gets `overflow: hidden`, needed so the blend clips to a rounded corner —
 it clips real children too.
 

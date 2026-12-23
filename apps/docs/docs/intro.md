@@ -12,26 +12,29 @@ Ambient CSS is a small design system split into two packages:
 
 ## Concept summary
 
-Ambient CSS treats UI like front-view physical hardware under a shared two-light setup (key + fill).
+Ambient CSS treats a page as a panel with a lamp over it, seen straight on.
 
-- Orthographic front view is assumed: depth comes from shading, not perspective.
-- Directional lighting (`lightX`, `lightY`) keeps highlights and shadows coherent across all controls.
-- Key/fill intensity balance controls contrast, from soft matte surfaces to high-relief industrial looks.
+- **One light.** Say where the lamp is, how far away and how bright. Every shadow,
+  highlight and fade follows from that.
+- **Real heights.** Parts have a height or a depth, not a shadow size.
+- **Paint, not theme colours.** Give the panel any colour and the parts on it, dark
+  or pale, are lit to match.
 
 Read [Guide > Concept](/guide/concept) for the full model.
 
 ## What you can build
 
-- Hardware-style buttons and toggles.
-- Mixer-style knobs, sliders, and faders.
-- Light-direction-aware panels and surfaces.
+- Buttons, toggles and key banks.
+- Mixer-style knobs, sliders and faders.
+- Panels and surfaces that share one light.
 
 ## Docs map
 
 - Start with `Guide > Getting Started`.
 - Use [Guide > Concept](/guide/concept) for the lighting/shadow model.
+- Coming from version 3? See [Upgrading to v4](/guide/upgrading-to-v4).
 - Use `@ambientcss/components` pages for per-component props and examples.
-- Use `@ambientcss/css` pages for utility classes and recipes.
+- Use `@ambientcss/css` pages for the classes, starting with [Scenes](/ambient-css/scene).
 
 ## Quick links
 

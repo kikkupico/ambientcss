@@ -273,12 +273,12 @@ export function rootDeclarations(cfg: KitConfig, family: FamilyName): string[] {
     const { trackW, trackH, thumbW, thumbH, inset } = cfg.latch.root;
     /* A latch IS its own track, so the track's box is the control's box and
        these have to reach the root. Widths off the width, heights off the
-       height — the grounded pill is wide and the console thumb is round, and
-       one factor cannot say both.
+       height — a thumb may be wide or round, and one
+       factor cannot say both.
 
-       Off by default, and that is not laziness: `.amb-switch` and
-       `.amb-console-toggle` already carry these five, so a kit that keeps
-       either class and restates them is arguing with the stylesheet it is
+       Off by default, and that is not laziness: the default
+       switch already has these five, so a kit that keeps its class and
+       restates them is arguing with the stylesheet it is
        standing on. Turn it on when nothing else is holding the geometry —
        which is exactly the case when the track is a shape you drew. */
     out.push(

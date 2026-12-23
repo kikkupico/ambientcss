@@ -4,9 +4,12 @@
 
 [Live Demo](https://ambientcss.com/) &nbsp;&bull;&nbsp; [Documentation](https://kikkupico.github.io/ambientcss/) &nbsp;&bull;&nbsp; [npm (@ambientcss/css)](https://www.npmjs.com/package/@ambientcss/css) &nbsp;&bull;&nbsp; [npm (@ambientcss/components)](https://www.npmjs.com/package/@ambientcss/components)
 
-![A hardware panel raytraced in Blender, rotating to a flat-on view, then wiped across to reveal the same panel rendered by Ambient CSS](./ambientcss.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./ambientcss-night.gif">
+  <img src="./ambientcss-day.gif" alt="An instrument console ray traced in Blender turns to face the viewer, then a wipe reveals the same console drawn by Ambient CSS, being played">
+</picture>
 
-<sub>The same device, twice: raytraced in Blender ([`ambient3d`](./ambient3d)) on one side of the wipe, live DOM under `@ambientcss/css` on the other — same geometry, same light vector, `box-shadow` instead of Cycles. The faceplate is a plain `.ambient .amb-surface .amb-chamfer-2` box, and every control sits on the [spacing scale](https://kikkupico.github.io/ambientcss/ambient-components/design-tokens) — tight 12 / normal 20 / loose 32 mm, including the panel's own edge margin. Built by [`tools/hero-gif`](./tools/hero-gif); the full clip is `ambientcss.mp4`.</sub>
+<sub>The same console, twice: ray traced in Blender ([`ambient3d`](./ambient3d)) on one side of the wipe, live HTML under `@ambientcss/css` on the other. Blender builds its model from the sizes, heights, colours and lamp measured off the web page. Made by [`tools/hero-film`](./tools/hero-film).</sub>
 
 ---
 
@@ -90,7 +93,7 @@ preset and the mechanism will wear whatever you draw:
 <AmbientRotary
   value={gain} onChange={setGain}
   travel={240} input="drag"
-  parts={{ base: <KnobBody flush />, actuator: <MyPointer /> }}
+  parts={{ base: <PluginCap className="amb-dome" />, actuator: <MyPointer /> }}
 />
 ```
 
@@ -106,10 +109,11 @@ own root, so a part can be pure CSS. See
 | Package | Path | Description |
 |---|---|---|
 | [`@ambientcss/css`](./packages/ambient-css) | [`packages/ambient-css`](./packages/ambient-css) | Pure CSS lighting framework — zero dependencies, works with any framework or plain HTML |
-| [`@ambientcss/components`](./packages/ambient-components) | [`packages/ambient-components`](./packages/ambient-components) | Tactile React component library — composable control mechanisms plus grounded hardware presets |
+| [`@ambientcss/components`](./packages/ambient-components) | [`packages/ambient-components`](./packages/ambient-components) | Tactile React component library — composable control mechanisms, ready-made controls and kits to restyle them |
+| [`@ambientcss/traced`](./packages/ambient-traced) _(experimental)_ | [`packages/ambient-traced`](./packages/ambient-traced) | Ray traced mode: a WebGPU path tracer that renders an Ambient CSS scene underneath the live DOM |
 | [`ambient3d`](./ambient3d) | [`ambient3d`](./ambient3d) | Parametric Blender 3D component kit & ground-truth raytracing calibration engine |
 | `docs` | [`apps/docs`](./apps/docs) | Interactive Docusaurus documentation website & live code playground |
-| `demo` | [`apps/demo`](./apps/demo) | Hardware synthesizer & audio gear live demo application |
+| `demo` | [`apps/demo`](./apps/demo) | The demo at ambientcss.com: an instrument console, live and on film |
 
 ---
 
@@ -166,24 +170,12 @@ classes were five fixed albedos of this one law; the equivalent shades are
 `.amb-mat-matte` `.amb-mat-shiny` `.amb-mat-glass` `.amb-mat-brushed`
 `.amb-mat-brushed-round` `.amb-mat-blasted`
 
-`.amb-mat-brushed`, `.amb-mat-brushed-round` and `.amb-mat-blasted` carry a
-fitted micro-relief rather than a gloss: the tile holds a raw height field and
-its inverse, and only the offset between them tracks the light, so the bumps
-stay put and the shading crosses over them. Scale it with `--amb-grain-amount`
-(default `1`).
-
-`.amb-mat-brushed-round` is the same aluminium spun about the element's centre
-instead of run across it — the lathe finish on a knob cap — so put it on round
-faces. Its grain is a conic gradient rather than a repeating tile, and the two
-bright arcs that swing with the lamp fall out of the same offset the linear
-grain uses, because a fixed offset is tangent to a circular groove in only two
-places.
-
-Both brushed finishes also carry a broad specular sheen, painted on the host's
-own background like `.amb-mat-shiny`'s. It is anisotropic in the grain's own
-direction: a band across the grain on the linear metal (so `--amb-light-y`
-moves it and `--amb-light-x` does not), and a pair of opposed lobes on the
-lamp's axis, plus a converged hotspot, on the spun one.
+`.amb-mat-brushed` and `.amb-mat-brushed-round` are aluminium, brushed across the
+page or spun about the element's centre (put that one on round faces). Metal shows
+the lamp, so both are bright where the light crosses the grain and dark where it
+runs along it. `.amb-mat-blasted` is rubber. All three carry a fitted
+micro-relief whose bumps stay put while the shading crosses over them; scale it
+with `--amb-grain-amount` (default `1`).
 
 ### Physical Depth & Elevation
 

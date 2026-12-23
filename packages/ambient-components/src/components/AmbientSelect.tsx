@@ -4,7 +4,7 @@ import type { AmbientBankProps } from "../controls/AmbientBank";
 import type { BankOption, BankOrientation } from "../core/useBank";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
-import { groundedKit } from "../kits/grounded";
+import { pluginKit } from "../kits/plugin";
 
 export type AmbientSelectOption = BankOption;
 export type AmbientSelectOrientation = BankOrientation;
@@ -27,23 +27,12 @@ export type AmbientSelectProps = Omit<
 /**
  * A bank of keys sharing a selection model, dressed by the active kit.
  *
- * The grounded default (`look.shape` unset, or `"key"`) is lamp-lit keys in
- * a shared rail — the hardware idiom for a mode selector, where the state
- * is a lamp rather than a mark. Three physical layers per key, and the
- * ORDER is the whole trick: the key itself is the pocket floor, the lens is
- * a disc lying on it, and the cap is a translucent diffuser over both. The
- * cap is `.amb-mat-glass`, so its backdrop-filter blurs the lens behind it
- * — which is why the lens goes in the `base` frame and the cap in
- * `actuator`, and why swapping them would put out every lamp.
- *
- * `look={{ shape: "round" }}` swaps in the other grounded reading: a row of
- * ordinary round pushbuttons with no shared rail, Dieter Rams-style, where
- * the lit key is a different cast (a glossy cap) rather than the same cap
- * lit from behind — the case `AmbientBank`'s `keyPartsOn` / `keyPartsOff`
- * exists for.
+ * By default the keys share one dark frame; the chosen one sits lower, with a
+ * light under its name. A key's parts can differ outright between on and off:
+ * that is what `AmbientBank`'s `keyPartsOn` / `keyPartsOff` are for.
  */
 export function AmbientSelect({ size = "md", variant, look, className, ...rest }: AmbientSelectProps) {
-  const { dress } = useDress("bank", { variant, ...look }, groundedKit.bank!);
+  const { dress } = useDress("bank", { variant, ...look }, pluginKit.bank!);
   return (
     <AmbientBank
       {...rest}

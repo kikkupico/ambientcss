@@ -14,6 +14,7 @@ If terms like key light and fill light are new, read [Guide > Concept](/guide/co
 | `--amb-light-y` | Vertical light direction | `-1` to `1` |
 | `--amb-key-light-intensity` | Main shaping light intensity | `0` to `1` |
 | `--amb-fill-light-intensity` | Secondary fill light intensity | `0` to `1` |
+| `--amb-light-distance` | Lamp distance, in a [scene](./scene.mdx) | `0` near to `1` far |
 | `--amb-light-hue` | Light hue in HSL | `0` to `360` |
 | `--amb-light-saturation` | Light saturation | `%` value |
 | `--amb-highlight-color` | Interactive highlight color | CSS color |
@@ -52,7 +53,7 @@ working when the theme changes. Both variables inherit normally.
 
 Every [material](./classes.md#materials) reads `--amb-albedo` the same
 way and none carries one of its own — `amb-mat-brushed`,
-`amb-mat-brushed-round` and `amb-mat-blasted` are relief and specular only,
+`amb-mat-brushed-round` and `amb-mat-blasted` take it from the surface,
 exactly like `amb-mat-matte` and `amb-mat-shiny`, so all five inherit
 whatever colour the surface already has. `amb-mat-glass` is the one
 exception: it's translucent, not pigmented, so it ignores `--amb-albedo`

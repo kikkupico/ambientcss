@@ -36,10 +36,10 @@ touch and that moves — a rotor, a thumb, a cap and a pill are all actuators
 ```tsx
 <AmbientRotary
   value={gain} onChange={setGain}
-  className="amb-knob"
+  className="amb-plugin-knob amb-plugin-knob-ticked"
   parts={{
-    panel: <ScaleRing count={13} />,
-    base: <KnobBody flush />,
+    panel: <PluginTicks />,
+    base: <PluginCap className="amb-dome" />,
     actuator: <MyPointer />,
   }}
 />
@@ -108,6 +108,28 @@ The actuator moves by `transform`, so one rule animates it. `animate`
 defaults to `auto`: follow the pointer 1:1 while dragging, ease otherwise.
 `follow`, `ease` and `snap` pin it.
 
+## Lighting your parts
+
+A part gets its light from the [scene classes](/ambient-css/scene). A cap can be one
+element:
+
+```tsx
+<span className="amb-raised amb-dome amb-edge-cut my-cap" />
+```
+
+```css
+.my-cap {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  --amb-radius: 999;
+  --amb-height: 12;
+}
+```
+
+Put the cap in `base` if it is round, and turn only the pointer. A cap in the
+`actuator` frame turns its own highlights and shadow with it.
+
 ## Rules for parts
 
 - **A part must not contain a focusable element or an interactive role.**
@@ -115,9 +137,8 @@ defaults to `auto`: follow the pointer 1:1 while dragging, ease otherwise.
   handler; a second one gives you two tab stops and a conflicting role. A
   development-only check warns if a part breaks this.
 - **Mechanisms have no `material` prop; presets do.** Which elements a
-  material belongs on is a fact about a particular control's construction —
-  a knurled knob paints with two, its cap and its rim; a smooth one with a
-  single body — and a mechanism cannot know that once the parts are yours.
+  material belongs on depends on how a control is built, and a mechanism cannot
+  know that once the parts are yours.
 
 ## Kits
 

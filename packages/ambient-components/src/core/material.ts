@@ -7,7 +7,7 @@
  *  `brushed`, `brushed-round` and `blasted` are micro-relief materials: they
  *  paint their grain into BOTH of the host's pseudo-elements, so a part that
  *  already spends one of its own has to give them an inner layer rather than
- *  wear them directly. `ButtonCap` is the only part in this package that does.
+ *  wear them directly.
  *
  *  `brushed-round` is the same aluminium as `brushed` with the grain spun
  *  round the element's centre, so it belongs on round faces — a knob cap, a
@@ -19,9 +19,3 @@ export type AmbientMaterial =
   | "brushed"
   | "brushed-round"
   | "blasted";
-
-/** Whether a finish carries micro-relief, and therefore needs both
- *  pseudo-elements of whatever it is put on. */
-export function isRelief(material: AmbientMaterial | undefined): boolean {
-  return material === "brushed" || material === "brushed-round" || material === "blasted";
-}

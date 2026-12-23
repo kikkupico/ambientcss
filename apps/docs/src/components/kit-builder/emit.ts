@@ -48,6 +48,7 @@ export function buildTheme(cfg: KitConfig): AmbientTheme {
     fillLight: cfg.theme.fillLight,
     lightHue: cfg.theme.lightHue,
     lightSaturation: cfg.theme.lightSaturation,
+    lightDistance: cfg.theme.lightDistance,
     highlightColor: cfg.theme.highlightColor,
     lumeHue: cfg.theme.lumeHue
   };
@@ -158,7 +159,7 @@ export function emitKit(cfg: KitConfig, shareUrl?: string): string {
     ` * no lifecycle, nothing to initialise. Drop it in your project and put it`,
     ` * above your controls with <AmbientKitProvider kit={${kit}}>.`,
     undressed.length > 0
-      ? ` *\n * ${undressed.join(", ")} ${undressed.length === 1 ? "is" : "are"} left undressed, so ${undressed.length === 1 ? "it falls" : "they fall"} through to the built-in\n * grounded look. A kit is not obliged to have an opinion about everything.`
+      ? ` *\n * ${undressed.join(", ")} ${undressed.length === 1 ? "is" : "are"} left undressed, so ${undressed.length === 1 ? "it falls" : "they fall"} through to the built-in\n * default look. A kit is not obliged to have an opinion about everything.`
       : null,
     styles
       ? ` *\n * The shapes it draws live in ${slug}.css, imported below — most of a kit\n * is a stylesheet and a handful of spans, and this one is no exception.`

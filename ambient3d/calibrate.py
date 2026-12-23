@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import skeuo_kit as kit
 import amb_params as ap
 from amb_model import manifest_jobs
-from components.plate import build_dome, build_groove, build_plate
+from components.plate import build_cap, build_groove, build_plate
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -54,9 +54,9 @@ def render_job(rel, amb_over, spec, manifest, args):
             location=(0, 0, ap.plate_z(a)),
             material=ap.material_for(a),
         )
-    elif spec["builder"] == "dome":
-        build_dome(radius=plate_cfg.get("radius", 20.0),
-                   material=ap.material_for(a))
+    elif spec["builder"] == "cap":
+        build_cap(half=plate_cfg.get("radius", 20.0),
+                  material=ap.material_for(a))
     elif spec["builder"] == "groove":
         build_groove(ground, width=plate_cfg["size"][0],
                      depth=plate_cfg["size"][1],

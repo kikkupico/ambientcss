@@ -2,23 +2,17 @@
 title: AmbientSwitch
 ---
 
-import { SwitchPreview, GroundedSwitchDemo } from "@site/src/components/ComponentPreviews";
-import { RenderComparison } from "@site/src/components/RenderComparison";
+import { SwitchPreview } from "@site/src/components/ComponentPreviews";
 
-`AmbientSwitch` is a slide switch — a pill riding in a recessed stadium
-track — with an optional LED indicator.
+`AmbientSwitch` is a slide switch: a cap in a dark slot, with a strip in the accent
+colour that lights when it is on. It can carry an LED too.
 
 ## Interactive preview
 
 <SwitchPreview />
 
-## Grounded counterpart
-
-The switch is modeled on its 3D referent (`ambient3d/components/switch.py`):
-a pill sliding in a stadium recess cut into the panel. The track is an
-`.amb-groove`; the pill stands the referent's 2.6mm above the recess floor.
-
-<RenderComparison slug="switch" dir="components"><GroundedSwitchDemo /></RenderComparison>
+The strip fades in as the cap moves. Change its colour with `--ambx-accent`, on the
+switch or anywhere above it.
 
 ## Props
 

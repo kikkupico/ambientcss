@@ -87,7 +87,7 @@ export type { UseBankOptions, BankOption, BankOrientation } from "./core/useBank
    Kits — a named bundle of parts, tokens and presentation defaults that
    dresses every control below it. A kit is a plain object, so publishing
    one is publishing a module. A kit that leaves a family undefined falls
-   through to `grounded`.
+   through to `plugin`.
 \* ------------------------------------------------------------------ */
 
 export { AmbientKitProvider, useKit, useDress } from "./core/kit";
@@ -99,19 +99,7 @@ export type {
   KitDefaults
 } from "./core/kit";
 
-export { groundedKit } from "./kits/grounded";
-export { consoleKit, ConsoleKnob, ConsoleToggle } from "./kits/console";
-export type { ConsoleKnobProps, ConsoleToggleProps } from "./kits/console";
-
-export {
-  ConsoleBar,
-  ConsoleKey,
-  ConsoleMarks,
-  ConsoleWell,
-  ToggleTrack,
-  ToggleThumb
-} from "./parts/console";
-
+export { pluginKit } from "./kits/plugin";
 /* ------------------------------------------------------------------ *\
    The state channel — read the enclosing control from inside a part.
    The custom properties on the control root are canonical; these are a
@@ -136,9 +124,12 @@ export type { AmbientMaterial } from "./core/material";
    its own parts does not pay for these.
 \* ------------------------------------------------------------------ */
 
-export { KnobBody, KnurledFace, IndicatorDot, IndicatorBar, ScaleRing } from "./parts/knob";
-export type { ScaleRingProps } from "./parts/knob";
-export { TravelTrack, FaderCap, SliderThumb } from "./parts/travel";
-export { ButtonCap } from "./parts/press";
-export { SwitchTrack, SwitchPill, Led } from "./parts/latch";
-export { KeyLens, KeyCap } from "./parts/bank";
+export {
+  PluginCap,
+  PluginPointer,
+  PluginTicks,
+  PluginSlot,
+  PluginSwitchSlot,
+  PluginKey
+} from "./parts/plugin";
+export { Led } from "./parts/led";

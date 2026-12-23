@@ -14,12 +14,14 @@ const WORKSPACES_BY_TASK = {
   build: [
     "packages/ambient-css",
     "packages/ambient-components",
+    "packages/ambient-traced",
     "apps/demo",
     "apps/docs",
   ],
   clean: [
     "packages/ambient-css",
     "packages/ambient-components",
+    "packages/ambient-traced",
     "apps/demo",
     "apps/docs",
   ],
@@ -27,6 +29,7 @@ const WORKSPACES_BY_TASK = {
   typecheck: [
     "packages/ambient-css",
     "packages/ambient-components",
+    "packages/ambient-traced",
     "apps/demo",
   ],
 };

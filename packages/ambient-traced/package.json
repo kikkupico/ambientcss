@@ -1,0 +1,91 @@
+{
+  "name": "@ambientcss/traced",
+  "version": "0.0.0",
+  "description": "Ray traced mode for Ambient CSS: a WebGPU path tracer that renders your page's lit parts under the live DOM (experimental)",
+  "keywords": [
+    "css",
+    "webgpu",
+    "ray-tracing",
+    "path-tracing",
+    "lighting",
+    "skeuomorphic",
+    "react"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kikkupico/ambientcss.git",
+    "directory": "packages/ambient-traced"
+  },
+  "homepage": "https://kikkupico.github.io/ambientcss/",
+  "bugs": {
+    "url": "https://github.com/kikkupico/ambientcss/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "development": "./src/react.tsx",
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./traced.css": {
+      "development": "./src/traced.css",
+      "default": "./dist/traced.css"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsup && cp src/traced.css dist/traced.css",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^18.3.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.8",
+    "@webgpu/types": "^0.1.60",
+    "react": "^19.0.0",
+    "tsup": "^8.3.6",
+    "typescript": "^5.8.2",
+    "vitest": "^4.1.11"
+  }
+}

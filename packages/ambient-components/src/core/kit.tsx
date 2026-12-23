@@ -10,8 +10,8 @@ export type ControlFamily = "rotary" | "travel" | "press" | "latch" | "bank";
 
 /** What a preset hands its kit: the look options the caller asked for.
  *
- *  Deliberately loose. Look props are *kit vocabulary* — `knurling` and
- *  `markers` are words the grounded kit made up — so a kit reads the keys it
+ *  Deliberately loose. Look props are *kit vocabulary* — `markers` and
+ *  `indicator` are the default kit's words — so a kit reads the keys it
  *  understands and ignores the rest, exactly as a stylesheet that never
  *  implemented a class simply does not react to it. See `looks` below for
  *  how that stays honest rather than silent. */
@@ -20,13 +20,13 @@ export type KitLook = Record<string, unknown>;
 /** A dressed control: what goes in the frames, and what the root wears.
  *
  *  The class comes from the kit rather than the preset because it is part of
- *  the look — `.amb-knob` carries the grounded knob's own token table, and a
+ *  the look — `.amb-plugin-knob` carries the default knob's own sizes, and a
  *  kit that replaces the parts has no use for it.
  *
  *  `onParts` / `offParts` / `panelParts` exist for the `bank` family only,
  *  where `parts` is reused to mean "every key's frames" rather than "the
  *  control's own frames" (see `AmbientSelect`). A bank whose lit and unlit
- *  keys are the same markup styled through `[data-on]` — the grounded key,
+ *  keys are the same markup styled through `[data-on]` — the default key,
  *  lamp under a diffuser — never needs them: `parts` alone covers both
  *  states, as it always has. They earn their keep only when on and off are
  *  genuinely different markup — a glossy cap swapped in for a matte one
@@ -136,7 +136,7 @@ export function useDress<F extends ControlFamily>(
   return {
     dress: (dressed ?? fallback)(look),
     /* Defaults come from the kit that actually dressed the control: a kit
-       that falls through to grounded for a family has no say in how that
+       that falls through to the default for a family has no say in how that
        family behaves either. */
     defaults: (dressed ? kit?.defaults?.[family as keyof KitDefaults] : undefined) as never
   };

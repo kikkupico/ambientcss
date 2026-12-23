@@ -4,7 +4,8 @@ title: AmbientPanel
 
 import { PanelPreview } from "@site/src/components/ComponentPreviews";
 
-`AmbientPanel` is a convenience wrapper over `div` with default ambient panel classes.
+`AmbientPanel` is a raised plate for grouping controls. It takes the colour of the
+scene it is in, or its own from `--amb-albedo`.
 
 ## Interactive preview
 
@@ -45,4 +46,9 @@ export function RackPanel() {
 
 ## Default class stack
 
-`ambient amb-surface amb-chamfer amb-elevation-2 ambx-panel`
+| Material | Classes |
+| --- | --- |
+| `matte` | `ambx-panel amb-raised amb-edge-cut amb-plugin-panel` |
+| others | `ambx-panel ambient amb-surface amb-chamfer amb-elevation-2 amb-mat-…` |
+
+A matte panel stands 4px high. Change that with `--amb-height`.

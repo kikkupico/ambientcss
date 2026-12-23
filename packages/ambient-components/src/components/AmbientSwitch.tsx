@@ -5,8 +5,8 @@ import type { AmbientLatchProps } from "../controls/AmbientLatch";
 import { useControllableValue } from "../core/controllable";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
-import { groundedKit } from "../kits/grounded";
-import { Led } from "../parts/latch";
+import { pluginKit } from "../kits/plugin";
+import { Led } from "../parts/led";
 
 export type AmbientSwitchSize = "sm" | "md" | "lg";
 
@@ -47,7 +47,7 @@ export function AmbientSwitch({
 }: AmbientSwitchProps) {
   const labelId = useId();
   const [on, setOn] = useControllableValue(value, defaultValue ?? false, onChange);
-  const { dress, defaults } = useDress("latch", { variant, ...look }, groundedKit.latch!);
+  const { dress, defaults } = useDress("latch", { variant, ...look }, pluginKit.latch!);
 
   const control = (
     <AmbientLatch

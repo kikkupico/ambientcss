@@ -12,6 +12,16 @@ changes values, never names. New in this line: `--amb-albedo` and
 tier (see the CHANGELOG for migration notes from the removed
 `.amb-surface-lighter/-lightest/-darker/-darkest` classes).
 
+## Scenes
+
+`.amb-scene` puts one lamp over everything inside it:
+
+```html
+<div class="amb-scene" style="padding: 40px; --amb-albedo: #3f434f; --amb-light-distance: 0">
+  <div class="amb-raised amb-edge" style="--amb-height: 6">A raised plate</div>
+</div>
+```
+
 ## Install
 
 ```bash

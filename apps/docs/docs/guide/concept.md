@@ -30,6 +30,7 @@ Every element reads from the same CSS custom properties:
 | `--amb-key-light-intensity` | Primary light strength (0 to 1) |
 | `--amb-fill-light-intensity` | Secondary light strength (0 to 1) |
 | `--amb-light-hue`, `--amb-light-saturation` | Light color |
+| `--amb-light-distance` | How near the lamp is, in a [scene](/ambient-css/scene) (0 near to 1 far) |
 
 Since all elements read from the same variables, changing a value updates every element in the scene.
 
@@ -47,21 +48,35 @@ key = 0.90, fill = 0.72  →  balanced
 key = 0.95, fill = 0.50  →  high contrast
 ```
 
-### Five-layer box-shadow
+### One lamp over the whole panel
 
-The `ambient` class generates a five-layer `box-shadow` from the light parameters:
+A real lamp doesn't light every part of a panel the same. The end nearest to it is
+brighter, and how much brighter depends on how close the lamp is. A
+[scene](/ambient-css/scene) does this: put `amb-scene` on the panel and everything
+inside shares one lamp.
 
-1. **Drop shadow** — offset by light direction, scaled by elevation.
-2. **Fillet highlight** (inset) — bright inner edge on the lit side.
-3. **Fillet shadow** (inset) — dark inner edge on the opposite side.
-4. **Chamfer highlight** (inset) — wider, softer inner glow for beveled edges.
-5. **Chamfer shadow** (inset) — dark bevel on the far side.
+- **A near lamp** fades quickly across the panel and leaves deep shadows. It looks
+  dramatic.
+- **A far lamp** lights the panel evenly. It looks calm.
 
-All five layers derive from the same direction, intensity, and elevation values.
+Both come from the same classes. Only `--amb-light-distance` changes.
 
-### Surface grammar
+### What a part is
 
-Each element combines four concerns:
+| Question | Classes |
+| --- | --- |
+| Does it stand up or go in? | `amb-raised`, `amb-sunk` |
+| Is its face curved? | `amb-dome`, `amb-dish` |
+| What is its edge like? | `amb-edge`, `amb-edge-satin`, `amb-edge-cut` |
+| What is it made of? | `--amb-albedo`, or a [material](/ambient-css/classes#materials) |
+
+You say how high a part is, and the shadow follows: its length from the height, its
+direction from the lamp, and its darkness from how much room light there is to fill
+it in.
+
+### Without a scene
+
+The older classes also work on their own, each element lit as if it were alone:
 
 ```
 ┌─────────────┬───────────────────────────────────┐
@@ -72,9 +87,5 @@ Each element combines four concerns:
 └─────────────┴───────────────────────────────────┘
 ```
 
-- **Structure** (`ambient`) enables the five-layer shadow system.
-- **Surface** sets the background gradient. Flat is uniform. Concave darkens toward the light. Convex brightens toward the light.
-- **Edge** controls inner highlights/shadows. Chamfer gives beveled inner edges, fillet gives rounded ones.
-- **Depth** (`amb-elevation-0` through `amb-elevation-3`) scales drop shadow offset and spread.
-
-All four read from the same light variables, so any combination is consistent.
+They read the same light variables, and inside a scene they take its light. See
+[Classes](/ambient-css/classes).

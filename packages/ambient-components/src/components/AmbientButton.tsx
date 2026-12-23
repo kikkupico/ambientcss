@@ -3,7 +3,7 @@ import { AmbientPress } from "../controls/AmbientPress";
 import type { AmbientPressProps } from "../controls/AmbientPress";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
-import { groundedKit } from "../kits/grounded";
+import { pluginKit } from "../kits/plugin";
 import type { AmbientMaterial } from "../core/material";
 
 /* Cap silhouettes from the referent lineup (ambient3d/generate.py):
@@ -39,7 +39,7 @@ export function AmbientButton({
   size = "md",
   ...rest
 }: AmbientButtonProps) {
-  const { dress } = useDress("press", { variant, material, shape, children, ...look }, groundedKit.press!);
+  const { dress } = useDress("press", { variant, material, shape, children, ...look }, pluginKit.press!);
   return (
     <AmbientPress
       {...rest}

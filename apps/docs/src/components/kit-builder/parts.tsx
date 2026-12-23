@@ -4,31 +4,17 @@
 
    Library parts and generated shapes go through the same door. A shape is a
    `<span>` wearing ambient classes and a generated class whose rule `css.ts`
-   writes — which is what a part IS in this library; the console kit is four
-   of them. */
+   writes — which is what a part IS in this library. */
 
 import { Fragment } from "react";
 import type { ReactNode } from "react";
 import {
-  ButtonCap,
-  ConsoleBar,
-  ConsoleKey,
-  ConsoleMarks,
-  ConsoleWell,
-  FaderCap,
-  IndicatorBar,
-  IndicatorDot,
-  KeyCap,
-  KeyLens,
-  KnobBody,
-  KnurledFace,
-  ScaleRing,
-  SliderThumb,
-  SwitchPill,
-  SwitchTrack,
-  ToggleThumb,
-  ToggleTrack,
-  TravelTrack
+  PluginCap,
+  PluginKey,
+  PluginPointer,
+  PluginSlot,
+  PluginSwitchSlot,
+  PluginTicks
 } from "@ambientcss/components";
 import type { AmbientMaterial } from "@ambientcss/components";
 import { shapeAmbientClasses } from "./css";
@@ -80,235 +66,102 @@ export type PartSpec = {
   /** One line for the picker: what this part is, physically. */
   note: string;
   /** The frame it belongs in. A lens under a glass cap has to paint first;
-   *  a knurl has to turn. Getting this wrong is how a lamp goes out. */
+   *  a pointer has to turn. Getting this wrong is how a lamp goes out. */
   frame: "panel" | "base" | "actuator" | "fixture";
   options: PartOption[];
   build: (props: PartProps, ctx: BuildContext, family: string) => Piece;
 };
 
 export const PARTS: Record<PartName, PartSpec> = {
-  KnobBody: {
-    label: "Knob body",
-    note: "the smooth chamfered cap, and the element that casts the drop shadow",
-    frame: "base",
-    options: [MATERIAL_OPTION, { key: "flush", kind: "boolean", label: "Full width (no knurl ring)" }],
-    build: (props) => {
-      const mat = material(props.material);
-      const flush = bool(props, "flush", false);
-      return {
-        node: <KnobBody flush={flush} material={mat} />,
-        code: `<KnobBody${flush ? " flush" : ""}${attr("material", mat)} />`,
-        imports: ["KnobBody"]
-      };
-    }
-  },
-  KnurledFace: {
-    label: "Knurled ring",
-    note: "48 ribs clipped to a toothed annulus, shaded per tooth",
-    frame: "actuator",
-    options: [MATERIAL_OPTION, { key: "color", kind: "colour", label: "Grip colour" }],
-    build: (props) => {
-      const mat = material(props.material);
-      const color = str(props, "color");
-      return {
-        node: <KnurledFace material={mat} color={color} />,
-        code: `<KnurledFace${attr("material", mat)}${attr("color", color)} />`,
-        imports: ["KnurledFace"]
-      };
-    }
-  },
-  IndicatorDot: {
-    label: "Indicator dot",
-    note: "the grounded referent's offset dot",
-    frame: "actuator",
-    options: [],
-    build: () => ({ node: <IndicatorDot />, code: "<IndicatorDot />", imports: ["IndicatorDot"] })
-  },
-  IndicatorBar: {
-    label: "Indicator bar",
-    note: "a short radial bar out near the rim",
-    frame: "actuator",
-    options: [],
-    build: () => ({ node: <IndicatorBar />, code: "<IndicatorBar />", imports: ["IndicatorBar"] })
-  },
-  ScaleRing: {
-    label: "Scale ring",
-    note: "printed dots on the panel, landing on the control's own sweep",
-    frame: "panel",
-    options: [{ key: "count", kind: "number", label: "Dots", min: 2, max: 25, step: 1 }],
-    build: (props) => {
-      const count = num(props, "count", 13);
-      return {
-        node: <ScaleRing count={count} />,
-        code: `<ScaleRing count={${count}} />`,
-        imports: ["ScaleRing"]
-      };
-    }
-  },
-  ConsoleWell: {
-    label: "Console well",
-    note: "a circular groove with a flat face sitting in it",
-    frame: "base",
-    options: [],
-    build: () => ({ node: <ConsoleWell />, code: "<ConsoleWell />", imports: ["ConsoleWell"] })
-  },
-  ConsoleBar: {
-    label: "Console bar",
-    note: "a cuboid bar across the face, keeping its lit edge still as it turns",
-    frame: "actuator",
-    options: [],
-    build: () => ({ node: <ConsoleBar />, code: "<ConsoleBar />", imports: ["ConsoleBar"] })
-  },
-  ConsoleMarks: {
-    label: "Console marks",
-    note: "the accent centre tick and the −/+ legends, printed on the panel",
-    frame: "panel",
-    options: [
-      { key: "mark", kind: "boolean", label: "Centre mark" },
-      { key: "legend", kind: "boolean", label: "− / + legends" }
-    ],
-    build: (props) => {
-      const mark = bool(props, "mark", true);
-      const legend = bool(props, "legend", true);
-      return {
-        node: <ConsoleMarks mark={mark} legend={legend} />,
-        code: `<ConsoleMarks mark={${mark}} legend={${legend}} />`,
-        imports: ["ConsoleMarks"]
-      };
-    }
-  },
-  TravelTrack: {
-    label: "Travel track",
-    note: "the groove a thumb rides in — a through-slot or a shallow channel",
-    frame: "base",
-    options: [{ key: "depth", kind: "choice", label: "Depth", values: ["slot", "channel"] }],
-    build: (props) => {
-      const depth = (str(props, "depth") ?? "slot") as "slot" | "channel";
-      return {
-        node: <TravelTrack depth={depth} />,
-        code: `<TravelTrack depth="${depth}" />`,
-        imports: ["TravelTrack"]
-      };
-    }
-  },
-  FaderCap: {
-    label: "Fader cap",
-    note: "a pill on a stem with a grip line across the top",
-    frame: "actuator",
-    options: [MATERIAL_OPTION],
-    build: (props) => {
-      const mat = material(props.material);
-      return {
-        node: <FaderCap material={mat} />,
-        code: `<FaderCap${attr("material", mat)} />`,
-        imports: ["FaderCap"]
-      };
-    }
-  },
-  SliderThumb: {
-    label: "Slider thumb",
-    note: "a domed disc gliding over the channel",
-    frame: "actuator",
-    options: [MATERIAL_OPTION],
-    build: (props) => {
-      const mat = material(props.material);
-      return {
-        node: <SliderThumb material={mat} />,
-        code: `<SliderThumb${attr("material", mat)} />`,
-        imports: ["SliderThumb"]
-      };
-    }
-  },
-  ButtonCap: {
-    label: "Button cap",
-    note: "a chamfered, subtly dished key top — carries the caller's legend",
+  /* The default kit's parts. One cap dresses four families; what differs is
+     a class, and a button's cap is the one that carries the caller's legend. */
+  PluginCap: {
+    label: "Cap",
+    note: "a raised cap with a bright-cut edge, in the panel's own paint",
     frame: "actuator",
     options: [MATERIAL_OPTION],
     build: (props, ctx, family) => {
-      const mat = (material(props.material) ?? "matte") as AmbientMaterial;
-      /* `look.children` is the press family's own wiring — `AmbientButton`
-         hands its caller's legend through. A bank's keys print `option.label`
-         instead, so a cap dressing a bank key must not reference a `look`
-         its dress function never receives. */
+      const mat = material(props.material);
+      const shape = family === "rotary" ? "amb-dome" : family === "travel" ? "amb-plugin-thumb" : undefined;
+      const open = `<PluginCap${attr("className", shape)}${attr("material", mat)}`;
       const legend = family === "press";
       return {
-        node: <ButtonCap material={mat}>{legend ? ctx.children : null}</ButtonCap>,
+        node: (
+          <PluginCap className={shape} material={mat}>
+            {legend ? <span className="amb-plugin-text">{ctx.children}</span> : null}
+          </PluginCap>
+        ),
         code: legend
-          ? `<ButtonCap material="${mat}">{look.children as ReactNode}</ButtonCap>`
-          : `<ButtonCap material="${mat}" />`,
-        imports: ["ButtonCap"]
+          ? `${open}><span className="amb-plugin-text">{look.children as ReactNode}</span></PluginCap>`
+          : `${open} />`,
+        imports: ["PluginCap"]
       };
     }
   },
-  SwitchTrack: {
-    label: "Switch track",
-    note: "the dark recess the pill slides in",
+  PluginPointer: {
+    label: "Pointer",
+    note: "a line near the rim of the knob, or a dot",
+    frame: "actuator",
+    options: [{ key: "dot", kind: "boolean", label: "Dot" }],
+    build: (props) => {
+      const dot = bool(props, "dot", false);
+      return {
+        node: <PluginPointer dot={dot} />,
+        code: `<PluginPointer${dot ? " dot" : ""} />`,
+        imports: ["PluginPointer"]
+      };
+    }
+  },
+  PluginTicks: {
+    label: "Tick scale",
+    note: "a fine scale round the knob, longer at the ends and the middle",
+    frame: "panel",
+    options: [{ key: "count", kind: "number", label: "Ticks", min: 2, max: 41, step: 1 }],
+    build: (props) => {
+      const count = num(props, "count", 21);
+      return {
+        node: <PluginTicks count={count} />,
+        code: `<PluginTicks count={${count}} />`,
+        imports: ["PluginTicks"]
+      };
+    }
+  },
+  PluginSlot: {
+    label: "Slot",
+    note: "the narrow dark opening a fader or slider runs in",
     frame: "base",
     options: [],
-    build: () => ({ node: <SwitchTrack />, code: "<SwitchTrack />", imports: ["SwitchTrack"] })
+    build: () => ({ node: <PluginSlot />, code: "<PluginSlot />", imports: ["PluginSlot"] })
   },
-  SwitchPill: {
-    label: "Switch pill",
-    note: "the sliding pill, standing proud of the recess floor",
-    frame: "actuator",
-    options: [],
-    build: () => ({ node: <SwitchPill />, code: "<SwitchPill />", imports: ["SwitchPill"] })
-  },
-  ToggleTrack: {
-    label: "Toggle track",
-    note: "a pill track that mixes its own colour from the travel",
+  PluginSwitchSlot: {
+    label: "Switch slot",
+    note: "the switch's opening, with an accent strip that lights when it is on",
     frame: "base",
     options: [],
-    build: () => ({ node: <ToggleTrack />, code: "<ToggleTrack />", imports: ["ToggleTrack"] })
+    build: () => ({
+      node: <PluginSwitchSlot />,
+      code: "<PluginSwitchSlot />",
+      imports: ["PluginSwitchSlot"]
+    })
   },
-  ToggleThumb: {
-    label: "Toggle thumb",
-    note: "a round accent thumb inside a white ring",
+  PluginKey: {
+    label: "Key",
+    note: "one key of a bank: its cap, its name and a light under the name",
     frame: "actuator",
     options: [],
-    build: () => ({ node: <ToggleThumb />, code: "<ToggleThumb />", imports: ["ToggleThumb"] })
-  },
-  KeyLens: {
-    label: "Key lens",
-    note: "the lamp lying on the pocket floor — paints BEFORE the cap",
-    frame: "base",
-    options: [],
-    build: () => ({ node: <KeyLens />, code: "<KeyLens />", imports: ["KeyLens"] })
-  },
-  ConsoleKey: {
-    label: "Console key",
-    note: "a squared cast key with a moulded dish; sits flush when selected",
-    frame: "actuator",
-    options: [],
-    build: () => ({ node: <ConsoleKey />, code: "<ConsoleKey />", imports: ["ConsoleKey"] })
-  },
-  KeyCap: {
-    label: "Key cap",
-    note: "the translucent diffuser over the lamp, printing the key's legend",
-    frame: "actuator",
-    options: [],
-    build: () => ({ node: <KeyCap />, code: "<KeyCap />", imports: ["KeyCap"] })
+    build: () => ({ node: <PluginKey />, code: "<PluginKey />", imports: ["PluginKey"] })
   }
 };
 
 /** Which parts are worth offering for a family. Nothing enforces this — a
- *  kit may put any markup in any frame — but a knurl in a key bank is a
+ *  kit may put any markup in any frame — but a pointer in a key bank is a
  *  mistake rather than a choice. */
 export const FAMILY_PARTS: Record<string, PartName[]> = {
-  rotary: [
-    "KnobBody",
-    "KnurledFace",
-    "IndicatorDot",
-    "IndicatorBar",
-    "ScaleRing",
-    "ConsoleWell",
-    "ConsoleBar",
-    "ConsoleMarks"
-  ],
-  travel: ["TravelTrack", "FaderCap", "SliderThumb"],
-  press: ["ButtonCap"],
-  latch: ["SwitchTrack", "SwitchPill", "ToggleTrack", "ToggleThumb"],
-  bank: ["KeyLens", "KeyCap", "ConsoleKey", "ButtonCap"]
+  rotary: ["PluginCap", "PluginPointer", "PluginTicks"],
+  travel: ["PluginSlot", "PluginCap"],
+  press: ["PluginCap"],
+  latch: ["PluginSwitchSlot", "PluginCap"],
+  bank: ["PluginKey", "PluginCap"]
 };
 
 /* ── Shapes ───────────────────────────────────────────────────────────── */
@@ -369,9 +222,9 @@ export function elementPiece(
 export function partDefaults(part: PartName): PartProps {
   const props: PartProps = {};
   for (const option of PARTS[part].options) {
-    if (option.kind === "boolean") props[option.key] = option.key === "flush" ? false : true;
+    if (option.kind === "boolean") props[option.key] = option.key !== "flush" && option.key !== "dot";
     if (option.kind === "material") props[option.key] = "default" as MaterialChoice;
-    if (option.kind === "number") props[option.key] = option.key === "count" ? 13 : option.min;
+    if (option.kind === "number") props[option.key] = option.key === "count" ? (part === "PluginTicks" ? 21 : 13) : option.min;
     if (option.kind === "choice") props[option.key] = option.values[0]!;
   }
   return props;

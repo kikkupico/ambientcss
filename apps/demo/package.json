@@ -6,13 +6,13 @@
     "dev": "vite",
     "build": "node ../../scripts/vite-build-compat.mjs build",
     "deploy": "wrangler deploy",
-    "hero-media": "node scripts/build-hero-media.mjs",
     "typecheck": "tsc --noEmit",
     "prebake": "node scripts/prebake.mjs"
   },
   "dependencies": {
     "@ambientcss/components": "workspace:*",
     "@ambientcss/css": "workspace:*",
+    "@ambientcss/traced": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

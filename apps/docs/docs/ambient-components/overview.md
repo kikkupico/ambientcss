@@ -7,8 +7,8 @@ primitives. They come in two layers.
 
 ## Presets
 
-A preset is a mechanism with a set of parts already chosen — the grounded
-hardware look, ready to use.
+A preset is a mechanism with a set of parts already chosen, ready to use. They
+share one look, and take the colour of the panel they are on.
 
 - `AmbientButton`
 - `AmbientSwitch`

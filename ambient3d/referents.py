@@ -8,10 +8,8 @@ in neutral calibration materials. The three exceptions are the fluted, capped
 and wheel knobs, which outlived the CSS `variant` prop that used to select
 them; they stay as 3D kit styles, and are marked as such below.
 
-Kept apart from the scenes that render them so more than one scene can place
-the same referent: `ground_components.py` renders them one per frame for the
-docs, `hero_panel.py` composes several into the README panel. The dimensions
-and rib parameters below are tuned against the CSS implementations (see the
+Kept apart from the scene that renders them: `ground_components.py` renders
+them one per frame for the docs. The dimensions and rib parameters below are tuned against the CSS implementations (see the
 knurl note) and must not be duplicated elsewhere.
 
 `location` places the referent's centre in rig millimetres; `value` is the

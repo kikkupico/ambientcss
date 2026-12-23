@@ -41,59 +41,41 @@ defeats the point of a canonical scale.
 
 ### Concentric shapes
 
-When one rounded shape sits inside another (a button's cap inside its
-clearance well), the outer radius is always the inner radius plus the
-clearance between them — expressed as a formula, never as an unrelated
-second number:
-
-- **Pill button**: cap radius is `--ambx-radius-lg` (12px, on-scale); the
-  well radius is `calc(var(--ambx-radius-lg) + var(--ambx-grid-half))`
-  (14px — the well's own clearance padding added on top).
-- **Square button**: well radius is `--ambx-radius-md` (8px, on-scale);
-  the cap radius is `calc(var(--ambx-radius-md) - var(--ambx-grid-half))`
-  (6px — the same clearance subtracted, solved the other way because here
-  the well sits on the scale instead of the cap).
+When one rounded shape sits inside another, the outer radius is the inner radius
+plus the gap between them. A key bank's frame is 9px round with a 2px gap, so the
+keys in it are 7px round.
 
 ## Sizes
 
 `size="sm" | "md" | "lg"` is available on `AmbientButton`, `AmbientKnob`,
-`AmbientSlider`, `AmbientFader`, and `AmbientSwitch` (Switch had this first;
-the others were added to match it). `"md"` reproduces each component's
-original, unchanged footprint — adding `size` to existing code is
-non-breaking.
+`AmbientSlider`, `AmbientFader`, and `AmbientSwitch`. `"md"` is the default.
 
-| Component | sm | md (unchanged) | lg |
+| Component | sm | md | lg |
 | --- | --- | --- | --- |
 | Knob (diameter) | 48px | 64px | 80px |
-| Slider (thumb / track) | 20px / 6px | 24px / 8px | 32px / 12px |
-| Fader (thumb w×h / track) | 20×30px / 6px | 24×36px / 8px | 32×48px / 12px |
+| Slider (cap w×h / slot) | 17×24px / 6px | 20×29px / 8px | 27×38px / 12px |
+| Fader (cap w×h / slot) | 24×17px / 6px | 29×20px / 8px | 38×27px / 12px |
 | Button, pill (min-width) | 64px | 72px | 80px |
-| Button, round (min-width) | 40px | 48px | 56px |
-| Button, square (min-width) | 48px | 56px | 64px |
+| Button, round and square | 36px | 44px | 52px |
+| Select (key frame) | 36px | 48px | 60px |
 | Switch (w×h) | 40×20px | 48×24px | 64×32px |
 
-Track/thumb *length* for slider and fader (120px) is layout-driven, not
+The slot length for slider and fader (120px) is layout-driven, not
 size-driven, and stays fixed across sizes.
 
 `AmbientPanel` has no `size` prop — see [its own docs](/ambient-components/panel)
 for why.
 
-### Thickness and elevation don't scale with size
+### Height
 
-`--amb-thickness` and `--amb-elevation` (the physically-grounded shadow
-depth, see [Classes → Elevation](/ambient-css/classes#elevation)) are
-absolute physical measurements — a real 9mm-tall knob doesn't get taller
-just because its diameter grows — so they're deliberately **not** scaled by
-`size`. A `lg` control keeps the same absolute shadow depth as `md`/`sm`,
-which reads as comparatively shallower on `lg` and deeper on `sm`. This
-matches how the same physical part would actually look at a bigger or
-smaller diameter — it's an intentional characteristic of the grounding, not
-a bug.
+Most parts keep the same height at every size, so their shadows stay the same length.
+Knobs are the exception: their caps stand 10, 13 and 16px high at `sm`, `md` and `lg`.
+Set `--amb-height` on a part to change it.
 
 ## Spacing
 
 Composing several controls into one device face borrows a hardware-panel
-convention (Braun/Dieter Rams, Teenage Engineering): placement follows one
+convention: placement follows one
 modular pitch. Tighter gaps read as "these controls belong to one
 function"; looser gaps read as "these are separate zones"; the panel's own
 edge margin is drawn from the same vocabulary so its border reads as one
@@ -111,9 +93,9 @@ glance rather than blurring together.
 | Component (md) | Tight | Normal | When to use tight vs. normal |
 | --- | --- | --- | --- |
 | Knob (64px) | 12px ≈ 0.19× | 20px ≈ 0.31× | Tight: a dense secondary knob bank. Normal: a primary/frequently-adjusted knob, or one next to unrelated controls. |
-| Button (48–72px) | 12px | 20px | Tight: a repeated key/transport row. Normal: a single button among mixed controls. |
+| Button (44–72px) | 12px | 20px | Tight: a repeated key/transport row. Normal: a single button among mixed controls. |
 | Switch (48px) | 12px | 20px | Tight: a bank of switches. Normal: one switch with its own label, isolated. |
-| Fader/Slider (track 8px, thumb 24px) | 12px | 20px | Tight: a mixer-style fader bank. Normal: a single fader isolated among other control types. |
+| Fader/Slider (track 8px, cap 20px) | 12px | 20px | Tight: a mixer-style fader bank. Normal: a single fader isolated among other control types. |
 | Panel edge margin | — | — | Always loose (32px) when the panel is a device face — see `ambx-panel-device` below. |
 
 These are fixed absolute tokens, not size-aware — same philosophy as the

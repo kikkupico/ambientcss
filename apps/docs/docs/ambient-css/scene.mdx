@@ -1,0 +1,137 @@
+---
+title: Scenes
+description: One lamp and one room light everything inside .amb-scene.
+---
+
+import { LightLab, SceneEdges, SceneHeights, SceneShapes } from "@site/src/components/SceneExamples";
+
+A **scene** is an element with a lamp over it. Everything inside is lit by that
+one lamp: the light fades across the panel, shadows fall away from it, and edges
+glint where they face it.
+
+```html
+<div class="amb-scene" style="--amb-light-x: -0.5; --amb-light-y: -1">
+  <div class="amb-raised amb-edge" style="--amb-height: 8">Card</div>
+</div>
+```
+
+Turn the light and watch every part answer:
+
+<LightLab />
+
+React users get a scene from [`AmbientProvider`](/ambient-components/provider).
+
+## The light
+
+Set these on the scene.
+
+| Variable | Meaning | Default |
+| --- | --- | --- |
+| `--amb-light-x`, `--amb-light-y` | Where the lamp is. `0, -1` is straight above. | `-1`, `-1` |
+| `--amb-light-distance` | `0` is a near lamp: a strong fade and tight, dramatic shadows. `1` is a far one: even light and longer shadows. | `1` |
+| `--amb-key-light-intensity` | How bright the lamp is, `0` to `1` | `0.9` |
+| `--amb-fill-light-intensity` | How bright the room is, `0` to `1`. Less room light means darker shadows. | `0.7` |
+| `--amb-light-hue`, `--amb-light-saturation` | The lamp's colour. `0%` is white. | `234`, `15%` |
+| `--amb-light-span` | How far across the page the fade reaches | `448px` |
+| `--amb-albedo` | The panel's paint. Everything inside takes it unless it has its own. | light grey |
+
+The scene paints its own background from `--amb-albedo`, so don't give it one.
+
+Two looks from the same classes:
+
+```css
+/* Dramatic: a dark panel under a near lamp */
+.dramatic {
+  --amb-albedo: color(srgb-linear 0.051 0.06 0.092);
+  --amb-light-x: 0;
+  --amb-light-y: -1;
+  --amb-light-distance: 0;
+  --amb-key-light-intensity: 0.95;
+  --amb-fill-light-intensity: 0.2;
+}
+
+/* Subtle: pale paint, a far lamp and a bright room */
+.subtle {
+  --amb-albedo: color(srgb-linear 0.62 0.62 0.6);
+  --amb-light-distance: 1;
+  --amb-key-light-intensity: 0.8;
+  --amb-fill-light-intensity: 0.7;
+}
+```
+
+## Shapes
+
+<SceneShapes />
+
+| Class | What it is | Set |
+| --- | --- | --- |
+| `amb-raised` | Stands off the panel and casts a shadow | `--amb-height`, in px |
+| `amb-sunk` | An opening cut into the panel | `--amb-depth`, in px |
+| `amb-dome`, `amb-dish` | A curved face, out or in | `--amb-curve`, the slope at the rim, about `0.1` to `0.4` |
+
+Heights and depths are plain numbers. They are physical, so a part twice as high
+casts a shadow twice as long:
+
+<SceneHeights />
+
+## Edges
+
+<SceneEdges />
+
+| Class | Edge |
+| --- | --- |
+| `amb-edge` | Rounded over, in the part's own paint |
+| `amb-edge-satin` | Bare satin metal |
+| `amb-edge-cut` | Bright-cut metal, which catches the lamp sharply |
+
+- `--amb-edge-width` is how wide the edge is, in px.
+- `--amb-edge-color` is the metal's colour.
+- `--amb-radius` must repeat the element's `border-radius` as a plain number, so
+  the edge follows the corner: `border-radius: 12px; --amb-radius: 12`.
+- `--amb-gap` puts a dark gap around a part that sits in an opening, like a key in
+  its frame.
+
+An edge uses the element's `::before`.
+
+## Things that glow
+
+Add `amb-self-lit` to a lamp, a level or a lit label. It gives its own light, so
+the scene's fade doesn't change it.
+
+If a part with an edge holds something self-lit, wrap any loose text beside it in an
+element. Bare text would end up behind the part's face.
+
+## Parts on something else
+
+Shadows and glows are mixed for the panel's paint. When parts stand on a plate of
+another colour, set `--amb-ground` on the plate to that colour. If they stand over
+something black, such as a dark slot, set `--amb-bounce: 0` on them so they throw
+no light onto it.
+
+## A light without a panel
+
+`amb-scope` sets the light for what's inside it and draws nothing. Parts are lit
+as they would be near the lamp, and there is no fade.
+
+## Good to know
+
+- **Scenes don't nest.** An inner one has its own lamp and clips at its corners.
+  Use `amb-scope`, or a raised plate.
+- **A scene clips what overflows it**, menus and tooltips included. Render those
+  outside it.
+- The [older classes](./classes.md) (`ambient`, `amb-surface`, materials and the
+  rest) work inside a scene and take its light. Outside one they look as they
+  always have.
+
+## Where the numbers come from
+
+Each rule is fitted to Blender renders of plain shapes: raised discs from 1 to
+22 mm, openings, domes and edges, under three lamp distances, two directions and
+two paints. A script draws the same shapes with these classes and compares them.
+The typical difference is about 1 level in 255 on dark paint and 1 to 3 on pale.
+
+It is weakest in a few places. Deep openings come out a little light in dark
+paint, and very tall parts cast slightly soft shadows. Brushed metal is off by
+20 to 30% when the lamp is at an angle to its grain, and glass has not been
+fitted to scenes yet. The scripts are in
+[`ambient3d/v4`](https://github.com/kikkupico/ambientcss/tree/master/ambient3d/v4).

@@ -153,3 +153,25 @@ def build_plate(name="Plate", width=80.0, depth=80.0, thickness=6.0,
     # flat shading throughout: smoothing would bleed the fillet's curved
     # normals across the flat top; 16 fillet steps keep faceting sub-pixel
     return _finish(bm, name, location, material, smooth=False)
+
+
+def build_cap(half=20.0, material=None, segs=128, rings=48):
+    """Spherical cap `half` mm in radius whose rim leans 45 degrees: the
+    shallowest-to-steepest range of slopes that mirrors the whole room to a
+    flat-on viewer and none of the page. The referent for a glossy face,
+    where the rig's hemisphere also mirrors its surroundings round the rim."""
+    radius = half / math.sin(math.pi / 4)
+    bm = bmesh.new()
+    apex = bm.verts.new((0, 0, radius * (1 - math.cos(math.pi / 4))))
+    loops = []
+    for j in range(1, rings + 1):
+        phi = j / rings * math.pi / 4
+        loops.append([bm.verts.new((radius * math.sin(phi) * math.cos(2 * math.pi * i / segs),
+                                    radius * math.sin(phi) * math.sin(2 * math.pi * i / segs),
+                                    radius * (math.cos(phi) - math.cos(math.pi / 4)))) for i in range(segs)])
+    for i in range(segs):
+        bm.faces.new((apex, loops[0][i], loops[0][(i + 1) % segs]))
+    for a, b in zip(loops, loops[1:]):
+        for i in range(segs):
+            bm.faces.new((a[i], b[i], b[(i + 1) % segs], a[(i + 1) % segs]))
+    return _finish(bm, "Cap", (0, 0, 0.02), material, smooth=True)

@@ -21,8 +21,7 @@ export type AmbientRotaryProps = Omit<HTMLAttributes<HTMLDivElement>, "onChange"
  *  It owns the value, the three pointer mappings, the sweep, the keyboard
  *  contract and the ARIA; what it looks like is entirely the `parts` you
  *  give it. There is deliberately no `material` prop: which element a
- *  material belongs on is a fact about a particular knob's construction —
- *  on the clipped face when it is knurled, on the body when it is not —
+ *  material belongs on is a fact about a particular knob's construction,
  *  and a mechanism cannot know that once the body is yours. Presets carry
  *  `material`, because a preset knows its own parts. */
 export function AmbientRotary({

@@ -1,61 +1,18 @@
-import React, { type ReactNode, useState } from "react";
+import React, { useState } from "react";
 import {
   AmbientButton,
   AmbientFader,
   AmbientKitProvider,
   AmbientKnob,
   AmbientPanel,
-  AmbientProvider,
   AmbientSelect,
   AmbientSlider,
-  AmbientSwitch,
-  ConsoleKnob,
-  ConsoleToggle,
-  consoleKit
+  AmbientSwitch
 } from "@ambientcss/components";
+import type { ControlKit } from "@ambientcss/components";
+import { DocsScene } from "./DocsScene";
 
-function DemoShell({ children }: { children: ReactNode }) {
-  return (
-    <AmbientProvider
-      theme={{
-        lightX: -1,
-        lightY: -1,
-        keyLight: 0.9,
-        fillLight: 0.72,
-        lightHue: 220,
-        lightSaturation: 14,
-        highlightColor: "#7dd3fc",
-        lumeHue: 190
-      }}
-    >
-      <div className="docs-demo-shell docs-bright-theme">{children}</div>
-    </AmbientProvider>
-  );
-}
-
-export function ProviderPreview() {
-  const [warm, setWarm] = useState(false);
-
-  return (
-    <DemoShell>
-      <div className="docs-demo-stack">
-        <AmbientSwitch label="Warm Theme" value={warm} onChange={setWarm} />
-        <AmbientProvider
-          theme={
-            warm
-              ? { lightHue: 28, lightSaturation: 18, lumeHue: 36, keyLight: 0.9, fillLight: 0.7 }
-              : { lightHue: 220, lightSaturation: 14, lumeHue: 190, keyLight: 0.9, fillLight: 0.72 }
-          }
-        >
-          <AmbientPanel className="docs-demo-panel">
-            <AmbientButton>{warm ? "Warm" : "Cool"}</AmbientButton>
-            <AmbientKnob value={45} label="Drive" />
-          </AmbientPanel>
-        </AmbientProvider>
-      </div>
-    </DemoShell>
-  );
-}
+const DemoShell = DocsScene;
 
 export function PanelPreview() {
   return (
@@ -112,7 +69,7 @@ export function SelectPreview() {
           options={BANK}
           value={bank}
           onChange={(next) => setBank(next as string)}
-          color="#00b4dc"
+          color="#4ade80"
         />
         <AmbientSelect
           label="Accent"
@@ -149,9 +106,9 @@ export function SelectSizesPreview() {
   return (
     <DemoShell>
       <div className="docs-demo-row">
-        <AmbientSelect size="sm" options={BANK} defaultValue="1" color="#00b4dc" />
-        <AmbientSelect size="md" options={BANK} defaultValue="2" color="#00b4dc" />
-        <AmbientSelect size="lg" options={BANK} defaultValue="3" color="#00b4dc" />
+        <AmbientSelect size="sm" options={BANK} defaultValue="1" />
+        <AmbientSelect size="md" options={BANK} defaultValue="2" />
+        <AmbientSelect size="lg" options={BANK} defaultValue="3" />
       </div>
     </DemoShell>
   );
@@ -170,23 +127,14 @@ export function KnobPreview() {
   );
 }
 
-export function KnobKnurlingPreview() {
-  const [ribbed, setRibbed] = useState(42);
-  const [smooth, setSmooth] = useState(70);
-  const [wheel, setWheel] = useState(25);
-
+export function KnobMaterialsPreview() {
   return (
     <DemoShell>
       <div className="docs-demo-row">
-        <AmbientKnob label="Knurled" value={ribbed} onChange={setRibbed} />
-        <AmbientKnob label="Smooth" knurling={false} value={smooth} onChange={setSmooth} />
-        <AmbientKnob
-          label="Shiny"
-          knurling={false}
-          material="shiny"
-          value={wheel}
-          onChange={setWheel}
-        />
+        <AmbientKnob label="Paint" defaultValue={42} />
+        <AmbientKnob label="Spun" material="brushed-round" defaultValue={25} />
+        <AmbientKnob label="Shiny" material="shiny" defaultValue={70} />
+        <AmbientKnob label="Rubber" material="blasted" defaultValue={55} />
       </div>
     </DemoShell>
   );
@@ -209,19 +157,14 @@ export function KnobMarkersPreview() {
 }
 
 export function KnobIndicatorPreview() {
-  const [circle, setCircle] = useState(42);
-  const [rectangle, setRectangle] = useState(70);
+  const [line, setLine] = useState(42);
+  const [dot, setDot] = useState(70);
 
   return (
     <DemoShell>
       <div className="docs-demo-row">
-        <AmbientKnob label="Circle" value={circle} onChange={setCircle} />
-        <AmbientKnob
-          label="Rectangle"
-          indicator="rectangle"
-          value={rectangle}
-          onChange={setRectangle}
-        />
+        <AmbientKnob label="Line" value={line} onChange={setLine} />
+        <AmbientKnob label="Dot" indicator="circle" value={dot} onChange={setDot} />
       </div>
     </DemoShell>
   );
@@ -233,7 +176,7 @@ export function ButtonShapesPreview() {
       <div className="docs-demo-row">
         <AmbientButton>Play</AmbientButton>
         <AmbientButton shape="round">On</AmbientButton>
-        <AmbientButton shape="round" material="shiny" aria-label="Metal button" />
+        <AmbientButton shape="round" material="brushed-round" aria-label="Metal button" />
         <AmbientButton shape="square">FX</AmbientButton>
       </div>
     </DemoShell>
@@ -277,231 +220,46 @@ export function CompositionPreview() {
   );
 }
 
-/* ── Kits ──────────────────────────────────────────────────────────────
-   The console kit's samples. Note what is NOT here: no `knurling`,
-   `markers` or `indicator` inside the provider. Those are grounded's
-   vocabulary, and passing them under another kit is exactly the case
-   `looks` warns about — a docs page should not be printing that warning
-   into the reader's console.
+/* ── Kits ────────────────────────────────────────────────────────────── */
 
-   Everything below sits in `.docs-kit-row`, which is a fixed height rather
-   than a natural one: the console knob reserves layout room for the marks
-   printed around it and the grounded knob does not, so left to themselves
-   two rows of the same controls come out different heights and their
-   captions land on different lines. */
+/* The kit kits.md writes out: flat line drawing, styled in custom.css. */
+const lineKit: ControlKit = {
+  name: "line",
+  rotary: () => ({
+    className: "line-knob",
+    parts: { base: <span className="line-ring" />, actuator: <span className="line-pointer" /> }
+  }),
+  latch: () => ({
+    className: "line-switch",
+    parts: { base: <span className="line-track" />, actuator: <span className="line-thumb" /> }
+  }),
+  looks: { rotary: [], latch: [] }
+};
 
 export function KitComparisonPreview() {
   const [level, setLevel] = useState(68);
   const [on, setOn] = useState(true);
-  const [channel, setChannel] = useState<string | string[]>("1");
 
-  /* One call site, rendered twice. The props are identical and the state
-     is shared — the only difference between the columns is the kit above
-     them, which is the whole claim the page makes. */
+  /* One call site, rendered twice: only the kit above it differs. */
   const controls = (
-    <>
-      <AmbientKnob label="LEVEL" value={level} onChange={setLevel} />
-      <AmbientSwitch label="ON" value={on} onChange={setOn} />
-      {/* Legend keys: the selection reads through the text taking the
-          lamp colour, not a numeral-plus-LED. */}
-      <AmbientSelect
-        orientation="horizontal"
-        options={[
-          { value: "1", label: "1", ariaLabel: "Channel 1" },
-          { value: "2", label: "2", ariaLabel: "Channel 2" },
-          { value: "3", label: "3", ariaLabel: "Channel 3" }
-        ]}
-        value={channel}
-        onChange={setChannel}
-      />
-    </>
+    <div className="docs-kit-row">
+      <AmbientKnob label="Level" value={level} onChange={setLevel} />
+      <AmbientSwitch label="On" value={on} onChange={setOn} />
+    </div>
   );
 
   return (
     <DemoShell>
       <div className="docs-kit-columns">
         <div className="docs-kit-column">
-          <div className="docs-kit-row">{controls}</div>
-          <p className="docs-demo-text">grounded (default)</p>
+          {controls}
+          <p className="docs-demo-text">pluginKit (default)</p>
         </div>
         <div className="docs-kit-column">
-          <AmbientKitProvider kit={consoleKit}>
-            <div className="docs-kit-row">{controls}</div>
-          </AmbientKitProvider>
-          <p className="docs-demo-text">consoleKit</p>
+          <AmbientKitProvider kit={lineKit}>{controls}</AmbientKitProvider>
+          <p className="docs-demo-text">lineKit (below)</p>
         </div>
       </div>
     </DemoShell>
   );
-}
-
-export function ConsoleKitPreview() {
-  const [gain, setGain] = useState(40);
-  const [bare, setBare] = useState(72);
-  const [arm, setArm] = useState(false);
-  const [channel, setChannel] = useState<string | string[]>("1");
-
-  /* The bare knob gets its own column rather than standing next to the
-     marked one: a knob with the centre mark printed above it is a taller
-     box than one without, so side by side in a single row the two sit at
-     visibly different heights — which reads as a layout slip rather than
-     as the prop doing its job. */
-  return (
-    <DemoShell>
-      <AmbientKitProvider kit={consoleKit}>
-        <div className="docs-demo-stack">
-          <div className="docs-kit-columns">
-            <div className="docs-kit-column">
-              <div className="docs-kit-row">
-                <ConsoleKnob label="GAIN" value={gain} onChange={setGain} />
-                <ConsoleToggle label="ARM" value={arm} onChange={setArm} />
-              </div>
-              <p className="docs-demo-text">default</p>
-            </div>
-            <div className="docs-kit-column">
-              <div className="docs-kit-row">
-                <ConsoleKnob
-                  label="BARE"
-                  mark={false}
-                  legend={false}
-                  value={bare}
-                  onChange={setBare}
-                />
-              </div>
-              <p className="docs-demo-text">
-                <code>mark={"{false}"} legend={"{false}"}</code>
-              </p>
-            </div>
-          </div>
-          <div className="docs-kit-row">
-            {/* Legend keys: the selected key's text takes the lamp colour. */}
-            <AmbientSelect
-              orientation="horizontal"
-              options={[
-                { value: "1", label: "1", ariaLabel: "Channel 1" },
-                { value: "2", label: "2", ariaLabel: "Channel 2" },
-                { value: "3", label: "3", ariaLabel: "Channel 3" }
-              ]}
-              value={channel}
-              onChange={setChannel}
-            />
-          </div>
-          <p className="docs-demo-text">
-            Gain {gain} · Bare {bare} · {arm ? "armed" : "safe"} · ch {channel}
-          </p>
-        </div>
-      </AmbientKitProvider>
-    </DemoShell>
-  );
-}
-
-export function KitAccentPreview() {
-  const [green, setGreen] = useState(55);
-  const [amber, setAmber] = useState(30);
-  const [sendA, setSendA] = useState<string | string[]>("a");
-  const [sendB, setSendB] = useState<string | string[]>("a");
-
-  return (
-    <DemoShell>
-      <AmbientKitProvider kit={consoleKit}>
-        <div className="docs-kit-columns">
-          <div className="docs-kit-column" style={{ "--ambx-accent": "#00a84d" } as React.CSSProperties}>
-            <div className="docs-kit-row">
-              <ConsoleKnob label="SEND" value={green} onChange={setGreen} />
-              <ConsoleToggle label="ON" defaultValue />
-            </div>
-            <div className="docs-kit-row">
-              {/* Legends, not numerals: these keys read through the text
-                  taking the column's accent, which is the point being shown. */}
-              <AmbientSelect
-                orientation="horizontal"
-                options={[
-                  { value: "a", label: "A", ariaLabel: "Send A" },
-                  { value: "b", label: "B", ariaLabel: "Send B" },
-                  { value: "c", label: "C", ariaLabel: "Send C" }
-                ]}
-                value={sendA}
-                onChange={setSendA}
-              />
-            </div>
-            <p className="docs-demo-text">#00a84d</p>
-          </div>
-          <div className="docs-kit-column" style={{ "--ambx-accent": "#f59e0b" } as React.CSSProperties}>
-            <div className="docs-kit-row">
-              <ConsoleKnob label="SEND" value={amber} onChange={setAmber} />
-              <ConsoleToggle label="ON" defaultValue />
-            </div>
-            <div className="docs-kit-row">
-              <AmbientSelect
-                orientation="horizontal"
-                options={[
-                  { value: "a", label: "A", ariaLabel: "Send A" },
-                  { value: "b", label: "B", ariaLabel: "Send B" },
-                  { value: "c", label: "C", ariaLabel: "Send C" }
-                ]}
-                value={sendB}
-                onChange={setSendB}
-              />
-            </div>
-            <p className="docs-demo-text">#f59e0b</p>
-          </div>
-        </div>
-      </AmbientKitProvider>
-    </DemoShell>
-  );
-}
-
-/* Neutral demos for the grounded-counterpart comparisons: no DemoShell
-   theme — the live stage must sit under the same default lighting the
-   calibration renders use. Values mirror the referent shots
-   (ambient3d/ground_components.py). */
-export function GroundedButtonDemo() {
-  return <AmbientButton>OK</AmbientButton>;
-}
-
-export function GroundedButtonRoundDemo() {
-  return <AmbientButton shape="round">On</AmbientButton>;
-}
-
-export function GroundedButtonSquareDemo() {
-  return <AmbientButton shape="square">FX</AmbientButton>;
-}
-
-export function GroundedKnobDemo({
-  knurling,
-  markers,
-  indicator
-}: {
-  knurling?: boolean;
-  markers?: "none" | "ends" | "full";
-  indicator?: "rectangle" | "circle";
-}) {
-  const [v, setV] = useState(33);
-  return (
-    <AmbientKnob
-      aria-label="Knob"
-      knurling={knurling}
-      markers={markers}
-      indicator={indicator}
-      value={v}
-      min={0}
-      max={100}
-      onChange={setV}
-    />
-  );
-}
-
-export function GroundedSwitchDemo() {
-  const [on, setOn] = useState(false);
-  return <AmbientSwitch aria-label="Switch" value={on} onChange={setOn} />;
-}
-
-export function GroundedFaderDemo() {
-  const [v, setV] = useState(50);
-  return <AmbientFader aria-label="Fader" value={v} onChange={setV} />;
-}
-
-export function GroundedSliderDemo() {
-  const [v, setV] = useState(50);
-  return <AmbientSlider aria-label="Slider" value={v} onChange={setV} />;
 }

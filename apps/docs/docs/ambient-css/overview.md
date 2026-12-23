@@ -6,6 +6,7 @@ title: Overview
 
 It includes:
 
+- [Scenes](./scene.mdx): one lamp over a whole panel, and the shapes under it
 - Global light settings
 - Edge and surface classes
 - Light position helpers
