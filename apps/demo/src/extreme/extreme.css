@@ -1,0 +1,160 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Michroma", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.xt-page {
+  min-height: 100vh;
+}
+
+.xt-stage {
+  min-height: 100vh;
+  padding: 56px 24px 140px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 48px;
+  color: var(--amb-label);
+}
+
+.xt-head {
+  max-width: 640px;
+  text-align: center;
+}
+
+.xt-head h1 {
+  margin: 0 0 14px;
+  font-size: 30px;
+  font-weight: 400;
+}
+
+.xt-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.xt-device {
+  display: grid;
+  gap: 40px;
+  padding: 40px 44px;
+  max-width: 100%;
+}
+
+.xt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px 40px;
+}
+
+.xt-faders {
+  display: flex;
+  gap: 32px;
+  padding: 16px 12px;
+}
+
+.xt-shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 36px;
+}
+
+.xt-shelf figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 26px;
+  font-size: 10px;
+}
+
+.xt-puck {
+  width: 116px;
+  height: 116px;
+  border-radius: 18px;
+}
+
+.xt-puck.amb-mat-brushed-round {
+  border-radius: 50%;
+}
+
+.xt-under {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+}
+
+.xt-under > span {
+  flex: 1;
+  border-radius: 3px;
+}
+
+.xt-pane {
+  position: absolute;
+  inset: 18px -10px;
+  border-radius: 14px;
+}
+
+.xt-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border-radius: 12px;
+  color: var(--amb-label);
+}
+
+.xt-bar button {
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.xt-bar button[aria-pressed="true"] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.xt-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: currentColor;
+  opacity: 0.25;
+}
+
+.xt-meter {
+  min-width: 300px;
+  padding: 0 10px;
+  font: 11px/1.4 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .xt-stage { padding-inline: 12px; }
+  .xt-device { padding: 24px 20px; }
+  .xt-row { justify-content: center; }
+}

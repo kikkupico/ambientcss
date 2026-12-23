@@ -27,6 +27,7 @@ const WORKSPACES_BY_TASK = {
   typecheck: [
     "packages/ambient-css",
     "packages/ambient-components",
+    "packages/ambient-extreme",
     "apps/demo",
   ],
 };

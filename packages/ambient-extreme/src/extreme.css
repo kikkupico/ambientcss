@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Ambient CSS — extreme mode (EXPERIMENTAL)
+
+   Two jobs, both plain CSS:
+
+   1. MIRRORS. The --amb-* inputs are unregistered, so reading one back from
+      script returns its token stream ("calc(var(...) * 0.6)" and all). Each
+      is mirrored into a registered, non-inheriting --ambe-* twin, which the
+      browser resolves to a number before script ever sees it.
+
+   2. HANDOVER. Once the renderer has a frame on screen it marks what it has
+      taken over with [data-ambe], and the CSS paint for those boxes steps
+      aside. Text, focus rings, images and layout are never touched.
+
+   The --ambe-* material properties are also the authoring surface: set
+   --ambe-emit, --ambe-metal, --ambe-rough … on your own parts and the
+   renderer picks them up. They do nothing when extreme mode is off.
+   ========================================================================== */
+
+@property --ambe-lx { syntax: "<number>"; inherits: false; initial-value: -1; }
+@property --ambe-ly { syntax: "<number>"; inherits: false; initial-value: -1; }
+@property --ambe-key { syntax: "<number>"; inherits: false; initial-value: 0.9; }
+@property --ambe-fill { syntax: "<number>"; inherits: false; initial-value: 0.7; }
+@property --ambe-hue { syntax: "<number>"; inherits: false; initial-value: 234; }
+@property --ambe-sat { syntax: "<percentage>"; inherits: false; initial-value: 15%; }
+@property --ambe-lit { syntax: "<color>"; inherits: false; initial-value: #ddd; }
+@property --ambe-thickness { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambe-chamfer { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambe-fillet { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* Emission, in multiples of paper white, tinted by the background colour. */
+@property --ambe-emit { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* 0 = dielectric, 1 = bare metal. */
+@property --ambe-metal { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Perceptual roughness of the base layer. */
+@property --ambe-rough { syntax: "<number>"; inherits: false; initial-value: 0.6; }
+/* Polished lacquer over the base. */
+@property --ambe-clear { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Stretch of the highlight across the grain. */
+@property --ambe-aniso { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* 1 = the grain runs round the element's centre. */
+@property --ambe-spun { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Micro-relief depth. */
+@property --ambe-grain { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Edge slope of a dished (+) or domed (-) face, per axis. */
+@property --ambe-dish-x { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambe-dish-y { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Frost: how far glass scatters its backdrop. Negative = from the gap. */
+@property --ambe-scatter { syntax: "<number>"; inherits: false; initial-value: -1; }
+/* Ribs round the rim; the element becomes a knurled ring. */
+@property --ambe-knurl { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+:where([data-amb-extreme]),
+:where([data-amb-extreme]) :where(*) {
+  --ambe-lx: var(--amb-light-x);
+  --ambe-ly: var(--amb-light-y);
+  --ambe-key: var(--amb-key-light-intensity);
+  --ambe-fill: var(--amb-fill-light-intensity);
+  --ambe-hue: var(--amb-light-hue);
+  --ambe-sat: var(--amb-light-saturation);
+  --ambe-lit: var(--amb-lit);
+  --ambe-thickness: var(--amb-thickness);
+  --ambe-chamfer: calc(var(--amb-chamfer) * var(--amb-chamfer-width));
+  --ambe-fillet: calc(var(--amb-fillet) * var(--amb-fillet-width));
+}
+
+/* The canvas lives at the bottom of the root's own stacking context. */
+[data-amb-extreme] {
+  position: relative;
+  isolation: isolate;
+}
+
+.ambe-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ambe-stage > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  dynamic-range-limit: no-limit;
+}
+
+/* --- materials ------------------------------------------------------------ */
+
+:where([data-amb-extreme]) .amb-mat-shiny {
+  --ambe-rough: 0.4;
+  --ambe-clear: 1;
+  /* Nothing polished by hand is flat; the crown is what bends a reflection. */
+  --ambe-dish-x: -0.07;
+  --ambe-dish-y: -0.07;
+}
+
+:where([data-amb-extreme]) .amb-mat-brushed {
+  --ambe-metal: 0.8;
+  --ambe-rough: 0.48;
+  --ambe-aniso: 0.85;
+  --ambe-grain: var(--amb-grain-amount);
+}
+
+:where([data-amb-extreme]) .amb-mat-brushed-round {
+  --ambe-metal: 0.8;
+  --ambe-rough: 0.48;
+  --ambe-aniso: 0.85;
+  --ambe-spun: 1;
+  --ambe-grain: var(--amb-grain-amount);
+}
+
+:where([data-amb-extreme]) .amb-mat-blasted {
+  --ambe-metal: 0.35;
+  --ambe-rough: 0.55;
+  --ambe-grain: var(--amb-grain-amount);
+}
+
+:where([data-amb-extreme]) .amb-surface-concave { --ambe-dish-y: calc(0.2 * var(--amb-curve-scale)); }
+:where([data-amb-extreme]) .amb-surface-concave-h { --ambe-dish-x: calc(0.2 * var(--amb-curve-scale)); }
+:where([data-amb-extreme]) .amb-surface-convex { --ambe-dish-y: calc(-0.2 * var(--amb-curve-scale)); }
+
+/* --- @ambientcss/components parts ------------------------------------------ */
+
+:where([data-amb-extreme]) .amb-button-cap {
+  --ambe-dish-x: calc(0.13 * var(--amb-curve-scale));
+  --ambe-dish-y: calc(0.13 * var(--amb-curve-scale));
+}
+
+:where([data-amb-extreme]) .amb-knob-body.amb-mat-shiny {
+  --ambe-dish-x: -0.18;
+  --ambe-dish-y: -0.18;
+}
+
+:where([data-amb-extreme]) .amb-slider-thumb {
+  --ambe-dish-x: calc(-0.22 * var(--amb-curve-scale));
+  --ambe-dish-y: calc(-0.22 * var(--amb-curve-scale));
+}
+
+:where([data-amb-extreme]) .amb-console-key-dish {
+  --ambe-dish-x: calc(0.2 * var(--amb-curve-scale));
+  --ambe-dish-y: calc(0.2 * var(--amb-curve-scale));
+}
+
+:where([data-amb-extreme]) .amb-knob-face {
+  --ambe-knurl: 48;
+}
+
+/* The console bar restates the light in its own turned frame so box-shadow
+   stays put; the renderer works in page space and wants the original. */
+:where([data-amb-extreme]) .amb-console-bar-body {
+  --ambe-lx: var(--_ambx-console-light-x);
+  --ambe-ly: var(--_ambx-console-light-y);
+}
+
+:where([data-amb-extreme]) .amb-select-cap { --ambe-scatter: 6; }
+
+:where([data-amb-extreme]) .amb-led:not(.amb-led-off) { --ambe-emit: 5; }
+:where([data-amb-extreme]) .ambx-key[data-on]:not(:disabled) .amb-select-lens { --ambe-emit: 2.6; }
+:where([data-amb-extreme]) .amb-console-bank .ambx-key[data-on] .amb-console-key-led { --ambe-emit: 5; }
+
+/* --- handover ---------------------------------------------------------------- */
+
+/* The background is CLIPPED away rather than made transparent, because the
+   renderer still reads its colour every frame — and because background-clip
+   does not animate, so parts that transition background-color neither flash
+   nor lie about their value on the way in and out. `text` is the fallback:
+   it leaves the tone behind the glyphs only, over an identical tone. */
+[data-amb-extreme="on"] [data-ambe] {
+  background-clip: text !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+@supports (background-clip: border-area) {
+  [data-amb-extreme="on"] [data-ambe] {
+    background-clip: border-area !important;
+  }
+}
+
+[data-amb-extreme="on"] [data-ambe]:is(.amb-button-cap, .amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::before,
+[data-amb-extreme="on"] [data-ambe]:is(.amb-button-cap, .amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::after {
+  display: none !important;
+}
+
+[data-amb-extreme]:not([data-amb-extreme="on"]) > .ambe-stage {
+  visibility: hidden;
+}
