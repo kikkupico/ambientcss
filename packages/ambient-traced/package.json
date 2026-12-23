@@ -1,6 +1,6 @@
 {
   "name": "@ambientcss/traced",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Ray traced mode for Ambient CSS: a WebGPU path tracer that renders your page's lit parts under the live DOM (experimental)",
   "keywords": [
     "css",

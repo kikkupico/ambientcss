@@ -1,5 +1,11 @@
 # @ambientcss/traced
 
+## 0.1.2
+
+### Patch Changes
+
+- 8837362: Bright rims are smooth: a lamp mirrored in an edge no longer turns into stair-steps.
+
 ## 0.1.1
 
 ### Patch Changes
