@@ -36,10 +36,10 @@ touch and that moves — a rotor, a thumb, a cap and a pill are all actuators
 ```tsx
 <AmbientRotary
   value={gain} onChange={setGain}
-  className="amb-knob"
+  className="amb-plugin-knob amb-plugin-knob-ticked"
   parts={{
-    panel: <ScaleRing count={13} />,
-    base: <KnobBody flush />,
+    panel: <PluginTicks />,
+    base: <PluginCap className="amb-dome" />,
     actuator: <MyPointer />,
   }}
 />
@@ -137,9 +137,8 @@ Put the cap in `base` if it is round, and turn only the pointer. A cap in the
   handler; a second one gives you two tab stops and a conflicting role. A
   development-only check warns if a part breaks this.
 - **Mechanisms have no `material` prop; presets do.** Which elements a
-  material belongs on is a fact about a particular control's construction —
-  a knurled knob paints with two, its cap and its rim; a smooth one with a
-  single body — and a mechanism cannot know that once the parts are yours.
+  material belongs on depends on how a control is built, and a mechanism cannot
+  know that once the parts are yours.
 
 ## Kits
 

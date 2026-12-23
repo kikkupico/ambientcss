@@ -13,7 +13,7 @@ One lamp lights a whole panel, and the components have a new default look.
 
 **`@ambientcss/components`**
 
-- **Breaking:** every preset uses the new `pluginKit`. It takes the panel's paint, so the same controls suit dark, pale and coloured panels. `knurling`, `knurlColor` and the select's `look={{ shape: "round" }}` do nothing in it.
+- **Breaking:** every preset uses the new `pluginKit`. It takes the panel's paint, so the same controls suit dark, pale and coloured panels.
 - **Breaking:** `AmbientProvider` is a scene. It paints a panel in `--amb-albedo` and clips what overflows. Pass `scene={false}` to set the light only.
-- **Breaking:** `groundedKit` is removed. Its parts are still exported.
+- **Breaking:** `groundedKit`, `consoleKit` and all of their parts and classes are removed, along with the knob's `knurling` and `knurlColor`. `Led` stays.
 - `theme.lightDistance` sets how near the lamp is.

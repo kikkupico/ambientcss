@@ -7,11 +7,9 @@ import {
   AmbientPanel,
   AmbientSelect,
   AmbientSlider,
-  AmbientSwitch,
-  ConsoleKnob,
-  ConsoleToggle,
-  consoleKit
+  AmbientSwitch
 } from "@ambientcss/components";
+import type { ControlKit } from "@ambientcss/components";
 import { DocsScene } from "./DocsScene";
 
 const DemoShell = DocsScene;
@@ -222,176 +220,46 @@ export function CompositionPreview() {
   );
 }
 
-/* ── Kits ──────────────────────────────────────────────────────────────
-   The console kit's samples. Note what is NOT here: no `knurling`,
-   `markers` or `indicator` inside the provider. Those are the default
-   kit's vocabulary, and passing them under another kit is exactly the case
-   `looks` warns about — a docs page should not be printing that warning
-   into the reader's console.
+/* ── Kits ────────────────────────────────────────────────────────────── */
 
-   Everything below sits in `.docs-kit-row`, which is a fixed height rather
-   than a natural one: the console knob reserves layout room for the marks
-   printed around it and the default knob does not, so left to themselves
-   two rows of the same controls come out different heights and their
-   captions land on different lines. */
+/* The kit kits.md writes out: flat line drawing, styled in custom.css. */
+const lineKit: ControlKit = {
+  name: "line",
+  rotary: () => ({
+    className: "line-knob",
+    parts: { base: <span className="line-ring" />, actuator: <span className="line-pointer" /> }
+  }),
+  latch: () => ({
+    className: "line-switch",
+    parts: { base: <span className="line-track" />, actuator: <span className="line-thumb" /> }
+  }),
+  looks: { rotary: [], latch: [] }
+};
 
 export function KitComparisonPreview() {
   const [level, setLevel] = useState(68);
   const [on, setOn] = useState(true);
-  const [channel, setChannel] = useState<string | string[]>("1");
 
-  /* One call site, rendered twice. The props are identical and the state
-     is shared — the only difference between the columns is the kit above
-     them, which is the whole claim the page makes. */
+  /* One call site, rendered twice: only the kit above it differs. */
   const controls = (
-    <>
-      <AmbientKnob label="LEVEL" value={level} onChange={setLevel} />
-      <AmbientSwitch label="ON" value={on} onChange={setOn} />
-      {/* Legend keys: the selection reads through the text taking the
-          lamp colour, not a numeral-plus-LED. */}
-      <AmbientSelect
-        orientation="horizontal"
-        options={[
-          { value: "1", label: "1", ariaLabel: "Channel 1" },
-          { value: "2", label: "2", ariaLabel: "Channel 2" },
-          { value: "3", label: "3", ariaLabel: "Channel 3" }
-        ]}
-        value={channel}
-        onChange={setChannel}
-      />
-    </>
+    <div className="docs-kit-row">
+      <AmbientKnob label="Level" value={level} onChange={setLevel} />
+      <AmbientSwitch label="On" value={on} onChange={setOn} />
+    </div>
   );
 
   return (
     <DemoShell>
       <div className="docs-kit-columns">
         <div className="docs-kit-column">
-          <div className="docs-kit-row">{controls}</div>
+          {controls}
           <p className="docs-demo-text">pluginKit (default)</p>
         </div>
         <div className="docs-kit-column">
-          <AmbientKitProvider kit={consoleKit}>
-            <div className="docs-kit-row">{controls}</div>
-          </AmbientKitProvider>
-          <p className="docs-demo-text">consoleKit</p>
+          <AmbientKitProvider kit={lineKit}>{controls}</AmbientKitProvider>
+          <p className="docs-demo-text">lineKit (below)</p>
         </div>
       </div>
-    </DemoShell>
-  );
-}
-
-export function ConsoleKitPreview() {
-  const [gain, setGain] = useState(40);
-  const [bare, setBare] = useState(72);
-  const [arm, setArm] = useState(false);
-  const [channel, setChannel] = useState<string | string[]>("1");
-
-  /* The bare knob gets its own column rather than standing next to the
-     marked one: a knob with the centre mark printed above it is a taller
-     box than one without, so side by side in a single row the two sit at
-     visibly different heights — which reads as a layout slip rather than
-     as the prop doing its job. */
-  return (
-    <DemoShell>
-      <AmbientKitProvider kit={consoleKit}>
-        <div className="docs-demo-stack">
-          <div className="docs-kit-columns">
-            <div className="docs-kit-column">
-              <div className="docs-kit-row">
-                <ConsoleKnob label="GAIN" value={gain} onChange={setGain} />
-                <ConsoleToggle label="ARM" value={arm} onChange={setArm} />
-              </div>
-              <p className="docs-demo-text">default</p>
-            </div>
-            <div className="docs-kit-column">
-              <div className="docs-kit-row">
-                <ConsoleKnob
-                  label="BARE"
-                  mark={false}
-                  legend={false}
-                  value={bare}
-                  onChange={setBare}
-                />
-              </div>
-              <p className="docs-demo-text">
-                <code>mark={"{false}"} legend={"{false}"}</code>
-              </p>
-            </div>
-          </div>
-          <div className="docs-kit-row">
-            {/* Legend keys: the selected key's text takes the lamp colour. */}
-            <AmbientSelect
-              orientation="horizontal"
-              options={[
-                { value: "1", label: "1", ariaLabel: "Channel 1" },
-                { value: "2", label: "2", ariaLabel: "Channel 2" },
-                { value: "3", label: "3", ariaLabel: "Channel 3" }
-              ]}
-              value={channel}
-              onChange={setChannel}
-            />
-          </div>
-          <p className="docs-demo-text">
-            Gain {gain} · Bare {bare} · {arm ? "armed" : "safe"} · ch {channel}
-          </p>
-        </div>
-      </AmbientKitProvider>
-    </DemoShell>
-  );
-}
-
-export function KitAccentPreview() {
-  const [green, setGreen] = useState(55);
-  const [amber, setAmber] = useState(30);
-  const [sendA, setSendA] = useState<string | string[]>("a");
-  const [sendB, setSendB] = useState<string | string[]>("a");
-
-  return (
-    <DemoShell>
-      <AmbientKitProvider kit={consoleKit}>
-        <div className="docs-kit-columns">
-          <div className="docs-kit-column" style={{ "--ambx-accent": "#00a84d" } as React.CSSProperties}>
-            <div className="docs-kit-row">
-              <ConsoleKnob label="SEND" value={green} onChange={setGreen} />
-              <ConsoleToggle label="ON" defaultValue />
-            </div>
-            <div className="docs-kit-row">
-              {/* Legends, not numerals: these keys read through the text
-                  taking the column's accent, which is the point being shown. */}
-              <AmbientSelect
-                orientation="horizontal"
-                options={[
-                  { value: "a", label: "A", ariaLabel: "Send A" },
-                  { value: "b", label: "B", ariaLabel: "Send B" },
-                  { value: "c", label: "C", ariaLabel: "Send C" }
-                ]}
-                value={sendA}
-                onChange={setSendA}
-              />
-            </div>
-            <p className="docs-demo-text">#00a84d</p>
-          </div>
-          <div className="docs-kit-column" style={{ "--ambx-accent": "#f59e0b" } as React.CSSProperties}>
-            <div className="docs-kit-row">
-              <ConsoleKnob label="SEND" value={amber} onChange={setAmber} />
-              <ConsoleToggle label="ON" defaultValue />
-            </div>
-            <div className="docs-kit-row">
-              <AmbientSelect
-                orientation="horizontal"
-                options={[
-                  { value: "a", label: "A", ariaLabel: "Send A" },
-                  { value: "b", label: "B", ariaLabel: "Send B" },
-                  { value: "c", label: "C", ariaLabel: "Send C" }
-                ]}
-                value={sendB}
-                onChange={setSendB}
-              />
-            </div>
-            <p className="docs-demo-text">#f59e0b</p>
-          </div>
-        </div>
-      </AmbientKitProvider>
     </DemoShell>
   );
 }

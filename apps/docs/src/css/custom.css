@@ -336,3 +336,25 @@
   }
 }
 
+/* The example kit in kits.md. */
+.line-ring,
+.line-track,
+.line-thumb {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--amb-label);
+  border-radius: 999px;
+}
+
+.line-pointer {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 40%;
+  background: var(--amb-label);
+}
+
+.line-thumb {
+  background: color-mix(in srgb, var(--amb-label) calc(var(--ambx-percent) * 100%), transparent);
+}

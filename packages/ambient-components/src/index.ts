@@ -100,18 +100,6 @@ export type {
 } from "./core/kit";
 
 export { pluginKit } from "./kits/plugin";
-export { consoleKit, ConsoleKnob, ConsoleToggle } from "./kits/console";
-export type { ConsoleKnobProps, ConsoleToggleProps } from "./kits/console";
-
-export {
-  ConsoleBar,
-  ConsoleKey,
-  ConsoleMarks,
-  ConsoleWell,
-  ToggleTrack,
-  ToggleThumb
-} from "./parts/console";
-
 /* ------------------------------------------------------------------ *\
    The state channel — read the enclosing control from inside a part.
    The custom properties on the control root are canonical; these are a
@@ -144,9 +132,4 @@ export {
   PluginSwitchSlot,
   PluginKey
 } from "./parts/plugin";
-export { KnobBody, KnurledFace, IndicatorDot, IndicatorBar, ScaleRing } from "./parts/knob";
-export type { ScaleRingProps } from "./parts/knob";
-export { TravelTrack, FaderCap, SliderThumb } from "./parts/travel";
-export { ButtonCap } from "./parts/press";
-export { SwitchTrack, SwitchPill, Led } from "./parts/latch";
-export { KeyLens, KeyCap } from "./parts/bank";
+export { Led } from "./parts/led";

@@ -6,7 +6,7 @@ import { useControllableValue } from "../core/controllable";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
 import { pluginKit } from "../kits/plugin";
-import { Led } from "../parts/latch";
+import { Led } from "../parts/led";
 
 export type AmbientSwitchSize = "sm" | "md" | "lg";
 

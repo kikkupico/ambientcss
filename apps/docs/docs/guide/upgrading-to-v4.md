@@ -29,30 +29,18 @@ If you nest providers, give the inner ones `scene={false}`.
 
 **The accent has one name.** Lit parts use `--ambx-accent`. Set it on the provider.
 
-**Some knob props do nothing in the new look.** `knurling` and `knurlColor` have no
-effect, because the new knob has no ribs. The default `indicator` is a line; use
-`indicator="circle"` for a dot.
+**The knob has no ribbed grip.** `knurling` and `knurlColor` are gone. The default
+`indicator` is a line; use `indicator="circle"` for a dot.
 
 **`AmbientSelect` has one style.** `look={{ shape: "round" }}` belonged to the old look
 and does nothing in the new one.
 
-**`groundedKit` is gone.** Its parts, such as `KnobBody`, `KnurledFace` and
-`FaderCap`, are still exported. To keep the old knob, dress it yourself:
+**The old kits are gone.** That is `groundedKit` and `consoleKit`, with `ConsoleKnob`,
+`ConsoleToggle`, and the parts and classes they were made of, such as `KnobBody`,
+`FaderCap` and `.amb-knob`. The new look's parts all start with `Plugin`. To keep an old
+look, copy its parts from version 3 into a [kit](/ambient-components/kits) of your own.
 
-```tsx
-import { AmbientRotary, IndicatorDot, KnobBody, KnurledFace } from "@ambientcss/components";
-
-<AmbientRotary
-  className="amb-knob"
-  parts={{
-    base: <KnobBody />,
-    actuator: <><KnurledFace /><IndicatorDot /></>
-  }}
-/>
-```
-
-A [kit](/ambient-components/kits) does that once for a whole app. A kit that
-leaves out a family of controls now gets the new default for it.
+A kit that leaves out a family of controls now gets the new default for it.
 
 ## `@ambientcss/css`
 

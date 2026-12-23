@@ -65,9 +65,6 @@ Colour one knob with `--amb-albedo`. Its pointer turns light or dark to match.
 | `defaultValue` | `number` | `min` |
 | `onChange` | `(nextValue: number) => void` | - |
 
-There are also `knurling` and `knurlColor`, for [kits](./kits) that draw a ribbed
-grip. The default knob has none, so they do nothing there.
-
 Also accepts standard `HTMLAttributes<HTMLDivElement>` (except native `onChange`).
 
 ## Travel and pointer mapping

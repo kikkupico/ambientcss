@@ -17,12 +17,6 @@ export type AmbientKnobSize = "sm" | "md" | "lg";
 
 export type AmbientKnobProps = Omit<AmbientRotaryProps, "parts" | "size"> & {
   material?: AmbientMaterial | undefined;
-  /** Ribbed grip around the rotating body. Off gives a smooth turned body. */
-  knurling?: boolean | undefined;
-  /** The grip ring's own colour, for a two-tone knob — any CSS colour, read
-   *  as an albedo, so it still takes the scene's light rather than being
-   *  painted flat. Unset, the ring is the same material as the cap. */
-  knurlColor?: string | undefined;
   markers?: AmbientKnobMarkers | undefined;
   indicator?: AmbientKnobIndicator | undefined;
   size?: AmbientKnobSize | undefined;
@@ -31,14 +25,9 @@ export type AmbientKnobProps = Omit<AmbientRotaryProps, "parts" | "size"> & {
    *  kit's own (see `ControlKit.variants`); an unknown name, or none, draws
    *  the kit's first. */
   variant?: string | undefined;
-  /** Look options in another kit's vocabulary.
-   *
-   *  The five props above are the library's own words; a kit reads the ones it
-   *  has a use for (the default has no `knurling`). A kit that dresses
-   *  knobs differently has its own, and they arrive here rather than as
-   *  loose props so the common path stays typed and a misspelt `knurling`
-   *  is still a compile error. Kits usually ship a preset of their own that
-   *  types this properly — see `ConsoleKnob`. */
+  /** Look options in another kit's vocabulary. `material`, `markers` and
+   *  `indicator` are the library's own words; a kit with others of its own
+   *  takes them here, so a misspelt prop is still a compile error. */
   look?: KitLook | undefined;
 };
 
@@ -48,8 +37,6 @@ export type AmbientKnobProps = Omit<AmbientRotaryProps, "parts" | "size"> & {
  */
 export function AmbientKnob({
   material,
-  knurling,
-  knurlColor,
   markers,
   indicator,
   variant,
@@ -63,7 +50,7 @@ export function AmbientKnob({
 }: AmbientKnobProps) {
   const { dress, defaults } = useDress(
     "rotary",
-    { variant, material, knurling, knurlColor, markers, indicator, ...look },
+    { variant, material, markers, indicator, ...look },
     pluginKit.rotary!
   );
 

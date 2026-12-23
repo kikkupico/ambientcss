@@ -9,9 +9,6 @@ import {
   AmbientSwitch,
   AmbientSelect,
   AmbientPanel,
-  AmbientKitProvider,
-  consoleKit,
-  ConsoleKnob,
   type AmbientTheme,
 } from "@ambientcss/components";
 
@@ -155,10 +152,6 @@ const TONE_KNOBS: ControlCfg[] = [
   { key: "sat",  label: "Sat",  prop: "lightSaturation", min: 0, max: 100, step: 1, value: (t) => Math.round(t.lightSaturation), to: (v) => v },
   { key: "lume", label: "Lume", prop: "lumeHue",         min: 0, max: 360, step: 2, value: (t) => Math.round(t.lumeHue),         to: (v) => v },
 ];
-
-/* The knurl tone the console's knobs wear, dark enough to read against the
-   well's floor. A reflectance, not a paint: it still darkens with the key. */
-const DARK_KNURL = "color(srgb-linear 0.09 0.09 0.1)";
 
 /* The grid IS the compass: three columns by three rows, each cell standing
    for the light direction at its own place in the square — the top-left
@@ -756,15 +749,13 @@ export function App() {
           <div className="component-stage" data-visible={compView.visible}>
             {/* Knobs */}
             <div className="component-cell">
-              <AmbientKnob size={compSize} value={knob1} onChange={setKnob1} knurling={false} markers="full" input="angle" />
+              <AmbientKnob size={compSize} value={knob1} onChange={setKnob1} markers="full" input="angle" />
             </div>
             <div className="component-cell">
-              <AmbientKnob size={compSize} value={knob4} onChange={setKnob4} material="brushed-round" knurlColor="color(srgb-linear 0.09 0.09 0.1)" markers="ends" input="angle" />
+              <AmbientKnob size={compSize} value={knob4} onChange={setKnob4} material="brushed-round" markers="ends" input="angle" />
             </div>
             <div className="component-cell">
-              <AmbientKitProvider kit={consoleKit}>
                 <AmbientKnob size={compSize} value={kitLevel} onChange={setKitLevel} style={{ marginBottom: "calc(var(--ambx-size) * 0.3)" }} />
-              </AmbientKitProvider>
             </div>
 
             {/* Buttons */}
@@ -775,9 +766,7 @@ export function App() {
               <AmbientButton size={compSize}>Button</AmbientButton>
             </div>
             <div className="component-cell">
-              <AmbientKitProvider kit={consoleKit}>
                 <AmbientButton size={compSize} shape="square">FX</AmbientButton>
-              </AmbientKitProvider>
             </div>
 
             {/* Switches & Horizontal Slider */}
@@ -785,9 +774,7 @@ export function App() {
               <AmbientSwitch size={compSize} value={sw1} onChange={setSw1} led />
             </div>
             <div className="component-cell">
-              <AmbientKitProvider kit={consoleKit}>
                 <AmbientSwitch size={compSize} value={kitOn} onChange={setKitOn} led />
-              </AmbientKitProvider>
             </div>
             <div className="component-cell">
               <AmbientSlider size={compSize} value={slider1} min={0} max={100} onChange={setSlider1} style={{ marginTop: "calc(var(--ambx-grid) * 3)" }} />
@@ -798,7 +785,6 @@ export function App() {
               <AmbientSelect size={compSize} options={[{ value: "1" }, { value: "2" }, { value: "3" }]} value={bank} onChange={(v) => setBank(v as string)} color="#22d3d3" />
             </div>
             <div className="component-cell">
-              <AmbientKitProvider kit={consoleKit}>
                 <AmbientSelect
                   size={compSize}
                   orientation="horizontal"
@@ -811,7 +797,6 @@ export function App() {
                   value={deskBank}
                   onChange={(v) => setDeskBank(v as string)}
                 />
-              </AmbientKitProvider>
             </div>
             <div className="component-cell">
               <AmbientFader size={compSize} value={fader1} min={0} max={100} onChange={setFader1} />
@@ -1030,7 +1015,6 @@ function ThemeSwitcher({ theme, activePreset, onPreset, onCustom, onProp }: Them
                       <AmbientKnob
                         key={k.key}
                         size="sm"
-                        knurlColor={DARK_KNURL}
                         value={k.value(theme)}
                         min={k.min}
                         max={k.max}
@@ -1046,13 +1030,11 @@ function ThemeSwitcher({ theme, activePreset, onPreset, onCustom, onProp }: Them
               {/* The colour of the light, in the console kit's vocabulary —
                   a different family of control for a different kind of
                   parameter, and the kit provider wraps only these three. */}
-              <AmbientKitProvider kit={consoleKit}>
                 <div className="cord-console-tone">
                   {TONE_KNOBS.map((k) => (
-                    <ConsoleKnob
+                    <AmbientKnob
                       key={k.key}
                       size="sm"
-                      legend={false}
                       value={k.value(theme)}
                       min={k.min}
                       max={k.max}
@@ -1062,7 +1044,6 @@ function ThemeSwitcher({ theme, activePreset, onPreset, onCustom, onProp }: Them
                     />
                   ))}
                 </div>
-              </AmbientKitProvider>
             </div>
             <div className="cord-console-hint">every scene re-lights live</div>
           </div>

@@ -26,7 +26,7 @@ import { PARTS } from "./parts";
 import { MATERIALS, PANEL_MATERIALS } from "./config";
 import type { KitConfig, MaterialChoice } from "./config";
 import type { FamilyName } from "./catalog";
-import { SEED_LABELS, seedsFor } from "./seeds";
+import { SEED_LABELS, SEEDS } from "./seeds";
 import type { SeedName } from "./seeds";
 import {
   ColorInput,
@@ -533,7 +533,7 @@ export function ControlEditor({
           label="Start from"
           hint="Replaces this control's layers. Undo brings them back."
           value={state.seed}
-          options={seedsFor(family).map((seed) => ({ value: seed, label: SEED_LABELS[seed] }))}
+          options={SEEDS.map((seed) => ({ value: seed, label: SEED_LABELS[seed] }))}
           onChange={(seed) => onSeed(family, seed)}
         />
       </Section>

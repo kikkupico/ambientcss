@@ -3,14 +3,12 @@ import type { CSSProperties } from "react";
 import {
   AmbientButton,
   AmbientFader,
-  AmbientKitProvider,
   AmbientKnob,
   AmbientPanel,
   AmbientProvider,
   AmbientSelect,
   AmbientSlider,
   AmbientSwitch,
-  consoleKit,
   type AmbientTheme
 } from "@ambientcss/components";
 import { AmbientTraced, type AmbientTracedStatus } from "@ambientcss/traced/react";
@@ -19,10 +17,10 @@ import type { TracedStats } from "@ambientcss/traced";
 type Scene = Required<Omit<AmbientTheme, "highlightColor">>;
 
 const SCENES: Record<string, Scene> = {
-  Day: { lightX: -0.7, lightY: -0.8, keyLight: 0.9, fillLight: 0.55, lightHue: 234, lightSaturation: 5, lumeHue: 17 },
-  Golden: { lightX: -1.5, lightY: -0.35, keyLight: 0.95, fillLight: 0.22, lightHue: 32, lightSaturation: 38, lumeHue: 17 },
-  Dusk: { lightX: 0.9, lightY: -0.7, keyLight: 0.3, fillLight: 0.12, lightHue: 262, lightSaturation: 32, lumeHue: 28 },
-  Night: { lightX: 0.6, lightY: -0.9, keyLight: 0.09, fillLight: 0.03, lightHue: 222, lightSaturation: 30, lumeHue: 172 }
+  Day: { lightX: -0.7, lightY: -0.8, keyLight: 0.9, fillLight: 0.55, lightHue: 234, lightSaturation: 5, lumeHue: 17, lightDistance: 1 },
+  Golden: { lightX: -1.5, lightY: -0.35, keyLight: 0.95, fillLight: 0.22, lightHue: 32, lightSaturation: 38, lumeHue: 17, lightDistance: 1 },
+  Dusk: { lightX: 0.9, lightY: -0.7, keyLight: 0.3, fillLight: 0.12, lightHue: 262, lightSaturation: 32, lumeHue: 28, lightDistance: 1 },
+  Night: { lightX: 0.6, lightY: -0.9, keyLight: 0.09, fillLight: 0.03, lightHue: 222, lightSaturation: 30, lumeHue: 172, lightDistance: 1 }
 };
 
 const albedo = (color: string, extra?: CSSProperties) => ({ "--amb-albedo": color, ...extra }) as CSSProperties;
@@ -103,11 +101,9 @@ export function TracedDemo() {
 
         <AmbientPanel className="xt-device" material="matte">
           <div className="xt-row">
-            <AmbientKnob size="lg" label="Cutoff" defaultValue={64} markers="full" material="brushed-round" knurlColor="#1b1c20" style={albedo("color(srgb-linear 0.6 0.6 0.62)")} />
-            <AmbientKnob size="lg" label="Reso" defaultValue={28} markers="full" material="shiny" knurlColor="#101114" style={albedo("#1b1d22")} />
-            <AmbientKitProvider kit={consoleKit}>
+            <AmbientKnob size="lg" label="Cutoff" defaultValue={64} markers="full" material="brushed-round" style={albedo("color(srgb-linear 0.6 0.6 0.62)")} />
+            <AmbientKnob size="lg" label="Reso" defaultValue={28} markers="full" material="shiny" style={albedo("#1b1d22")} />
               <AmbientKnob size="lg" label="Drive" defaultValue={42} />
-            </AmbientKitProvider>
             <div className="xt-faders">
               {[70, 45, 82, 30].map((v, i) => (
                 <AmbientFader key={i} size="md" defaultValue={v} aria-label={`Level ${i + 1}`} />
@@ -126,9 +122,7 @@ export function TracedDemo() {
               aria-label="Pattern"
             />
             <AmbientSwitch size="lg" label="Power" led="#38ff7a" value={power} onChange={setPower} />
-            <AmbientKitProvider kit={consoleKit}>
               <AmbientSwitch size="lg" label="Sync" led="#38c6ff" value={drive} onChange={setDrive} />
-            </AmbientKitProvider>
             <AmbientSlider size="lg" label="Glide" defaultValue={55} />
           </div>
 
@@ -137,7 +131,6 @@ export function TracedDemo() {
             <AmbientButton size="lg">Play</AmbientButton>
             <AmbientButton size="lg" material="brushed" style={albedo("color(srgb-linear 0.5 0.5 0.52)")}>Stop</AmbientButton>
             <AmbientButton size="lg" shape="square" material="blasted" style={albedo("#e8a417")}>FX</AmbientButton>
-            <AmbientKitProvider kit={consoleKit}>
               <AmbientSelect
                 size="lg"
                 orientation="horizontal"
@@ -147,7 +140,6 @@ export function TracedDemo() {
                 options={["1", "2", "3", "4"].map((value) => ({ value, label: "", ariaLabel: `Step ${value}` }))}
                 aria-label="Step"
               />
-            </AmbientKitProvider>
           </div>
         </AmbientPanel>
 

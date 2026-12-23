@@ -3,9 +3,7 @@
  *  Reading the kits this library ships, a part turns out to be one of two
  *  things and nothing else: a component the package already exports, or an
  *  absolutely-positioned `<span>` wearing some ambient classes and a handful
- *  of custom properties. The console kit — a groove ring, a flat disc, a bar
- *  that keeps its lit edge still while it turns, an ink mark across it — is
- *  the second kind all the way down.
+ *  of custom properties.
  *
  *  So that is the model: a frame holds a list of ELEMENTS, each of which is
  *  a library part or a shape. Nothing here knows how to render or emit; that
@@ -27,25 +25,6 @@ export const FRAME_NOTES: Record<FrameName, string> = {
 /* ── Library parts ────────────────────────────────────────────────────── */
 
 export type PartName =
-  | "KnobBody"
-  | "KnurledFace"
-  | "IndicatorDot"
-  | "IndicatorBar"
-  | "ScaleRing"
-  | "ConsoleWell"
-  | "ConsoleBar"
-  | "ConsoleMarks"
-  | "ConsoleKey"
-  | "TravelTrack"
-  | "FaderCap"
-  | "SliderThumb"
-  | "ButtonCap"
-  | "SwitchTrack"
-  | "SwitchPill"
-  | "ToggleTrack"
-  | "ToggleThumb"
-  | "KeyLens"
-  | "KeyCap"
   | "PluginCap"
   | "PluginPointer"
   | "PluginTicks"
@@ -70,7 +49,7 @@ export type PartProps = Record<string, string | number | boolean | null | undefi
  *  - `fill`   inset from all four sides — a ring, a disc, a track
  *  - `centre` a width x height sitting on the frame's centre, offset if asked
  *  - `edge`   hung off one side of the frame, including OUTSIDE it, which is
- *             what a panel graphic does: the console centre mark is `above`
+ *             what a panel graphic does: a centre mark is `above`
  *  - `flow`   in normal flow, sized by what is inside it plus padding — the
  *             one a button needs, because a press control's frames are
  *             `display: contents` markers and the CAP is what gives the

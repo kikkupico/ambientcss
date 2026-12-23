@@ -135,41 +135,7 @@
 :where([data-amb-traced]) .amb-surface-concave-h { --ambt-dish-x: calc(0.2 * var(--amb-curve-scale)); }
 :where([data-amb-traced]) .amb-surface-convex { --ambt-dish-y: calc(-0.2 * var(--amb-curve-scale)); }
 
-/* --- @ambientcss/components parts ------------------------------------------ */
-
-/* Edge slopes of the referents: caps scooped 5% of their span (referents._dish),
-   a thumb domed .5mm over its 12mm radius (build_slider). */
-:where([data-amb-traced]) .amb-button-cap {
-  --ambt-dish-x: calc(0.2 * var(--amb-curve-scale));
-  --ambt-dish-y: calc(0.2 * var(--amb-curve-scale));
-}
-
-:where([data-amb-traced]) .amb-slider-thumb {
-  --ambt-dish-x: calc(-0.083 * var(--amb-curve-scale));
-  --ambt-dish-y: calc(-0.083 * var(--amb-curve-scale));
-}
-
-:where([data-amb-traced]) .amb-console-key-dish {
-  --ambt-dish-x: calc(0.2 * var(--amb-curve-scale));
-  --ambt-dish-y: calc(0.2 * var(--amb-curve-scale));
-}
-
-:where([data-amb-traced]) .amb-knob-face {
-  --ambt-knurl: 48;
-}
-
-/* The console bar restates the light in its own turned frame so box-shadow
-   stays put; the renderer works in page space and wants the original. */
-:where([data-amb-traced]) .amb-console-bar-body {
-  --ambt-lx: var(--_ambx-console-light-x);
-  --ambt-ly: var(--_ambx-console-light-y);
-}
-
-:where([data-amb-traced]) .amb-select-cap { --ambt-scatter: 6; }
-
 :where([data-amb-traced]) .amb-led:not(.amb-led-off) { --ambt-emit: 5; }
-:where([data-amb-traced]) .ambx-key[data-on]:not(:disabled) .amb-select-lens { --ambt-emit: 2.6; }
-:where([data-amb-traced]) .amb-console-bank .ambx-key[data-on] .amb-console-key-led { --ambt-emit: 5; }
 
 /* --- handover ---------------------------------------------------------------- */
 
@@ -193,11 +159,6 @@
   [data-amb-traced="on"] [data-ambt]:not([data-ambt="square"]) {
     background-clip: border-area !important;
   }
-}
-
-[data-amb-traced="on"] [data-ambt]:is(.amb-button-cap, .amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::before,
-[data-amb-traced="on"] [data-ambt]:is(.amb-button-cap, .amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::after {
-  display: none !important;
 }
 
 [data-amb-traced]:not([data-amb-traced="on"]) > .ambt-stage {

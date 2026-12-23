@@ -3,8 +3,8 @@
    the page can produce is a pure function of this. */
 
 import type { AmbientMaterial } from "@ambientcss/components";
-import type { KitElement } from "./model";
-import { seedElements, seedRoot, seedRootClass, seedsFor } from "./seeds";
+import type { KitElement, PartName } from "./model";
+import { seedElements, seedRoot, seedRootClass } from "./seeds";
 import type { SeedName } from "./seeds";
 
 /** A material choice, plus the "say nothing" option — a part that is handed
@@ -38,8 +38,8 @@ export type InputChoice = "default" | "drag" | "angle" | "delta";
  *
  *  There is one way to dress a family and it is the real one: a list of
  *  elements per frame, plus the class its root wears. A "shipped look" is
- *  not a mode — it is a seed for that list, which is why picking `console
- *  parts` and then opening the housing works at all. */
+ *  not a mode — it is a seed for that list, which is why picking one and
+ *  then opening a layer works at all. */
 /** The fields that make up one VERSION of a family — what it draws and
  *  what its root wears. Everything else on a family (whether it is dressed,
  *  how it feels to turn) is shared by every version. */
@@ -191,7 +191,7 @@ export function seedPatch(
   currentRoot?: Record<string, number | boolean>
 ): Record<string, unknown> {
   const classes = seedRootClass(family, seed);
-  const root = seedRoot(family, seed);
+  const root = seedRoot(family);
   return {
     seed,
     elements: seedElements(family, seed),
@@ -206,23 +206,13 @@ export function seedPatch(
 /** A starting point for the whole kit at once: a seed per family, and which
  *  families are left to fall through. Applying one is the same as picking
  *  each family's "Start from" by hand — it is a shortcut, not a mode. */
-export type KitPresetName = "plugin" | "console" | "console-shapes" | "empty";
+export type KitPresetName = "plugin" | "empty";
 
 export const KIT_PRESETS: { id: KitPresetName; label: string; note: string }[] = [
   {
     id: "plugin",
     label: "Plugin",
     note: "The library's default look, every part ready to change."
-  },
-  {
-    id: "console",
-    label: "Console",
-    note: "Mixer-desk knobs, pill toggles and keys. Faders and buttons keep the default look."
-  },
-  {
-    id: "console-shapes",
-    label: "Console, from shapes",
-    note: "The console knob and toggle rebuilt from plain shapes, so you can take them apart."
   },
   {
     id: "empty",
@@ -233,40 +223,21 @@ export const KIT_PRESETS: { id: KitPresetName; label: string; note: string }[] =
 
 const FAMILY_KEYS = ["rotary", "travel", "press", "latch", "bank"] as const;
 
-function presetSeed(preset: KitPresetName, family: string): { dressed: boolean; seed: SeedName } {
-  if (preset === "plugin" || preset === "empty") return { dressed: true, seed: preset };
-  const wanted: SeedName = preset === "console-shapes" && family === "bank" ? "console" : preset;
-  return seedsFor(family).includes(wanted)
-    ? { dressed: true, seed: wanted }
-    : /* consoleKit has no opinion about faders or buttons, so neither does
-         a kit started from it: they fall through to the default. */
-      { dressed: false, seed: "plugin" };
-}
-
 export function applyKitPreset(cfg: KitConfig, preset: KitPresetName): KitConfig {
   const next = { ...cfg } as KitConfig;
   for (const family of FAMILY_KEYS) {
-    const { dressed, seed } = presetSeed(preset, family);
     const current = cfg[family] as { root?: Record<string, number | boolean> };
     (next as Record<string, unknown>)[family] = {
       ...cfg[family],
-      ...seedPatch(family, seed, current.root),
-      dressed,
+      ...seedPatch(family, preset, current.root),
+      dressed: true,
       /* A new starting point for the whole kit is one version per control;
          undo brings any others back. */
       variantName: undefined,
       variants: undefined
     };
   }
-  /* The console knob is an absolute-position pot: it grabs where you press,
-     over a 280° sweep. That is part of the look consoleKit ships. */
-  const consoleFeel = preset === "console" || preset === "console-shapes";
-  next.rotary = {
-    ...next.rotary,
-    input: consoleFeel ? "angle" : "default",
-    travel: consoleFeel ? 280 : null,
-    animate: "default"
-  };
+  next.rotary = { ...next.rotary, input: "default", travel: null, animate: "default" };
   next.travel = { ...next.travel, animate: "default" };
   next.latch = { ...next.latch, animate: "default" };
   return next;
@@ -454,19 +425,28 @@ export function encodeConfig(config: KitConfig): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-/** Links made before the bank's glow became a kit's choice: a lamp-key bank
- *  then wore only `amb-select` and got the lamp floor and glow with it. It
- *  now has to ask for them, so such a bank is given both on the way in and
- *  looks the way it did when the link was made. */
-function migrateBankRoot<T extends { rootClass: string; elements: KitElement[] }>(version: T): T {
-  const classes = version.rootClass.split(/\s+/);
-  const lampParts = version.elements.some(
-    (element) => element.kind === "part" && (element.part === "KeyLens" || element.part === "KeyCap")
+/** Links made before v4 name parts the library no longer has. A control that
+ *  uses one goes back to the default look; its versions that don't are kept. */
+const KNOWN_PARTS: ReadonlySet<string> = new Set<PartName>([
+  "PluginCap",
+  "PluginPointer",
+  "PluginTicks",
+  "PluginSlot",
+  "PluginSwitchSlot",
+  "PluginKey"
+]);
+
+function usable(version: { seed: string; elements: KitElement[] }): boolean {
+  return (
+    (version.seed === "plugin" || version.seed === "empty") &&
+    version.elements.every((element) => element.kind !== "part" || KNOWN_PARTS.has(element.part))
   );
-  if (!lampParts || !classes.includes("amb-select") || classes.includes("amb-select-lamp")) return version;
-  const at = classes.indexOf("amb-select") + 1;
-  classes.splice(at, 0, "amb-select-lamp", "amb-select-glow");
-  return { ...version, rootClass: classes.join(" ") };
+}
+
+function readFamily<T extends CustomState>(fallback: T, saved: Partial<T> | undefined): T {
+  const family = { ...fallback, ...saved };
+  const variants = family.variants?.filter(usable);
+  return usable(family) ? { ...family, variants } : { ...fallback, variants };
 }
 
 export function decodeConfig(encoded: string): KitConfig | null {
@@ -482,14 +462,11 @@ export function decodeConfig(encoded: string): KitConfig | null {
     return {
       ...DEFAULT_CONFIG,
       ...parsed,
-      rotary: { ...DEFAULT_CONFIG.rotary, ...parsed.rotary },
-      travel: { ...DEFAULT_CONFIG.travel, ...parsed.travel },
-      press: { ...DEFAULT_CONFIG.press, ...parsed.press },
-      latch: { ...DEFAULT_CONFIG.latch, ...parsed.latch },
-      bank: (() => {
-        const bank = migrateBankRoot({ ...DEFAULT_CONFIG.bank, ...parsed.bank });
-        return bank.variants ? { ...bank, variants: bank.variants.map(migrateBankRoot) } : bank;
-      })(),
+      rotary: readFamily(DEFAULT_CONFIG.rotary, parsed.rotary),
+      travel: readFamily(DEFAULT_CONFIG.travel, parsed.travel),
+      press: readFamily(DEFAULT_CONFIG.press, parsed.press),
+      latch: readFamily(DEFAULT_CONFIG.latch, parsed.latch),
+      bank: readFamily(DEFAULT_CONFIG.bank, parsed.bank),
       theme: { ...DEFAULT_CONFIG.theme, ...parsed.theme },
       panel: { ...DEFAULT_CONFIG.panel, ...parsed.panel }
     };

@@ -10,8 +10,8 @@ export type ControlFamily = "rotary" | "travel" | "press" | "latch" | "bank";
 
 /** What a preset hands its kit: the look options the caller asked for.
  *
- *  Deliberately loose. Look props are *kit vocabulary* — `knurling` and
- *  `markers` are words a kit made up — so a kit reads the keys it
+ *  Deliberately loose. Look props are *kit vocabulary* — `markers` and
+ *  `indicator` are the default kit's words — so a kit reads the keys it
  *  understands and ignores the rest, exactly as a stylesheet that never
  *  implemented a class simply does not react to it. See `looks` below for
  *  how that stays honest rather than silent. */
