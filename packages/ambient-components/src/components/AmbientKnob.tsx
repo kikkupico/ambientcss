@@ -4,7 +4,7 @@ import type { AmbientRotaryProps } from "../controls/AmbientRotary";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
 import type { AmbientMaterial } from "../core/material";
-import { groundedKit } from "../kits/grounded";
+import { pluginKit } from "../kits/plugin";
 
 /** Printed scale dots on the panel around the knob: the arc's two ends, the
  *  full graduated ring, or nothing. */
@@ -63,7 +63,7 @@ export function AmbientKnob({
   const { dress, defaults } = useDress(
     "rotary",
     { variant, material, knurling, knurlColor, markers, indicator, ...look },
-    groundedKit.rotary!
+    pluginKit.rotary!
   );
 
   return (

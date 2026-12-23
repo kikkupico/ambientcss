@@ -15,8 +15,10 @@ export function AmbientPanel({ className, material = "matte", ...props }: Ambien
   return (
     <div
       className={cn(
-        "ambient amb-surface amb-chamfer amb-elevation-2 ambx-panel",
-        `amb-mat-${material}`,
+        "ambx-panel",
+        material === "matte"
+          ? "amb-raised amb-edge-cut amb-plugin-panel"
+          : `ambient amb-surface amb-chamfer amb-elevation-2 amb-mat-${material}`,
         className
       )}
       {...props}

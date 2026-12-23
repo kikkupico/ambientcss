@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { AmbientKitProvider, AmbientSelect } from "../src";
+import { AmbientKitProvider, AmbientSelect, groundedKit } from "../src";
 import type { ControlKit } from "../src";
 
 /* The bank's glow is a kit's choice, not the bank's. `.amb-select` is the
@@ -11,7 +11,11 @@ const OPTIONS = [{ value: "1" }, { value: "2" }];
 
 describe("bank look layers", () => {
   it("the grounded bank opts into the rail, the lamp floor and the glow", () => {
-    render(<AmbientSelect aria-label="bank" options={OPTIONS} defaultValue="1" />);
+    render(
+      <AmbientKitProvider kit={groundedKit}>
+        <AmbientSelect aria-label="bank" options={OPTIONS} defaultValue="1" />
+      </AmbientKitProvider>
+    );
     const root = screen.getByRole("radiogroup");
     for (const name of ["amb-select", "amb-select-lamp", "amb-select-glow"]) {
       expect(root.className).toContain(name);

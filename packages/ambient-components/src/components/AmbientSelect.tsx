@@ -4,7 +4,7 @@ import type { AmbientBankProps } from "../controls/AmbientBank";
 import type { BankOption, BankOrientation } from "../core/useBank";
 import { useDress } from "../core/kit";
 import type { KitLook } from "../core/kit";
-import { groundedKit } from "../kits/grounded";
+import { pluginKit } from "../kits/plugin";
 
 export type AmbientSelectOption = BankOption;
 export type AmbientSelectOrientation = BankOrientation;
@@ -43,7 +43,7 @@ export type AmbientSelectProps = Omit<
  * exists for.
  */
 export function AmbientSelect({ size = "md", variant, look, className, ...rest }: AmbientSelectProps) {
-  const { dress } = useDress("bank", { variant, ...look }, groundedKit.bank!);
+  const { dress } = useDress("bank", { variant, ...look }, pluginKit.bank!);
   return (
     <AmbientBank
       {...rest}

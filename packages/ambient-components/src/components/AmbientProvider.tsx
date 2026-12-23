@@ -1,10 +1,13 @@
 import type { CSSProperties, PropsWithChildren } from "react";
+import { cn } from "../lib/cn";
 
 export type AmbientTheme = {
   lightX?: number;
   lightY?: number;
   keyLight?: number;
   fillLight?: number;
+  /** How far the lamp is, 0 near (dramatic) to 1 far (even). Only a `scene` shows it. */
+  lightDistance?: number;
   lightHue?: number;
   lightSaturation?: number;
   highlightColor?: string;
@@ -15,6 +18,10 @@ export type AmbientProviderProps = PropsWithChildren<{
   className?: string;
   style?: CSSProperties;
   theme?: AmbientTheme;
+  /** Light everything inside as one scene (`.amb-scene`), with a panel of its own:
+   *  the light fades across it from where the lamp is. On by default; `false` sets
+   *  the light and nothing else. */
+  scene?: boolean;
 }>;
 
 const VAR_MAP: Record<string, keyof AmbientTheme> = {
@@ -22,13 +29,14 @@ const VAR_MAP: Record<string, keyof AmbientTheme> = {
   "--amb-light-y": "lightY",
   "--amb-key-light-intensity": "keyLight",
   "--amb-fill-light-intensity": "fillLight",
+  "--amb-light-distance": "lightDistance",
   "--amb-light-hue": "lightHue",
   "--amb-light-saturation": "lightSaturation",
   "--amb-highlight-color": "highlightColor",
   "--amb-lume-hue": "lumeHue",
 };
 
-export function AmbientProvider({ children, className, style, theme }: AmbientProviderProps) {
+export function AmbientProvider({ children, className, style, theme, scene = true }: AmbientProviderProps) {
   const themeVars: Record<string, string> = {};
   for (const [varName, key] of Object.entries(VAR_MAP)) {
     const value = theme?.[key];
@@ -53,7 +61,7 @@ export function AmbientProvider({ children, className, style, theme }: AmbientPr
   const mergedStyle = { ...themeVars, ...style } as CSSProperties;
 
   return (
-    <div className={className} style={mergedStyle}>
+    <div className={cn(scene ? "amb-scene" : "amb-scope", className) || undefined} style={mergedStyle}>
       {children}
     </div>
   );

@@ -369,6 +369,7 @@
    referent's 0.7mm travel (thickness 1 -> 0.84): the chamfer bands and
    the swept shadow shrink with it for free. */
 .amb-button {
+  --amb-bounce: 0;                       /* a lume floor throws no light back, in a scene */
   cursor: pointer;
   border: none;
   padding: var(--ambx-grid-half);       /* the clearance gap ring */
@@ -772,6 +773,7 @@
    shadow band + far-wall bounce) with a lume interior — dark in bright
    light, glowing in low light — overriding the groove's neutral floor. */
 .amb-travel-track {
+  --amb-bounce: 0;                       /* a lume floor throws no light back, in a scene */
   position: absolute;
   inset: 0;
   border-radius: var(--ambx-radius-full);
@@ -788,6 +790,7 @@
    tall (thickness 1.5) riding 2.2mm above the plate (elevation 0.28) —
    with a single grip line across the top. */
 .amb-fader-thumb {
+  --amb-bounce: 0;                       /* it stands over its dark track */
   position: absolute;
   inset: 0;
   border-radius: var(--ambx-radius-md);
@@ -806,6 +809,7 @@
 
 /* A domed disc gliding over the channel. */
 .amb-slider-thumb {
+  --amb-bounce: 0;                       /* it stands over its dark track */
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -841,6 +845,7 @@
    stands 2.6mm above the recess floor = thickness 0.58), with an
    optional LED above. The pill slides, nothing presses. */
 .amb-switch-track {
+  --amb-bounce: 0;                       /* a lume floor throws no light back, in a scene */
   position: absolute;
   inset: 0;
   border-radius: calc(var(--ambx-switch-h) / 2);
@@ -849,6 +854,7 @@
 }
 
 .amb-switch-pill {
+  --amb-bounce: 0;                       /* it stands over its dark track */
   position: absolute;
   inset: 0;
   border-radius: calc(var(--ambx-switch-h) * 0.39);
@@ -885,6 +891,7 @@
    The grounded kit wears all three. A kit that draws its own keys wears
    `.amb-select` alone and gets a rail with no glow it did not ask for. */
 .amb-select {
+  --amb-bounce: 0;                       /* a lume floor throws no light back, in a scene */
   display: inline-flex;
   flex-direction: column;
   padding: var(--ambx-grid-half);          /* the clearance gap ring */
@@ -1678,3 +1685,184 @@
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ *\
+   PLUGIN KIT — the default look
+
+   Sizes, heights and gaps only; all of the light is @ambientcss/css's.
+   Heights are in px and keep the proportions of the plug-in panel the
+   look was modelled on (ambient3d/studio_drive.py).
+\* ------------------------------------------------------------------ */
+
+.amb-plugin-cap {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 9999px;
+  --amb-radius: 999;
+  --amb-edge-width: .9;
+  color: var(--amb-label);
+}
+/* A finish other than paint is a face of its own, inside the cut edge. */
+.amb-plugin-finish {
+  position: absolute;
+  inset: calc(var(--amb-edge-width) * 1px);
+  border-radius: inherit;
+  z-index: -1;
+}
+/* What an opening shows is too deep to be lit. */
+.amb-plugin-well {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  --amb-albedo: color(srgb-linear .004 .0043 .0055);
+  --amb-depth: 9;
+  --amb-bounce: 0;
+}
+.amb-plugin-text,
+.amb-plugin-key-text {
+  position: relative;
+  font-weight: 500;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+/* Knob */
+.amb-plugin-knob .amb-plugin-cap { --amb-height: 13; --amb-curve: .1; --amb-edge-width: 1.1; }
+.ambx-rotary-sm.amb-plugin-knob .amb-plugin-cap { --amb-height: 10; }
+.ambx-rotary-lg.amb-plugin-knob .amb-plugin-cap { --amb-height: 16; }
+.amb-plugin-knob { color: var(--amb-label); border-radius: 50%; }
+.amb-plugin-pointer {
+  position: absolute;
+  left: 50%;
+  top: 13%;
+  width: max(2px, calc(var(--ambx-size) * .035));
+  height: 24%;
+  translate: -50% 0;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.amb-plugin-pointer-dot { width: calc(var(--ambx-size) * .09); height: auto; aspect-ratio: 1; }
+.amb-plugin-ticks { position: absolute; top: 50%; left: 50%; width: 0; height: 0; }
+.amb-plugin-tick {
+  position: absolute;
+  width: 1px;
+  height: calc(var(--ambx-size) * .05);
+  margin-left: -.5px;
+  background: currentColor;
+  opacity: .4;
+  transform-origin: 50% 0;
+  transform: rotate(var(--amb-marker-angle)) translateY(calc(var(--ambx-size) * -.65));
+}
+.amb-plugin-tick-major { height: calc(var(--ambx-size) * .09); opacity: .85; transform: rotate(var(--amb-marker-angle)) translateY(calc(var(--ambx-size) * -.69)); }
+.amb-plugin-knob-ticked { margin: calc(var(--ambx-size) * .23); }
+
+/* Fader and slider: a narrow slot, and a cap one can take hold of */
+.ambx-travel-vertical.amb-plugin-travel {
+  --ambx-travel-thumb-w: calc(var(--ambx-size) * 1.2);
+  --ambx-travel-thumb-h: calc(var(--ambx-size) * .85);
+}
+.ambx-travel-horizontal.amb-plugin-travel {
+  --ambx-travel-thumb-w: calc(var(--ambx-size) * .85);
+  --ambx-travel-thumb-h: calc(var(--ambx-size) * 1.2);
+}
+.amb-plugin-thumb { --amb-height: 8; --amb-bounce: 0; --amb-radius: 5; border-radius: 5px; }
+.amb-plugin-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.ambx-travel-horizontal .amb-plugin-thumb::after { width: 2px; height: 56%; }
+
+/* Button: a cap in an opening, a little proud of the panel */
+.amb-plugin-button {
+  position: relative;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  min-width: var(--ambx-button-size);
+  padding: calc(var(--ambx-button-cap-pad-y) + 4px) calc(var(--ambx-button-cap-pad-x) + 6px);
+  border-radius: 9999px;
+  font-size: calc(var(--ambx-grid) * 2.75);
+}
+.ambx-press-sm.amb-plugin-button { font-size: var(--ambx-label-size); }
+.ambx-press-lg.amb-plugin-button { font-size: calc(var(--ambx-grid) * 3.25); }
+.amb-plugin-button .amb-plugin-cap {
+  position: relative;
+  min-height: 1.9em;
+  padding: 0 calc(var(--ambx-button-cap-pad-x));
+  margin: calc(var(--ambx-button-cap-pad-y) * -1 - 2px) calc(var(--ambx-button-cap-pad-x) * -1 - 4px);
+  height: calc(100% + var(--ambx-button-cap-pad-y) * 2 + 4px);
+  --amb-height: 2.5;
+  --amb-gap: 2;
+}
+.amb-plugin-button-round, .amb-plugin-button-square {
+  display: inline-grid;
+  aspect-ratio: 1;
+  padding: 0;
+  --ambx-button-size: calc(var(--ambx-grid) * 11);
+}
+.ambx-press-sm:is(.amb-plugin-button-round, .amb-plugin-button-square) { --ambx-button-size: calc(var(--ambx-grid) * 9); }
+.ambx-press-lg:is(.amb-plugin-button-round, .amb-plugin-button-square) { --ambx-button-size: calc(var(--ambx-grid) * 13); }
+:is(.amb-plugin-button-round, .amb-plugin-button-square) .amb-plugin-cap { margin: 2px; padding: 0; height: auto; }
+.amb-plugin-button-square, .amb-plugin-button-square .amb-plugin-cap { border-radius: 9px; --amb-radius: 9; }
+.amb-plugin-button:active:not(:disabled) .amb-plugin-cap { --amb-height: .6; color: var(--ambx-accent); }
+
+/* Switch */
+.amb-plugin-switch { border-radius: 9999px; }
+.amb-plugin-switch .amb-plugin-cap { --amb-height: 4; --amb-bounce: 0; }
+.amb-plugin-switch-light {
+  position: absolute;
+  top: calc(50% - 1px);
+  left: 18%;
+  width: 24%;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ambx-accent);
+  opacity: var(--ambx-percent);
+}
+
+/* Bank: keys side by side in one opening */
+.amb-plugin-bank {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 9px;
+}
+/* The tray is dark, but the keys in it are the panel's paint. */
+.amb-plugin-tray { --amb-depth: 9; --amb-bounce: 0; background: color(srgb-linear .003 .003 .004); }
+.ambx-bank-horizontal.amb-plugin-bank { flex-direction: row; }
+.amb-plugin-bank .ambx-key { min-height: var(--ambx-select-size); }
+.amb-plugin-key {
+  border-radius: 7px;
+  --amb-radius: 7;
+  --amb-height: 2.5;
+  font-size: calc(var(--ambx-select-label-size) * .85);
+  color: color-mix(in oklab, var(--amb-label), var(--amb-albedo) 35%);
+}
+.amb-plugin-key-light {
+  position: absolute;
+  bottom: 14%;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--amb-led-color, var(--ambx-accent));
+  opacity: 0;
+}
+.ambx-key[data-on] .amb-plugin-key { --amb-height: 1; color: var(--amb-label); }
+.ambx-key[data-on] .amb-plugin-key-light { opacity: 1; }
+:is(.amb-plugin-button, .amb-plugin-bank .ambx-key):disabled { cursor: not-allowed; opacity: .45; }
+.amb-plugin-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 7px; }
+
+/* A module: a plate with the same edge, and the ground of what stands on it. */
+.amb-plugin-panel { --amb-height: 4; --amb-radius: 16; --amb-edge-width: 1; --amb-ground: var(--_paint); }

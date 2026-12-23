@@ -1,0 +1,86 @@
+"""Draw the test shapes with the v4 classes and score them against Blender:
+
+    python3 v4/score.py <dir of .npy> <work dir> [webkit]
+
+Prints the difference as seen (of 255) and writes pairs-*.png to look at.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import numpy as np
+
+# The renders' lamp and room in the units --amb-*-light-intensity has: a face at t = .2
+REF = {q: (.935 + (.112 - .226 * d) * d) * np.exp(-.2 / (.4 + .23 * d)) + .103 + (.276 - .092 * d) * d for q, d in enumerate((0, .5, 1))}
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+src, out = sys.argv[1:3]
+engine = (sys.argv + ["chrome"])[3]
+text, ns = open(f"{HERE}/shapes.py").read(), {}
+for a, b in ((r"CASTERS = ", r"SQUARES = .*?\n"), (r"OPENINGS = ", r"\n\n\ndef")):
+    exec(re.search(a + ".*?" + b, text, re.S).group(0).split("\n\n\ndef")[0], ns)
+MIX = {"pale": {0: (.46, .5), 1: (.6, .35), 2: (.68, .2)}, "dark": {0: (1, .08), 1: (1, .14), 2: (1, .2)}}
+PAINT = {"dark": .045, "pale": .8}
+
+
+def box(cls, x, y, w, h, r, **v):
+    css = "".join(f"--amb-{k.replace('_', '-')}:{q};" for k, q in v.items())
+    return f'<div class="{cls}" style="position:absolute;left:{x - w / 2}px;top:{y - h / 2}px;width:{w}px;height:{h}px;border-radius:{r}px;--amb-radius:{r};{css}"></div>'
+
+
+def heights(b):
+    return "".join(box("amb-raised amb-edge", x, y, d, d, d / 2, height=h, edge_width=min(1.2, h / 2), bounce=b) for x, y, d, h in ns["CASTERS"]) + \
+        "".join(box("amb-raised amb-edge", x, y, d, d, 5, height=h, edge_width=1.2, bounce=b) for x, y, d, h in ns["SQUARES"])
+
+
+def forms(b):
+    o = ""
+    for x, y, w, h, r, depth, lip, cap in ns["OPENINGS"]:
+        if cap:
+            g, proud = cap
+            o += box("amb-raised amb-edge", x, y, w - 2 * g, h - 2 * g, max(r - g, 3), height=proud, gap=g, edge_width=1.2, bounce=b)
+        else:
+            o += box("amb-sunk", x, y, w, h, r, depth=depth, bounce=b)
+    for x, y, d, sink in ns["CURVES"]:
+        o += box("amb-raised amb-edge " + ("amb-dish" if sink > 0 else "amb-dome"), x, y, d, d, d / 2, height=4 + (sink if sink > 0 else 0), curve=4 * abs(sink) / d, edge_width=.8, bounce=b)
+    for x, y, d, r, w, k in ns["EDGES"]:
+        o += box("amb-raised amb-edge" + ("" if k == "paint" else "-" + k), x, y, d, d, r, height=5, edge_width=w, bounce=b)
+    return o
+
+
+shots = []
+for sheet in ("heights", "forms"):
+    for paint, p in PAINT.items():
+        for d, (key, fill) in MIX[paint].items():
+            for turn in (0, 45):
+                n = f"{sheet}-{paint}-{d}-{turn}"
+                a = np.radians(turn)
+                body = globals()[sheet](1)
+                open(f"{out}/{n}.html", "w").write(f"""<!DOCTYPE html><link rel="stylesheet" href="file://{ROOT}/packages/ambient-css/src/ambient.css">
+<style>body{{margin:0}}</style>
+<div class="amb-scene" style="width:600px;height:448px;--amb-light-saturation:0%;--amb-light-distance:{d / 2};--amb-key-light-intensity:{key * REF[d] / .6396:.5f};--amb-fill-light-intensity:{fill / .5773:.5f};--amb-light-x:{-np.sin(a):.4f};--amb-light-y:{-np.cos(a):.4f};--amb-light-span:448px;--amb-albedo:color(srgb-linear {p} {p} {p})">{body}</div>""")
+                shots.append(n)
+js = f"""const {{createRequire}}=require("module");const pw=createRequire("{ROOT}/apps/demo/package.json")("playwright");
+(async()=>{{const b=await {'pw.webkit.launch()' if engine == 'webkit' else 'pw.chromium.launch({channel:"chrome"})'};const c=await b.newContext({{viewport:{{width:600,height:448}},deviceScaleFactor:2}});
+await Promise.all([0,1,2,3].map(async i=>{{const p=await c.newPage();for(const n of {json.dumps(shots)}.filter((_,k)=>k%4==i)){{await p.goto(`file://{out}/${{n}}.html`);await p.screenshot({{path:`{out}/${{n}}.png`}})}}}}));await b.close()}})()"""
+open(f"{out}/shoot.cjs", "w").write(js)
+subprocess.run(["node", f"{out}/shoot.cjs"], check=True)
+
+enc = lambda v: np.clip(np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055), 0, 1) * 255
+rows = {}
+for n in shots:
+    sheet, paint, d, turn = n.split("-")
+    key, fill = MIX[paint][int(d)]
+    get = lambda l: np.load(f"{src}/{sheet}-{paint}-{l}.npy")[:896, :1200]
+    want = enc(key * get(f"key{d}-{turn}") + fill * get("fill"))
+    have = np.asarray(Image.open(f"{out}/{n}.png").convert("L"), float)[:896, :1200]
+    e = np.abs(have - want)
+    Y = np.arange(896) / 2
+    parts = {"all": e} if sheet == "heights" else {"all": e, "openings": e[40:200], "gaps": e[280:440], "curves": e[500:660], "edges": e[720:860]}
+    print(f"{n:22s}", "  ".join(f"{k} {np.median(v):.1f}/{v.mean():.1f}" for k, v in parts.items()), f" p99 {np.percentile(e, 99):.0f}")
+    rows.setdefault((sheet, paint), []).append(np.hstack([want, have, np.clip(128 + (have - want) * 2, 0, 255)]))
+for k, v in rows.items():
+    Image.fromarray(np.vstack([v[0], v[5]]).astype("uint8")).resize((1800, 896)).save(f"{out}/pairs-{'-'.join(k)}.png")
