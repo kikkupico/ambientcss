@@ -42,8 +42,9 @@ without code](#composing-a-kit-without-code) below.
   paint.
 
 - **`fieldKit`** — the look of small hardware: moulded caps in plain colours, tight
-  square keys, a sled switch. Its parts have colours of their own, so they look the
-  same on any panel.
+  square keys, a sled switch. Its parts have colours of their own, so they keep
+  them on any panel. In the dark, lower the light as well as the panel's paint, or its
+  white parts stay bright.
 
 <FieldKitPreview />
 
@@ -255,14 +256,16 @@ itself has to turn, turn the light back by the same angle:
 
 ```css
 .my-turning-part {
-  --_x: var(--amb-light-x);
-  --_y: var(--amb-light-y);
+  --_x: var(--_amb-x);
+  --_y: var(--_amb-y);
 }
 
 .my-turning-part > span {
-  --amb-light-x: calc(var(--_x) * cos(var(--ambx-angle)) + var(--_y) * sin(var(--ambx-angle)));
-  --amb-light-y: calc(var(--_y) * cos(var(--ambx-angle)) - var(--_x) * sin(var(--ambx-angle)));
+  --_amb-x: calc(var(--_x) * cos(var(--ambx-angle)) + var(--_y) * sin(var(--ambx-angle)));
+  --_amb-y: calc(var(--_y) * cos(var(--ambx-angle)) - var(--_x) * sin(var(--ambx-angle)));
 }
 ```
 
-It takes two elements, because a custom property can't read itself.
+`--_amb-x` and `--_amb-y` are where the scene has worked out its lamp to be. Parts read
+those, so setting `--amb-light-x` on one part has no effect inside a scene. It takes two
+elements, because a custom property can't read itself.
