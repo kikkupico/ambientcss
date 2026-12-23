@@ -47,6 +47,8 @@ type Look = {
   clear: number;
   aniso: number;
   spun: boolean;
+  lift: number;
+  wave: number;
   grain: number;
   dishX: number;
   dishY: number;
@@ -131,7 +133,8 @@ export const exposureOf = (key: number, fill: number) => key * 0.6396 + fill * 0
 export class Scene {
   /** Elements whose subtree must have its computed style re-read. */
   readonly dirty = new Set<Element>();
-  readonly captured = new Set<Element>();
+  /** What is being drawn, and whether its box has square corners. */
+  readonly captured = new Map<Element, boolean>();
 
   private looks = new WeakMap<Element, Look>();
   private previous = new Map<Element | null, { data: Float32Array; reach: Box; emits: boolean }>();
@@ -212,6 +215,8 @@ export class Scene {
       clear: Math.max(0, p("--ambe-clear")),
       aniso: Math.min(0.95, Math.max(0, p("--ambe-aniso"))),
       spun: p("--ambe-spun") > 0,
+      lift: p("--ambe-lift"),
+      wave: p("--ambe-wave"),
       grain: Math.max(0, p("--ambe-grain")),
       dishX: p("--ambe-dish-x"),
       dishY: p("--ambe-dish-y"),
@@ -319,7 +324,7 @@ export class Scene {
   build(region: Region): SceneFrame {
     const items = this.collect();
     this.captured.clear();
-    for (const it of items) if (it.el) this.captured.add(it.el);
+    for (const it of items) if (it.el) this.captured.set(it.el, it.look.radius === 0);
 
     const lights = new Float32Array(Math.max(1, this.lightTable.length) * LIGHT_FLOATS);
     this.lightTable.forEach(([lx, ly, key, fill, hue, sat], i) => {
@@ -394,7 +399,7 @@ export class Scene {
         k.rough, k.metal, k.aniso, k.grain,
         it.clip.l, it.clip.t, it.clip.r, it.clip.b,
         ...it.wall, it.layer,
-        k.clear, k.knurl > 0 ? it.hw * 0.89 : 0, 0, 0
+        k.clear, k.knurl > 0 ? it.hw * 0.89 : 0, k.lift, k.wave
       ], o);
       u[o + 10] = it.flags | (fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0);
       u[o + 11] = it.light;

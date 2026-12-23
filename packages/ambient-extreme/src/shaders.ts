@@ -58,7 +58,7 @@ struct Prim {
   rough: f32, metal: f32, aniso: f32, grain: f32,
   clip: vec4f,
   wall: vec3f, layer: f32,
-  clear: f32, inner: f32, pad0: f32, pad1: f32,
+  clear: f32, inner: f32, lift: f32, wave: f32,
 }
 
 struct Light {
@@ -137,6 +137,21 @@ fn vnoise(p: vec2f) -> f32 {
   let a = mix(hash2(p), hash2(p + vec2f(1.0, 0.0)), u.x);
   let b = mix(hash2(p + vec2f(0.0, 1.0)), hash2(p + vec2f(1.0, 1.0)), u.x);
   return mix(a, b, u.y);
+}
+
+/* Slope across a cut, at (along, across) mm: hairlines, the coarser cuts
+   between them, and a few deep strays wide enough to survive averaging. */
+fn scratch(p: vec2f) -> f32 {
+  let hair = vnoise(vec2f(p.x / 28.0 + 7.0, p.y * 2.3)) - 0.5;
+  let cut = vnoise(vec2f(p.x / 40.0, p.y * 0.8 + 90.0)) - 0.5;
+  let s = vnoise(vec2f(p.x / 60.0 + 31.0, p.y * 1.1 + 40.0));
+  let stray = smoothstep(0.8, 0.95, s);
+  return 0.5 * hair + 0.6 * cut + 0.5 * stray;
+}
+
+/* Lean along the cut, stroke by stroke. */
+fn lean(p: vec2f) -> f32 {
+  return vnoise(vec2f(p.x / 70.0 + 3.0, p.y * 0.9)) + 0.7 * vnoise(vec2f(p.x / 90.0, p.y * 0.21 + 60.0)) - 0.85;
 }
 
 /* ---- geometry ------------------------------------------------------------ */
@@ -313,6 +328,20 @@ fn visible(o: vec3f, self_: u32, jitter: vec2f) -> f32 {
 
 /* ---- lights -------------------------------------------------------------- */
 
+/* The lamp as one element sees it from \`p\`. The rig's softbox is only 800mm
+   away, so its bearing swings visibly across a control — but on a page it has
+   to be anchored somewhere, and anchoring it to the page would send shadows
+   a different way at each side of the window, which no --amb-light-* value
+   says. So each element gets the rig's lamp over its own centre, and the
+   swing is held to a hand's breadth on anything larger. */
+fn nearLamp(P: Prim, L: Light, p: vec2f) -> Light {
+  let d = p - P.c;
+  let l = max(length(d), 1e-3);
+  var M = L;
+  M.pos = vec3f(L.pos.xy - d / l * 110.0 * tanh(l / 110.0), L.pos.z);
+  return M;
+}
+
 fn lightDir(L: Light, u: vec2f) -> vec3f {
   let b = basis(normalize(L.pos));
   let k = disk(u) * L.radius;
@@ -323,19 +352,24 @@ fn lightDir(L: Light, u: vec2f) -> vec3f {
    ceiling of strip lights, and — for polished surfaces, which cannot
    find it any other way — the key softbox itself. */
 fn studio(L: Light, d: vec3f, sharp: f32) -> vec3f {
+  // Rough lobes see ambient3d's white studio exactly (amb_model.studio_*).
+  let sweep = select(0.7 + 0.3 * smoothstep(-0.15, 0.0, d.z), 1.0 + 2.5 * smoothstep(0.0, 0.766, d.z), d.z >= 0.0);
+  if (sharp <= 0.0) { return L.fill * 0.32680 * sweep * L.tint; }
+  // Polished ones get an art-directed version of it, darker and with the
+  // fittings visible, since a mirror of an empty room reads as grey paint.
   let amb = L.fill + 0.45 * L.key;
   let up = clamp(d.z, 0.0, 1.0);
-  var e = amb * mix(0.3, 1.0, smoothstep(0.0, 0.95, up)) * mix(1.0, 0.25, sharp);
+  var e = mix(L.fill * 0.32680 * sweep, amb * 0.25 * mix(0.3, 1.0, smoothstep(0.0, 0.95, up)), sharp);
   // A ceiling of diagonal strip lights. Rough lobes see only their average.
   let p = d.xy / max(d.z, 0.08);
   let q = vec2f(p.x * 0.94 + p.y * 0.34, p.y * 0.94 - p.x * 0.34);
   let s = abs(fract(q.y / 0.46 + 0.32) - 0.5) * 0.46;
   let strip = smoothstep(0.075, 0.055, s) * smoothstep(1.5, 1.2, abs(q.x));
-  e += amb * (0.55 * (1.0 - sharp) * smoothstep(1.6, 0.4, length(p)) + 5.0 * sharp * strip);
+  e += amb * 5.0 * sharp * strip;
   let ld = normalize(L.pos);
   let c = max(dot(d, ld), 0.0);
-  e += L.key * 0.55 * pow(c, 8.0);
-  if (sharp > 0.0) {
+  e += L.key * 0.55 * sharp * pow(c, 8.0);
+  {
     let cr = cos(atan(L.radius / length(L.pos)));
     e += L.key * 16.0 * sharp * smoothstep(cr - 0.006, cr + 0.004, c);
   }
@@ -421,12 +455,21 @@ fn surface(id: u32, p: vec2f) -> Surf {
     let er = q / l;
     tang = vec2f(-er.y, er.x);
     if (P.grain > 0.0) {
-      let g = vnoise(vec2f(l * 2.6, 3.0)) + 0.6 * vnoise(vec2f(l * 5.3, atan2(q.y, q.x) * 2.0 + 40.0)) - 0.8;
-      nl += er * g * 0.16 * P.grain;
+      // Folded, so the pattern meets itself where the angle wraps.
+      let around = abs(atan2(q.y, q.x));
+      nl += er * scratch(vec2f(around * 28.0, l)) * P.grain;
+      // Chatter: the tool leans a little from one pass to the next.
+      nl += tang * lean(vec2f(around * 28.0, l)) * P.wave;
     }
   } else if (P.aniso > 0.0) {
-    let g = vnoise(vec2f(q.x * 0.035 + 7.0, q.y * 2.3)) + 0.6 * vnoise(vec2f(q.x * 0.012, q.y * 5.1 + 90.0)) - 0.8;
-    nl += vec2f(0.0, g * 0.3 * P.grain);
+    nl.y += scratch(q) * P.grain;
+    // A straight grain points every groove the same way, so a dead flat plate
+    // is one even grey — in Blender too. What makes brushed metal read is
+    // that no real sheet is flat: it bellies a little, and each stroke of
+    // the belt leans its own way. Only a lean ALONG the grain matters; the
+    // lobe is far too wide across it to notice.
+    let belly = vnoise(vec2f(q.x / 46.0 + 11.0, q.y / 150.0)) - 0.5;
+    nl.x += (lean(q) + 3.0 * belly + 3.5 * q.x / max(P.half.x, 1.0)) * P.wave;
   } else if (P.grain > 0.0) {
     let s = q * 1.15;
     nl += (vec2f(vnoise(s), vnoise(s + vec2f(57.0, 13.0))) - 0.5) * 0.42 * P.grain;
@@ -469,7 +512,8 @@ fn bounce(h: Hit, o: vec3f, d: vec3f) -> vec3f {
 
 fn shade(S: Surf, V: vec3f) -> vec3f {
   let P = prims[S.id];
-  let L = lights[P.light];
+  let far = lights[P.light];
+  let L = nearLamp(P, far, S.pos.xy);
   let n = S.n;
   let o = S.pos + n * 0.02;
   let ndv = max(dot(n, V), 0.05);
@@ -479,9 +523,14 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   // The painted tone already includes a paint's own broad sheen, so the base
   // lobe is kept low, and hands over entirely to a clearcoat. A metal's tone
   // carries the lamp's tint, which its reflections are about to apply again.
-  let f0 = mix(vec3f(0.018 * (1.0 - min(P.clear, 1.0))), P.color * 1.2 / max(L.tint, vec3f(0.25)), P.metal);
+  let f0 = mix(vec3f(0.018 * (1.0 - min(P.clear, 1.0))), min(P.color * P.lift / max(L.tint, vec3f(0.25)), vec3f(1.0)), P.metal);
   let ar = max(P.rough * P.rough, 0.004);
-  let a = vec2f(ar * (1.0 + 1.6 * P.aniso), ar * (1.0 - 0.72 * P.aniso));
+  // x runs ALONG the grooves, y across them. Groove walls lean sideways, so
+  // it is across that light scatters: the lobe is wide in y. (Blender's
+  // Principled puts the wide axis on its tangent; referents built from real
+  // grooves, ambient3d/extreme_metals.py, say which is which.)
+  let aspect = sqrt(1.0 - 0.9 * P.aniso);
+  let a = vec2f(ar * aspect, ar / aspect);
 
   // Tangent frame for the anisotropic lobe.
   let T = normalize(S.t - n * dot(S.t, n));
@@ -498,11 +547,14 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
     if (vis > 0.0) {
       let e = L.key * ndl / normalize(L.pos).z * vis;
       out += diffuse * e;
+      // Paint keeps the even tone the CSS gives it; a highlight also takes
+      // the lamp's falloff across the face.
+      let fall = pow(length(far.pos) / length(L.pos), 3.0);
       if (sharp < 1.0) {
         let l = vec3f(dot(ld, T), dot(ld, B), ndl);
         let h = normalize(v + l);
         let sp = ggxD(h, a) / (4.0 * v.z * l.z * (1.0 + lambda(v, a) + lambda(l, a)));
-        out += schlick(f0, dot(v, h)) * min(sp * PI, 14.0) * e * (1.0 - sharp) * L.tint;
+        out += schlick(f0, dot(v, h)) * min(sp * PI, 14.0) * e * fall * (1.0 - sharp) * L.tint;
       }
     }
   }

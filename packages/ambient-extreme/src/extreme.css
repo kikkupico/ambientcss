@@ -40,6 +40,11 @@
 @property --ambe-aniso { syntax: "<number>"; inherits: false; initial-value: 0; }
 /* 1 = the grain runs round the element's centre. */
 @property --ambe-spun { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Slow unevenness of a grained face: what breaks its highlight into bands. */
+@property --ambe-wave { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Brightens a metal's reflection. A conductor facing you is darker than the
+   tone --amb-lit paints; this brings its average back to it. */
+@property --ambe-lift { syntax: "<number>"; inherits: false; initial-value: 1; }
 /* Micro-relief depth. */
 @property --ambe-grain { syntax: "<number>"; inherits: false; initial-value: 0; }
 /* Edge slope of a dished (+) or domed (-) face, per axis. */
@@ -96,19 +101,26 @@
   --ambe-dish-y: -0.07;
 }
 
+/* Roughness and stretch are the rig's GRAIN_ROUGHNESS / GRAIN_ANISO, and the
+   lobe they make is checked against Blender (fit/README.md). Metal, lift,
+   wave and grain are by eye. */
 :where([data-amb-extreme]) .amb-mat-brushed {
-  --ambe-metal: 0.8;
-  --ambe-rough: 0.48;
-  --ambe-aniso: 0.85;
-  --ambe-grain: var(--amb-grain-amount);
+  --ambe-metal: 0.7;
+  --ambe-rough: 0.55;
+  --ambe-aniso: 0.75;
+  --ambe-lift: 1.3;
+  --ambe-wave: 0.03;
+  --ambe-grain: calc(0.6 * var(--amb-grain-amount));
 }
 
 :where([data-amb-extreme]) .amb-mat-brushed-round {
-  --ambe-metal: 0.8;
-  --ambe-rough: 0.48;
-  --ambe-aniso: 0.85;
+  --ambe-metal: 0.7;
+  --ambe-rough: 0.55;
+  --ambe-aniso: 0.75;
+  --ambe-lift: 1.3;
+  --ambe-wave: 0.012;
   --ambe-spun: 1;
-  --ambe-grain: var(--amb-grain-amount);
+  --ambe-grain: calc(0.3 * var(--amb-grain-amount));
 }
 
 :where([data-amb-extreme]) .amb-mat-blasted {
@@ -176,7 +188,10 @@
 }
 
 @supports (background-clip: border-area) {
-  [data-amb-extreme="on"] [data-ambe] {
+  /* Not on square boxes: in Chrome 159 the background of a square-cornered box
+     can paint straight through this clip here. Any corner radius avoids it, as
+     does the text clip. Seen in fit/, not reproduced in isolation. */
+  [data-amb-extreme="on"] [data-ambe]:not([data-ambe="square"]) {
     background-clip: border-area !important;
   }
 }

@@ -52,6 +52,7 @@ Set these on your own parts. They do nothing when extreme mode is off.
 | `--ambe-emit` | Emission, in multiples of paper white, tinted by the background colour |
 | `--ambe-metal`, `--ambe-rough`, `--ambe-clear` | Metalness, roughness, clearcoat (0 to 1) |
 | `--ambe-aniso`, `--ambe-spun`, `--ambe-grain` | Highlight stretch, circular grain, relief depth |
+| `--ambe-wave`, `--ambe-lift` | Unevenness of a grained face, brightness of its reflection |
 | `--ambe-dish-x`, `--ambe-dish-y` | Edge slope of a dished (+) or domed (−) face |
 | `--ambe-scatter` | Frost radius of glass, px |
 | `--ambe-knurl` | Rib count; the element becomes a knurled ring |

@@ -67,7 +67,7 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
 
   let raf = 0;
   let region: Region | null = null;
-  let marked = new Set<Element>();
+  let marked = new Map<Element, boolean>();
   let samples = 0; // samples in the least converged pixel
   let sequence = 0; // position in the sampling sequence
   let settleUntil = 0;
@@ -111,9 +111,9 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
 
   const mark = () => {
     const now = scene!.captured;
-    for (const el of now) if (!marked.has(el)) el.setAttribute("data-ambe", "");
-    for (const el of marked) if (!now.has(el)) el.removeAttribute("data-ambe");
-    marked = new Set(now);
+    for (const [el, square] of now) if (marked.get(el) !== square) el.setAttribute("data-ambe", square ? "square" : "");
+    for (const el of marked.keys()) if (!now.has(el)) el.removeAttribute("data-ambe");
+    marked = new Map(now);
   };
 
   /** Anything mid-animation has to be re-read each frame. */
@@ -356,7 +356,7 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
       disable();
       warm?.();
       for (const fn of cleanup) fn();
-      for (const el of marked) el.removeAttribute("data-ambe");
+      for (const el of marked.keys()) el.removeAttribute("data-ambe");
       renderer?.destroy();
       stage?.remove();
       delete root.dataset.ambExtreme;
