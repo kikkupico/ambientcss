@@ -1,0 +1,74 @@
+.line-ring {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--amb-label);
+  border-radius: 999px;
+}
+.line-pointer {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 40%;
+  background: var(--amb-label);
+}
+.line-switch { border-radius: 999px; }
+.line-thumb { background: color-mix(in srgb, var(--amb-label) calc(var(--ambx-percent) * 100%), transparent); }
+
+/* The rail stops at the thumb's outline: thick up to the value, thin after it. */
+.line-rail {
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: calc(var(--ambx-percent) * 100% - var(--ambx-size) / 2);
+  background: var(--amb-label);
+}
+.line-rail-rest {
+  inset: 0 auto auto calc(50% - .75px);
+  width: 1.5px;
+  height: calc((1 - var(--ambx-percent)) * 100% - var(--ambx-size) / 2);
+}
+.ambx-travel-horizontal .line-rail {
+  inset: calc(50% - 1.5px) auto auto 0;
+  width: calc(var(--ambx-percent) * 100% - var(--ambx-size) / 2);
+  height: 3px;
+}
+.ambx-travel-horizontal .line-rail-rest {
+  inset: calc(50% - .75px) 0 auto auto;
+  width: calc((1 - var(--ambx-percent)) * 100% - var(--ambx-size) / 2);
+  height: 1.5px;
+}
+/* Keeps up with the thumb, which eases when it isn't being dragged. */
+.line-travel:not([data-dragging]) .line-rail { transition: width 120ms ease-out, height 120ms ease-out; }
+
+.line-button { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; border-radius: 999px; }
+.line-cap {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 60px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1.5px solid var(--amb-label);
+  border-radius: 999px;
+  color: var(--amb-label);
+  font-size: 9px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.line-bank { display: inline-flex; flex-direction: column; }
+.line-bank.ambx-bank-horizontal { flex-direction: row; }
+.line-bank .ambx-key { font: inherit; }
+.line-bank .line-cap { width: 100%; min-width: 0; height: 100%; padding: 0 6px; border-radius: 0; }
+.line-bank.ambx-bank-horizontal .ambx-key + .ambx-key { margin-left: -1.5px; }
+.line-bank.ambx-bank-vertical .ambx-key + .ambx-key { margin-top: -1.5px; }
+
+/* Filled, with the name cut out of it in the panel's paint. */
+:is(.line-button:active:not(:disabled), .line-button[aria-pressed="true"], .line-bank .ambx-key[data-on]) .line-cap {
+  background: var(--amb-label);
+  color: var(--amb-albedo);
+}
+:is(.line-button, .line-bank .ambx-key):disabled { cursor: not-allowed; opacity: .45; }
+
+@media (prefers-reduced-motion: reduce) { .line-travel .line-rail.line-rail { transition: none; } }
