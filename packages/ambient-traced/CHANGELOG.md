@@ -1,5 +1,11 @@
 # @ambientcss/traced
 
+## 0.1.1
+
+### Patch Changes
+
+- 13b12c0: Plain backgrounds keep their exact colour in ray traced mode. White ones, such as the page beside a scene, turned slightly grey (`#f9f9f9`).
+
 ## 0.1.0
 
 ### Minor Changes
