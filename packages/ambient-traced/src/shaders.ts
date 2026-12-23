@@ -1,4 +1,4 @@
-/* WGSL for the extreme renderer.
+/* WGSL for the ray traced renderer.
 
    The scene is a list of convex 2.5D slabs — extruded rounded rectangles with
    a cut edge — because that is exactly what Ambient CSS models an element as.
@@ -528,7 +528,7 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   // x runs ALONG the grooves, y across them. Groove walls lean sideways, so
   // it is across that light scatters: the lobe is wide in y. (Blender's
   // Principled puts the wide axis on its tangent; referents built from real
-  // grooves, ambient3d/extreme_metals.py, say which is which.)
+  // grooves, ambient3d/traced_metals.py, say which is which.)
   let aspect = sqrt(1.0 - 0.9 * P.aniso);
   let a = vec2f(ar * aspect, ar / aspect);
 

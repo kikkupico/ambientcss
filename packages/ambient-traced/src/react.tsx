@@ -1,51 +1,51 @@
 import { useEffect, useRef } from "react";
 import type { HTMLAttributes } from "react";
-import { mountExtreme } from "./index";
-import type { Extreme, ExtremeOptions, ExtremeStats } from "./index";
+import { mountTraced } from "./index";
+import type { Traced, TracedOptions, TracedStats } from "./index";
 
-export type AmbientExtremeStatus = "css" | "preparing" | "extreme" | "unsupported";
+export type AmbientTracedStatus = "css" | "preparing" | "traced" | "unsupported";
 
-export type AmbientExtremeProps = HTMLAttributes<HTMLDivElement> & {
+export type AmbientTracedProps = HTMLAttributes<HTMLDivElement> & {
   /** Trace this subtree on the GPU. Off, it is an ordinary div. */
   enabled?: boolean | undefined;
   /** Read once, at mount. */
-  options?: Omit<ExtremeOptions, "onFrame" | "onLost"> | undefined;
-  onStatus?: ((status: AmbientExtremeStatus) => void) | undefined;
-  onFrameStats?: ((stats: ExtremeStats) => void) | undefined;
+  options?: Omit<TracedOptions, "onFrame" | "onLost"> | undefined;
+  onStatus?: ((status: AmbientTracedStatus) => void) | undefined;
+  onFrameStats?: ((stats: TracedStats) => void) | undefined;
 };
 
 /** Wrap a lit subtree to path trace it. Falls back to the CSS, silently and
  *  completely, wherever WebGPU is not available. */
-export function AmbientExtreme({
+export function AmbientTraced({
   enabled = true,
   options,
   onStatus,
   onFrameStats,
   children,
   ...rest
-}: AmbientExtremeProps) {
+}: AmbientTracedProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const handle = useRef<Extreme | null>(null);
+  const handle = useRef<Traced | null>(null);
   const callbacks = useRef({ onStatus, onFrameStats });
   callbacks.current = { onStatus, onFrameStats };
 
   useEffect(() => {
     if (!enabled) return;
-    const report = (s: AmbientExtremeStatus) => callbacks.current.onStatus?.(s);
+    const report = (s: AmbientTracedStatus) => callbacks.current.onStatus?.(s);
     let cancelled = false;
-    handle.current ??= mountExtreme(ref.current!, {
+    handle.current ??= mountTraced(ref.current!, {
       ...options,
       onFrame: (s) => callbacks.current.onFrameStats?.(s),
       onLost: () => report("unsupported")
     });
-    const extreme = handle.current;
+    const traced = handle.current;
     report("preparing");
-    void extreme.prepare().then((ok) => {
+    void traced.prepare().then((ok) => {
       if (cancelled) return;
       if (!ok) return report("unsupported");
       const swap = () => {
-        extreme.enable();
-        report("extreme");
+        traced.enable();
+        report("traced");
       };
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (document.startViewTransition && !still) document.startViewTransition(() => cancelled || swap());
@@ -53,7 +53,7 @@ export function AmbientExtreme({
     });
     return () => {
       cancelled = true;
-      extreme.disable();
+      traced.disable();
       report("css");
     };
     // `options` is deliberately mount-only.

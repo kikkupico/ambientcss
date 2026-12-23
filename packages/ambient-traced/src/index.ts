@@ -2,7 +2,7 @@ import { Renderer, getDevice } from "./renderer";
 import { Scene, TILE } from "./scene";
 import type { Region, SceneFrame } from "./scene";
 
-export type ExtremeOptions = {
+export type TracedOptions = {
   /** Cap on device pixels traced per CSS pixel. Default 2. The renderer may
    *  drop below it on a GPU that cannot keep up. */
   maxScale?: number;
@@ -14,12 +14,12 @@ export type ExtremeOptions = {
    *  reflection drift across a surface. Default 1100. */
   viewerDistance?: number;
   /** Called after each rendered frame. */
-  onFrame?: (stats: ExtremeStats) => void;
+  onFrame?: (stats: TracedStats) => void;
   /** The GPU went away; the page is back on plain CSS. */
   onLost?: () => void;
 };
 
-export type ExtremeStats = {
+export type TracedStats = {
   samples: number;
   maxSamples: number;
   gpuMs: number;
@@ -28,7 +28,7 @@ export type ExtremeStats = {
   slabs: number;
 };
 
-export type Extreme = {
+export type Traced = {
   /** Compile, build the scene and trace a first presentable image out of
    *  sight. Resolves false where WebGPU is missing: the CSS simply stays. */
   prepare(): Promise<boolean>;
@@ -41,18 +41,18 @@ export type Extreme = {
   destroy(): void;
 };
 
-export const isExtremeSupported = async (): Promise<boolean> => (await getDevice()) !== null;
+export const isTracedSupported = async (): Promise<boolean> => (await getDevice()) !== null;
 
 const WARM_SAMPLES = 24;
 const OVERSCAN = 128;
 
-/** Attach the extreme renderer to a subtree lit by Ambient CSS.
+/** Attach the ray traced renderer to a subtree lit by Ambient CSS.
  *
  *  `root` becomes a positioned, isolated box with a canvas at the bottom of
  *  its stack. Fixed and sticky descendants keep their CSS paint: they move on
  *  the compositor, and a canvas behind them could only ever chase. Give such
  *  a layer a root of its own instead. */
-export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): Extreme {
+export function mountTraced(root: HTMLElement, options: TracedOptions = {}): Traced {
   const { maxScale = 2, maxSamples = 256, bloom = 0.35, viewerDistance = 1100, onFrame, onLost } = options;
 
   let renderer: Renderer | null = null;
@@ -111,8 +111,8 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
 
   const mark = () => {
     const now = scene!.captured;
-    for (const [el, square] of now) if (marked.get(el) !== square) el.setAttribute("data-ambe", square ? "square" : "");
-    for (const el of marked.keys()) if (!now.has(el)) el.removeAttribute("data-ambe");
+    for (const [el, square] of now) if (marked.get(el) !== square) el.setAttribute("data-ambt", square ? "square" : "");
+    for (const el of marked.keys()) if (!now.has(el)) el.removeAttribute("data-ambt");
     marked = new Map(now);
   };
 
@@ -293,9 +293,9 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
         if (matchMedia("(forced-colors: active)").matches) return false;
         const device = await getDevice();
         if (!device || destroyed) return false;
-        root.dataset.ambExtreme ??= "off";
+        root.dataset.ambTraced ??= "off";
         stage = document.createElement("div");
-        stage.className = "ambe-stage";
+        stage.className = "ambt-stage";
         stage.setAttribute("aria-hidden", "true");
         canvas = document.createElement("canvas");
         stage.append(canvas);
@@ -303,7 +303,7 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
         try {
           renderer = await Renderer.create(device, canvas);
         } catch (e) {
-          console.warn("[ambientcss/extreme] falling back to CSS:", e);
+          console.warn("[ambientcss/traced] falling back to CSS:", e);
           stage.remove();
           return false;
         }
@@ -334,13 +334,13 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
   const enable = () => {
     if (destroyed || !renderer || enabled) return;
     enabled = true;
-    root.dataset.ambExtreme = "on";
+    root.dataset.ambTraced = "on";
     start();
   };
   const disable = () => {
     enabled = false;
     stop();
-    if (root.dataset.ambExtreme) root.dataset.ambExtreme = "off";
+    if (root.dataset.ambTraced) root.dataset.ambTraced = "off";
   };
 
   return {
@@ -356,10 +356,10 @@ export function mountExtreme(root: HTMLElement, options: ExtremeOptions = {}): E
       disable();
       warm?.();
       for (const fn of cleanup) fn();
-      for (const el of marked.keys()) el.removeAttribute("data-ambe");
+      for (const el of marked.keys()) el.removeAttribute("data-ambt");
       renderer?.destroy();
       stage?.remove();
-      delete root.dataset.ambExtreme;
+      delete root.dataset.ambTraced;
     }
   };
 }

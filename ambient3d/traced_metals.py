@@ -1,14 +1,14 @@
-"""Referents for extreme mode's two aluminium finishes, run inside Blender:
+"""Referents for ray traced mode's two aluminium finishes, run inside Blender:
 
-    blender -b -P extreme_metals.py -- --samples 256
-    blender -b -P extreme_metals.py -- --only spun_groove
+    blender -b -P traced_metals.py -- --samples 256
+    blender -b -P traced_metals.py -- --only spun_groove
 
 Deliberately NOT part of manifest.json. The calibration rig is orthographic
 and builds brushed/spun as dielectrics, both on purpose (see
 derived/notes/brushed_sheen.md), and so contains no metallic highlight to fit
 a renderer to. These frames keep the rig's lamp, studio world and exposure
 anchors, and change two things: the metal is a conductor, and the camera is a
-perspective one at extreme mode's viewer distance.
+perspective one at ray traced mode's viewer distance.
 
 Two constructions per finish:
   groove  explicit sub-pixel grooves on an isotropic conductor. The lobe is
@@ -16,7 +16,7 @@ Two constructions per finish:
           WAY an anisotropic highlight runs.
   aniso   the Principled anisotropic lobe at the rig's GRAIN_ROUGHNESS /
           GRAIN_ANISO, turned `--rotation` of a circle.
-Writes renders/extreme/<name>.png, 2 px/mm, linear-anchored like the rig.
+Writes renders/traced/<name>.png, 2 px/mm, linear-anchored like the rig.
 """
 
 import argparse
@@ -32,7 +32,7 @@ import amb_params as ap
 from components.plate import build_plate
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-VIEWER_MM = 1100.0          # @ambientcss/extreme's default viewerDistance
+VIEWER_MM = 1100.0          # @ambientcss/traced's default viewerDistance
 PX_PER_MM = 2
 ALBEDO = 0.49               # the rig's shared aluminium
 GROOVE_PITCH_MM = 0.31      # under a pixel: a lobe, not a texture
@@ -43,7 +43,7 @@ LIGHTS = {"tl": (-1.0, -1.0), "top": (0.0, -1.0)}
 
 
 def conductor(finish, construction, rotation):
-    mat = ap.calib_material("ExtremeMetal", ALBEDO, rough=ap.GRAIN_ROUGHNESS)
+    mat = ap.calib_material("TracedMetal", ALBEDO, rough=ap.GRAIN_ROUGHNESS)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Metallic"].default_value = 1.0
@@ -122,7 +122,7 @@ def render(name, finish, construction, rotation, light, fill, samples):
     build_plate(width=80, depth=80, thickness=ap.thickness_mm(a),
                 location=(0, 0, ap.plate_z(a)),
                 material=conductor(finish, construction, rotation))
-    png = os.path.join(ROOT, "renders", "extreme", f"{name}.png")
+    png = os.path.join(ROOT, "renders", "traced", f"{name}.png")
     os.makedirs(os.path.dirname(png), exist_ok=True)
     kit.setup_render(png, resolution=ap.FRAME_MM * PX_PER_MM, samples=samples)
     ap.finalize_calibration_render(samples=samples, filter_glossy=0.0)
@@ -132,7 +132,7 @@ def render(name, finish, construction, rotation, light, fill, samples):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    p = argparse.ArgumentParser(prog="extreme_metals.py")
+    p = argparse.ArgumentParser(prog="traced_metals.py")
     p.add_argument("--samples", type=int, default=256)
     p.add_argument("--only", default="", help="substring filter on names")
     args = p.parse_args(argv)

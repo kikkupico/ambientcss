@@ -1,13 +1,13 @@
 # Checking the metals against Blender
 
 ```sh
-cd ambient3d && blender -b -P extreme_metals.py -- --samples 64
-cd ../packages/ambient-extreme
+cd ambient3d && blender -b -P traced_metals.py -- --samples 64
+cd ../packages/ambient-traced
 node fit/shoot.mjs <outDir> <cases.json>   # { name: { class, style, scene } }
-python3 fit/compare.py ../../ambient3d/renders/extreme/*.png <outDir>/*.png
+python3 fit/compare.py ../../ambient3d/renders/traced/*.png <outDir>/*.png
 ```
 
-`extreme_metals.py` is separate from the calibration manifest, whose rig is
+`traced_metals.py` is separate from the calibration manifest, whose rig is
 orthographic and builds these finishes as dielectrics.
 
 ## Grounded: the highlight lobe
@@ -16,7 +16,7 @@ Pure conductor, albedo .49, no grain, wave or lift, key .9, fill .7. Blender is
 the `aniso25` construction. The `groove` renders, made of real grooves, settle
 which way the highlight runs: towards the lamp.
 
-| | Blender | extreme |
+| | Blender | traced |
 |---|---|---|
 | Spun, lamp top left: bearing, width | 45°, 45° | 45°, 45° |
 | Spun, lamp top left: contrast, tone | 3.22, .33 | 3.28, .31 |

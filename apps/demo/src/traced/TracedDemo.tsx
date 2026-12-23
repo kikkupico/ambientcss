@@ -13,8 +13,8 @@ import {
   consoleKit,
   type AmbientTheme
 } from "@ambientcss/components";
-import { AmbientExtreme, type AmbientExtremeStatus } from "@ambientcss/extreme/react";
-import type { ExtremeStats } from "@ambientcss/extreme";
+import { AmbientTraced, type AmbientTracedStatus } from "@ambientcss/traced/react";
+import type { TracedStats } from "@ambientcss/traced";
 
 type Scene = Required<Omit<AmbientTheme, "highlightColor">>;
 
@@ -35,17 +35,17 @@ const FINISHES = [
   { name: "Blasted", cls: "amb-mat-blasted", color: "color(srgb-linear 0.12 0.2 0.3)" }
 ];
 
-export function ExtremeDemo() {
+export function TracedDemo() {
   const [name, setName] = useState("Day");
   const [theme, setTheme] = useState<Scene>(SCENES.Day!);
   const [on, setOn] = useState(true);
   const [follow, setFollow] = useState(false);
-  const [status, setStatus] = useState<AmbientExtremeStatus>("css");
+  const [status, setStatus] = useState<AmbientTracedStatus>("css");
   const meter = useRef<HTMLSpanElement>(null);
 
   // Written straight to the DOM: a re-render per frame would be the most
   // expensive thing on the page.
-  const onStats = useCallback((s: ExtremeStats) => {
+  const onStats = useCallback((s: TracedStats) => {
     if (!meter.current) return;
     const done = s.samples >= s.maxSamples;
     meter.current.textContent = `${s.samples}/${s.maxSamples} samples · ${done ? "GPU idle" : `${s.gpuMs.toFixed(1)} ms`} · ${s.slabs} slabs${s.hdr ? " · HDR" : ""}`;
@@ -92,9 +92,9 @@ export function ExtremeDemo() {
 
   return (
     <AmbientProvider theme={theme} className="xt-page amb-surface">
-      <AmbientExtreme enabled={on} onStatus={setStatus} onFrameStats={onStats} className="xt-stage amb-surface">
+      <AmbientTraced enabled={on} onStatus={setStatus} onFrameStats={onStats} className="xt-stage amb-surface">
         <header className="xt-head">
-          <h1>Extreme mode</h1>
+          <h1>Ray traced mode</h1>
           <p>
             The same HTML and the same <code>--amb-*</code> variables, path traced on your GPU underneath the live
             page. Every control still works.
@@ -171,11 +171,11 @@ export function ExtremeDemo() {
             <figcaption>Glass</figcaption>
           </figure>
         </section>
-      </AmbientExtreme>
+      </AmbientTraced>
 
       <nav className="xt-bar ambient amb-surface amb-chamfer amb-elevation-2" aria-label="Scene">
         <button type="button" aria-pressed={on} onClick={() => setOn((v) => !v)}>
-          {on ? "Extreme" : "Plain CSS"}
+          {on ? "Ray traced" : "Plain CSS"}
         </button>
         <span className="xt-sep" />
         {Object.keys(SCENES).map((s) => (
@@ -190,7 +190,7 @@ export function ExtremeDemo() {
           {status === "unsupported" ? "WebGPU is not available here, so this is the plain CSS." : null}
           {status === "preparing" ? "Compiling shaders…" : null}
           {status === "css" ? "box-shadow and gradients only" : null}
-          <span ref={meter} hidden={status !== "extreme"} />
+          <span ref={meter} hidden={status !== "traced"} />
         </span>
       </nav>
     </AmbientProvider>

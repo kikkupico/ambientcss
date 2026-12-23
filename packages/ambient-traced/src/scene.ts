@@ -15,7 +15,7 @@ const LAMP_DISTANCE = 800;
 const LAMP_RADIUS = 280;
 
 export const TILE = 32;
-const SKIP = "[data-amb-extreme], [data-amb-extreme-skip], .ambe-stage, svg, script, style, template";
+const SKIP = "[data-amb-traced], [data-amb-traced-skip], .ambt-stage, svg, script, style, template";
 
 type Box = { l: number; t: number; r: number; b: number };
 
@@ -161,7 +161,7 @@ export class Scene {
     const ambient = cls.contains("ambient");
     const groove = cls.contains("amb-groove") && !ambient;
     const glass = cls.contains("amb-mat-glass");
-    const knurl = p("--ambe-knurl");
+    const knurl = p("--ambt-knurl");
     const pinned = s.position === "fixed" || s.position === "sticky";
 
     let known = ambient || groove || glass || knurl > 0;
@@ -171,16 +171,16 @@ export class Scene {
     // The curved surfaces paint a gradient over no colour: use the tone they
     // are built from. A bare .ambient box with no paint only casts.
     if (bg[3] < 0.01) {
-      for (const c of cls) if (c.startsWith("amb-surface")) bg = parseColor(s.getPropertyValue("--ambe-lit"));
+      for (const c of cls) if (c.startsWith("amb-surface")) bg = parseColor(s.getPropertyValue("--ambt-lit"));
     }
     const captured = known || (bg[3] > 0.01 && s.backgroundImage === "none");
 
-    const key = Math.max(0, p("--ambe-key"));
-    const fill = Math.max(0, p("--ambe-fill"));
-    const split = splitColor([bg[0], bg[1], bg[2]], exposureOf(key, fill), p("--ambe-emit"));
+    const key = Math.max(0, p("--ambt-key"));
+    const fill = Math.max(0, p("--ambt-fill"));
+    const split = splitColor([bg[0], bg[1], bg[2]], exposureOf(key, fill), p("--ambt-emit"));
     // Glass's wash is scattered light, however bright it paints: never a lamp.
     const rho = split.rho;
-    const emit = glass && p("--ambe-emit") <= 0 ? ([0, 0, 0] as const) : split.emit;
+    const emit = glass && p("--ambt-emit") <= 0 ? ([0, 0, 0] as const) : split.emit;
 
     let angle = s.rotate && s.rotate !== "none" ? (num(s.rotate) * Math.PI) / 180 : 0;
     const m = /^matrix\(([^,]+),([^,]+)/.exec(s.transform);
@@ -202,27 +202,27 @@ export class Scene {
       alpha: bg[3],
       emit,
       // --amb-thickness inherits; only a body or a cut gives it meaning.
-      thickness: ambient || groove ? Math.max(0, p("--ambe-thickness")) : 0,
+      thickness: ambient || groove ? Math.max(0, p("--ambt-thickness")) : 0,
       elevation: ambient ? Math.max(0, p("--amb-elevation")) : 0,
-      chamfer: p("--ambe-chamfer"),
-      fillet: p("--ambe-fillet"),
+      chamfer: p("--ambt-chamfer"),
+      fillet: p("--ambt-fillet"),
       radius: num(radius),
       radiusPct: radius.includes("%"),
       width: num(s.width),
       height: num(s.height),
-      rough: Math.min(1, Math.max(0.05, p("--ambe-rough"))),
-      metal: Math.min(1, Math.max(0, p("--ambe-metal"))),
-      clear: Math.max(0, p("--ambe-clear")),
-      aniso: Math.min(0.95, Math.max(0, p("--ambe-aniso"))),
-      spun: p("--ambe-spun") > 0,
-      lift: p("--ambe-lift"),
-      wave: p("--ambe-wave"),
-      grain: Math.max(0, p("--ambe-grain")),
-      dishX: p("--ambe-dish-x"),
-      dishY: p("--ambe-dish-y"),
-      scatter: p("--ambe-scatter"),
+      rough: Math.min(1, Math.max(0.05, p("--ambt-rough"))),
+      metal: Math.min(1, Math.max(0, p("--ambt-metal"))),
+      clear: Math.max(0, p("--ambt-clear")),
+      aniso: Math.min(0.95, Math.max(0, p("--ambt-aniso"))),
+      spun: p("--ambt-spun") > 0,
+      lift: p("--ambt-lift"),
+      wave: p("--ambt-wave"),
+      grain: Math.max(0, p("--ambt-grain")),
+      dishX: p("--ambt-dish-x"),
+      dishY: p("--ambt-dish-y"),
+      scatter: p("--ambt-scatter"),
       knurl,
-      light: [p("--ambe-lx"), p("--ambe-ly"), key, fill, p("--ambe-hue"), p("--ambe-sat") / 100]
+      light: [p("--ambt-lx"), p("--ambt-ly"), key, fill, p("--ambt-hue"), p("--ambt-sat") / 100]
     };
   }
 

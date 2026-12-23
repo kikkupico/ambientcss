@@ -1,5 +1,5 @@
 {
-  "name": "@ambientcss/extreme",
+  "name": "@ambientcss/traced",
   "version": "0.0.0",
   "private": true,
   "description": "EXPERIMENTAL: a WebGPU path tracer that renders Ambient CSS scenes under the live DOM",
@@ -11,7 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./react": "./src/react.tsx",
-    "./extreme.css": "./src/extreme.css"
+    "./traced.css": "./src/traced.css"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

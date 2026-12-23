@@ -1,27 +1,27 @@
-# @ambientcss/extreme
+# @ambientcss/traced
 
 **Experimental and unpublished.** A WebGPU path tracer for Ambient CSS. It reads
 the page you already have (boxes, radii, `--amb-*` variables) as a 3D scene and
 renders it on a canvas *underneath* the live DOM. Text, layout, focus, input
 and ARIA stay ordinary HTML. Without WebGPU, the CSS simply stays.
 
-Try it: `pnpm --filter demo dev`, then open `/extreme`.
+Try it: `pnpm --filter demo dev`, then open `/traced`.
 
 ## Use
 
 ```tsx
 import "@ambientcss/css/ambient.css";
-import "@ambientcss/extreme/extreme.css";
-import { AmbientExtreme } from "@ambientcss/extreme/react";
+import "@ambientcss/traced/traced.css";
+import { AmbientTraced } from "@ambientcss/traced/react";
 
-<AmbientExtreme enabled={extreme}>…your lit UI…</AmbientExtreme>
+<AmbientTraced enabled={traced}>…your lit UI…</AmbientTraced>
 ```
 
 ```ts
-import { mountExtreme } from "@ambientcss/extreme";
+import { mountTraced } from "@ambientcss/traced";
 
-const extreme = mountExtreme(document.querySelector("#panel"));
-if (await extreme.prepare()) extreme.enable(); // false: no WebGPU
+const traced = mountTraced(document.querySelector("#panel"));
+if (await traced.prepare()) traced.enable(); // false: no WebGPU
 ```
 
 ## What it adds over the CSS
@@ -45,19 +45,19 @@ re-traces everything. Resolution drops on a GPU that cannot keep up.
 
 ## Authoring
 
-Set these on your own parts. They do nothing when extreme mode is off.
+Set these on your own parts. They do nothing when ray traced mode is off.
 
 | Property | Meaning |
 |---|---|
-| `--ambe-emit` | Emission, in multiples of paper white, tinted by the background colour |
-| `--ambe-metal`, `--ambe-rough`, `--ambe-clear` | Metalness, roughness, clearcoat (0 to 1) |
-| `--ambe-aniso`, `--ambe-spun`, `--ambe-grain` | Highlight stretch, circular grain, relief depth |
-| `--ambe-wave`, `--ambe-lift` | Unevenness of a grained face, brightness of its reflection |
-| `--ambe-dish-x`, `--ambe-dish-y` | Edge slope of a dished (+) or domed (−) face |
-| `--ambe-scatter` | Frost radius of glass, px |
-| `--ambe-knurl` | Rib count; the element becomes a knurled ring |
+| `--ambt-emit` | Emission, in multiples of paper white, tinted by the background colour |
+| `--ambt-metal`, `--ambt-rough`, `--ambt-clear` | Metalness, roughness, clearcoat (0 to 1) |
+| `--ambt-aniso`, `--ambt-spun`, `--ambt-grain` | Highlight stretch, circular grain, relief depth |
+| `--ambt-wave`, `--ambt-lift` | Unevenness of a grained face, brightness of its reflection |
+| `--ambt-dish-x`, `--ambt-dish-y` | Edge slope of a dished (+) or domed (−) face |
+| `--ambt-scatter` | Frost radius of glass, px |
+| `--ambt-knurl` | Rib count; the element becomes a knurled ring |
 
-`data-amb-extreme-skip` leaves a subtree to the CSS.
+`data-amb-traced-skip` leaves a subtree to the CSS.
 
 ## Known limits
 

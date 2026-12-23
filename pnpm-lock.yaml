@@ -23,9 +23,9 @@ importers:
       '@ambientcss/css':
         specifier: workspace:*
         version: link:../../packages/ambient-css
-      '@ambientcss/extreme':
+      '@ambientcss/traced':
         specifier: workspace:*
-        version: link:../../packages/ambient-extreme
+        version: link:../../packages/ambient-traced
       react:
         specifier: ^19.0.0
         version: 19.2.4
@@ -150,7 +150,7 @@ importers:
         specifier: ^1.30.1
         version: 1.31.1
 
-  packages/ambient-extreme:
+  packages/ambient-traced:
     devDependencies:
       '@types/react':
         specifier: ^19.0.8

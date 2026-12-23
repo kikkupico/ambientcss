@@ -1,0 +1,206 @@
+/* ==========================================================================
+   Ambient CSS — ray traced mode (EXPERIMENTAL)
+
+   Two jobs, both plain CSS:
+
+   1. MIRRORS. The --amb-* inputs are unregistered, so reading one back from
+      script returns its token stream ("calc(var(...) * 0.6)" and all). Each
+      is mirrored into a registered, non-inheriting --ambt-* twin, which the
+      browser resolves to a number before script ever sees it.
+
+   2. HANDOVER. Once the renderer has a frame on screen it marks what it has
+      taken over with [data-ambt], and the CSS paint for those boxes steps
+      aside. Text, focus rings, images and layout are never touched.
+
+   The --ambt-* material properties are also the authoring surface: set
+   --ambt-emit, --ambt-metal, --ambt-rough … on your own parts and the
+   renderer picks them up. They do nothing when ray traced mode is off.
+   ========================================================================== */
+
+@property --ambt-lx { syntax: "<number>"; inherits: false; initial-value: -1; }
+@property --ambt-ly { syntax: "<number>"; inherits: false; initial-value: -1; }
+@property --ambt-key { syntax: "<number>"; inherits: false; initial-value: 0.9; }
+@property --ambt-fill { syntax: "<number>"; inherits: false; initial-value: 0.7; }
+@property --ambt-hue { syntax: "<number>"; inherits: false; initial-value: 234; }
+@property --ambt-sat { syntax: "<percentage>"; inherits: false; initial-value: 15%; }
+@property --ambt-lit { syntax: "<color>"; inherits: false; initial-value: #ddd; }
+@property --ambt-thickness { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-chamfer { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-fillet { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* Emission, in multiples of paper white, tinted by the background colour. */
+@property --ambt-emit { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* 0 = dielectric, 1 = bare metal. */
+@property --ambt-metal { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Perceptual roughness of the base layer. */
+@property --ambt-rough { syntax: "<number>"; inherits: false; initial-value: 0.6; }
+/* Polished lacquer over the base. */
+@property --ambt-clear { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Stretch of the highlight across the grain. */
+@property --ambt-aniso { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* 1 = the grain runs round the element's centre. */
+@property --ambt-spun { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Slow unevenness of a grained face: what breaks its highlight into bands. */
+@property --ambt-wave { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Brightens a metal's reflection. A conductor facing you is darker than the
+   tone --amb-lit paints; this brings its average back to it. */
+@property --ambt-lift { syntax: "<number>"; inherits: false; initial-value: 1; }
+/* Micro-relief depth. */
+@property --ambt-grain { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Edge slope of a dished (+) or domed (-) face, per axis. */
+@property --ambt-dish-x { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --ambt-dish-y { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Frost: how far glass scatters its backdrop. Negative = from the gap. */
+@property --ambt-scatter { syntax: "<number>"; inherits: false; initial-value: -1; }
+/* Ribs round the rim; the element becomes a knurled ring. */
+@property --ambt-knurl { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+:where([data-amb-traced]),
+:where([data-amb-traced]) :where(*) {
+  --ambt-lx: var(--amb-light-x);
+  --ambt-ly: var(--amb-light-y);
+  --ambt-key: var(--amb-key-light-intensity);
+  --ambt-fill: var(--amb-fill-light-intensity);
+  --ambt-hue: var(--amb-light-hue);
+  --ambt-sat: var(--amb-light-saturation);
+  --ambt-lit: var(--amb-lit);
+  --ambt-thickness: var(--amb-thickness);
+  --ambt-chamfer: calc(var(--amb-chamfer) * var(--amb-chamfer-width));
+  --ambt-fillet: calc(var(--amb-fillet) * var(--amb-fillet-width));
+}
+
+/* The canvas lives at the bottom of the root's own stacking context. */
+[data-amb-traced] {
+  position: relative;
+  isolation: isolate;
+}
+
+.ambt-stage {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ambt-stage > canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  dynamic-range-limit: no-limit;
+}
+
+/* --- materials ------------------------------------------------------------ */
+
+:where([data-amb-traced]) .amb-mat-shiny {
+  --ambt-rough: 0.4;
+  --ambt-clear: 1;
+  /* Nothing polished by hand is flat; the crown is what bends a reflection. */
+  --ambt-dish-x: -0.07;
+  --ambt-dish-y: -0.07;
+}
+
+/* Roughness and stretch are the rig's GRAIN_ROUGHNESS / GRAIN_ANISO, and the
+   lobe they make is checked against Blender (fit/README.md). Metal, lift,
+   wave and grain are by eye. */
+:where([data-amb-traced]) .amb-mat-brushed {
+  --ambt-metal: 0.7;
+  --ambt-rough: 0.55;
+  --ambt-aniso: 0.75;
+  --ambt-lift: 1.3;
+  --ambt-wave: 0.03;
+  --ambt-grain: calc(0.6 * var(--amb-grain-amount));
+}
+
+:where([data-amb-traced]) .amb-mat-brushed-round {
+  --ambt-metal: 0.7;
+  --ambt-rough: 0.55;
+  --ambt-aniso: 0.75;
+  --ambt-lift: 1.3;
+  --ambt-wave: 0.012;
+  --ambt-spun: 1;
+  --ambt-grain: calc(0.3 * var(--amb-grain-amount));
+}
+
+:where([data-amb-traced]) .amb-mat-blasted {
+  --ambt-metal: 0.35;
+  --ambt-rough: 0.55;
+  --ambt-grain: var(--amb-grain-amount);
+}
+
+:where([data-amb-traced]) .amb-surface-concave { --ambt-dish-y: calc(0.2 * var(--amb-curve-scale)); }
+:where([data-amb-traced]) .amb-surface-concave-h { --ambt-dish-x: calc(0.2 * var(--amb-curve-scale)); }
+:where([data-amb-traced]) .amb-surface-convex { --ambt-dish-y: calc(-0.2 * var(--amb-curve-scale)); }
+
+/* --- @ambientcss/components parts ------------------------------------------ */
+
+:where([data-amb-traced]) .amb-button-cap {
+  --ambt-dish-x: calc(0.13 * var(--amb-curve-scale));
+  --ambt-dish-y: calc(0.13 * var(--amb-curve-scale));
+}
+
+:where([data-amb-traced]) .amb-knob-body.amb-mat-shiny {
+  --ambt-dish-x: -0.18;
+  --ambt-dish-y: -0.18;
+}
+
+:where([data-amb-traced]) .amb-slider-thumb {
+  --ambt-dish-x: calc(-0.22 * var(--amb-curve-scale));
+  --ambt-dish-y: calc(-0.22 * var(--amb-curve-scale));
+}
+
+:where([data-amb-traced]) .amb-console-key-dish {
+  --ambt-dish-x: calc(0.2 * var(--amb-curve-scale));
+  --ambt-dish-y: calc(0.2 * var(--amb-curve-scale));
+}
+
+:where([data-amb-traced]) .amb-knob-face {
+  --ambt-knurl: 48;
+}
+
+/* The console bar restates the light in its own turned frame so box-shadow
+   stays put; the renderer works in page space and wants the original. */
+:where([data-amb-traced]) .amb-console-bar-body {
+  --ambt-lx: var(--_ambx-console-light-x);
+  --ambt-ly: var(--_ambx-console-light-y);
+}
+
+:where([data-amb-traced]) .amb-select-cap { --ambt-scatter: 6; }
+
+:where([data-amb-traced]) .amb-led:not(.amb-led-off) { --ambt-emit: 5; }
+:where([data-amb-traced]) .ambx-key[data-on]:not(:disabled) .amb-select-lens { --ambt-emit: 2.6; }
+:where([data-amb-traced]) .amb-console-bank .ambx-key[data-on] .amb-console-key-led { --ambt-emit: 5; }
+
+/* --- handover ---------------------------------------------------------------- */
+
+/* The background is CLIPPED away rather than made transparent, because the
+   renderer still reads its colour every frame — and because background-clip
+   does not animate, so parts that transition background-color neither flash
+   nor lie about their value on the way in and out. `text` is the fallback:
+   it leaves the tone behind the glyphs only, over an identical tone. */
+[data-amb-traced="on"] [data-ambt] {
+  background-clip: text !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+
+@supports (background-clip: border-area) {
+  /* Not on square boxes: in Chrome 159 the background of a square-cornered box
+     can paint straight through this clip here. Any corner radius avoids it, as
+     does the text clip. Seen in fit/, not reproduced in isolation. */
+  [data-amb-traced="on"] [data-ambt]:not([data-ambt="square"]) {
+    background-clip: border-area !important;
+  }
+}
+
+[data-amb-traced="on"] [data-ambt]:is(.amb-button-cap, .amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::before,
+[data-amb-traced="on"] [data-ambt]:is(.amb-button-cap, .amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::after {
+  display: none !important;
+}
+
+[data-amb-traced]:not([data-amb-traced="on"]) > .ambt-stage {
+  visibility: hidden;
+}
