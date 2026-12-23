@@ -5,12 +5,13 @@
    reflectance is its painted colour divided by the light it was painted under,
    and what it stands on is whatever lies beneath it. */
 
-import { lampTint, parseColor } from "./color";
+import { lampTint, parseColor, toLinear } from "./color";
 import { FLAG, LIGHT_FLOATS, PRIM_FLOATS } from "./shaders";
 
 /** The ambient3d rig: mm per level, and the key softbox. */
 const MM_THICKNESS = 4.5;
 const MM_ELEVATION = 8;
+const MM_SHEET = 0.15;
 const LAMP_DISTANCE = 800;
 const LAMP_RADIUS = 280;
 
@@ -44,11 +45,11 @@ type Look = {
   height: number;
   rough: number;
   metal: number;
-  clear: number;
+  spec: number;
+  /** The background's own linear tone, before exposure is divided out. */
+  lit: number;
   aniso: number;
   spun: boolean;
-  lift: number;
-  wave: number;
   crown: number;
   grain: number;
   dishX: number;
@@ -131,6 +132,27 @@ export function splitColor(
 
 export const exposureOf = (key: number, fill: number) => key * 0.6396 + fill * 0.5496;
 
+const encode = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.max(c, 0) ** (1 / 2.4) - 0.055);
+
+/** The CSS paints glass as the rig measured it: `out = T * backdrop + V`, but
+ *  in sRGB. This is the line through the same two readings (a pane over the
+ *  reference ground, and over the dark stripe) in linear light, plus the edge
+ *  bands, from derived/notes/glass.md. */
+export function glassTransfer(alpha: number, lit: number, key: number, fill: number) {
+  const e = Math.max(exposureOf(key, fill), 0.004);
+  const out = (b: number) => (1 - alpha) * encode(b) + alpha * encode(lit);
+  const [light, dark] = [0.82 * e, 0.06 * e];
+  const slope = (toLinear(out(light)) - toLinear(out(dark))) / (light - dark);
+  const veil = (toLinear(out(dark)) - slope * dark) / e;
+  const band = (d: number) => toLinear(out(light) + d) - toLinear(out(light));
+  return {
+    through: slope,
+    veil,
+    lit: band(-0.0847 * key + 0.0219 * fill - 0.0439),
+    far: band(0.0668 * key - 0.0335 * fill + 0.0219)
+  };
+}
+
 export class Scene {
   /** Elements whose subtree must have its computed style re-read. */
   readonly dirty = new Set<Element>();
@@ -200,6 +222,7 @@ export class Scene {
       groove,
       glass,
       color: rho,
+      lit: bg[1],
       alpha: bg[3],
       emit,
       // --amb-thickness inherits; only a body or a cut gives it meaning.
@@ -213,11 +236,9 @@ export class Scene {
       height: num(s.height),
       rough: Math.min(1, Math.max(0.05, p("--ambt-rough"))),
       metal: Math.min(1, Math.max(0, p("--ambt-metal"))),
-      clear: Math.max(0, p("--ambt-clear")),
+      spec: Math.max(0, p("--ambt-spec")),
       aniso: Math.min(0.95, Math.max(0, p("--ambt-aniso"))),
       spun: p("--ambt-spun") > 0,
-      lift: p("--ambt-lift"),
-      wave: p("--ambt-wave"),
       crown: p("--ambt-crown"),
       grain: Math.max(0, p("--ambt-grain")),
       dishX: p("--ambt-dish-x"),
@@ -267,7 +288,7 @@ export class Scene {
     }
     items.push({
       el: null,
-      look: { ...rootLook, captured: true, ambient: false, groove: false, glass: false, color: floor, alpha: 1, thickness: 0, dishX: 0, dishY: 0, knurl: 0, metal: 0, clear: 0, rough: 0.7, grain: 0, aniso: 0, spun: false, chamfer: 0, fillet: 0 },
+      look: { ...rootLook, captured: true, ambient: false, groove: false, glass: false, color: floor, alpha: 1, thickness: 0, dishX: 0, dishY: 0, knurl: 0, metal: 0, spec: 0, crown: 0, rough: 1, grain: 0, aniso: 0, spun: false, chamfer: 0, fillet: 0 },
       box: { l: -1e4, t: -1e4, r: origin.width + 1e4, b: origin.height + 1e4 },
       cx: origin.width / 2, cy: origin.height / 2,
       hw: origin.width / 2 + 1e4, hh: origin.height / 2 + 1e4,
@@ -373,7 +394,8 @@ export class Scene {
       const body = it.zt - it.zb;
       const lx = this.lightTable[it.light]![0]!;
       const ly = this.lightTable[it.light]![1]!;
-      const near = body > 0.05 ? 14 + body : 8;
+      // Far enough out that light thrown back by a lit wall has died away.
+      const near = body > 0.05 ? 14 + Math.min(4 * it.zt, 80) : 8;
       // The shadow runs from the slab's top, plus the lamp's own spread.
       const run = body > 0.05 ? Math.min(it.zt * 1.35, 90) : 0;
       const reach: Box = {
@@ -390,23 +412,23 @@ export class Scene {
       const k = it.look;
       const t = body > 0.05 ? body : 0;
       const fillet = k.fillet > 0 || k.chamfer <= 0;
-      const bevel = k.fillet > 0 ? 1.9 * k.fillet : k.chamfer > 0 ? 1.35 * k.chamfer : 0.45;
-      // A crown belongs to something finger sized; a lacquered panel lies flat.
-      // Square corners reach further out, so a tile is crowned less than a disc.
-      const short = Math.max(1, Math.min(it.hw, it.hh));
-      const crown = k.crown * Math.min(1, 60 / short) * (0.7 + 0.3 * Math.min(1, it.r / short));
+      // The rig's edge_mm: 1mm of chamfer or 2mm of fillet per width level,
+      // never wider than the body is thick.
+      const cut = k.fillet > 0 ? 2 * Math.min(k.fillet, k.thickness) : Math.min(k.chamfer, k.thickness);
+      const bevel = Math.max(0, Math.min(cut, t - 0.5, Math.min(it.hw, it.hh) * 0.98));
+      const pane = k.glass ? glassTransfer(k.alpha, k.lit, k.light[2]!, k.light[3]!) : undefined;
       f.set([
         it.cx, it.cy, it.hw, it.hh,
         Math.cos(it.angle), Math.sin(it.angle), it.zb, it.zt,
-        it.r, Math.min(bevel, t * 0.8, Math.min(it.hw, it.hh) * 0.5), 0, 0,
+        it.r, bevel, 0, 0,
         k.dishX, k.dishY, k.knurl, k.glass ? it.opacity : it.opacity * k.alpha,
-        ...k.color, k.alpha,
-        ...k.emit, k.scatter >= 0 ? k.scatter : 0.5 + 0.35 * Math.max(0, it.zb - (items[it.support]?.zt ?? 0)) + 0.12 * t,
+        ...(pane ? k.color.map((c) => (pane.veil * c) / Math.max(...k.color, 1e-4)) : k.color), pane ? 1 : k.alpha,
+        ...k.emit, k.scatter >= 0 ? k.scatter : 0.1884 * Math.max(0, it.zb - (items[it.support]?.zt ?? 0)) + 0.1393 * t,
         k.rough, k.metal, k.aniso, k.grain,
         it.clip.l, it.clip.t, it.clip.r, it.clip.b,
         ...it.wall, it.layer,
-        k.clear, k.knurl > 0 ? it.hw * 0.89 : 0, k.lift, k.wave,
-        crown, crown, 0, 0
+        k.spec, k.knurl > 0 ? it.hw * 0.89 : 0, k.crown, pane?.through ?? 0,
+        pane?.lit ?? 0, pane?.far ?? 0, 0, 0
       ], o);
       u[o + 10] = it.flags | (fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0);
       u[o + 11] = it.light;
@@ -504,7 +526,8 @@ export function stack<T extends Stackable>(items: T[]): T[] {
       return;
     }
     it.zb = base + k.elevation * MM_ELEVATION;
-    it.zt = it.zb + thick * MM_THICKNESS;
+    // A sheet has no thickness to speak of, but once raised it does cast.
+    it.zt = it.zb + Math.max(thick * MM_THICKNESS, k.ambient && k.elevation > 0 ? MM_SHEET : 0);
   });
   return items;
 }

@@ -1,5 +1,6 @@
 /* Shoot plates: node fit/shoot.mjs <outDir> <cases.json>
-   cases: { name: { class, style, scene } } -> <outDir>/<name>.png, 256px. */
+   cases: { name: { class, style, scene } } -> <outDir>/<name>.png, 512px, the
+   rig's own framing. Four pages run at once. */
 import { readFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -22,14 +23,20 @@ const server = await createServer({
 await server.listen();
 const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--enable-unsafe-webgpu", "--use-angle=metal"] });
 try {
-  const page = await browser.newPage({ viewport: { width: 512, height: 512 }, deviceScaleFactor: 2 });
-  page.on("console", (m) => ["warning", "error"].includes(m.type()) && console.log(m.text()));
-  for (const [name, c] of Object.entries(cases)) {
-    await page.goto(`${server.resolvedUrls.local[0]}?${new URLSearchParams(c)}`);
-    await page.waitForFunction(() => document.title === "ready", null, { timeout: 15000 });
-    await page.waitForTimeout(80);
-    await page.screenshot({ path: path.join(out, `${name}.png`), clip: { x: 192, y: 192, width: 128, height: 128 } });
-  }
+  const queue = Object.entries(cases);
+  const worker = async () => {
+    const page = await browser.newPage({ viewport: { width: 256, height: 256 }, deviceScaleFactor: 4 });
+    page.on("console", (m) => m.type() === "warning" && console.log(m.text()));
+    page.on("pageerror", (e) => console.log(e.message));
+    for (let next; (next = queue.shift()); ) {
+      const [name, c] = next;
+      await page.goto(`${server.resolvedUrls.local[0]}?${new URLSearchParams(c)}`);
+      await page.waitForFunction(() => document.title === "ready", null, { timeout: 30000 });
+      await page.waitForTimeout(80);
+      await page.screenshot({ path: path.join(out, `${name}.png`), clip: { x: 64, y: 64, width: 128, height: 128 } });
+    }
+  };
+  await Promise.all([worker(), worker(), worker(), worker()]);
 } finally {
   await browser.close();
   await server.close();

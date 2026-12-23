@@ -1,36 +1,50 @@
-# Checking the metals against Blender
+# Scoring against Blender
+
+Nothing in this renderer's materials is set by eye. Constants come from
+`ambient3d`, or are solved against its renders, and this scores the result.
 
 ```sh
-cd ambient3d && blender -b -P traced_metals.py -- --samples 64
-cd ../packages/ambient-traced
-node fit/shoot.mjs <outDir> <cases.json>   # { name: { class, style, scene } }
-python3 fit/compare.py ../../ambient3d/renders/traced/*.png <outDir>/*.png
+python3 fit/rig.py cases > cases.json
+node fit/shoot.mjs <outDir> cases.json
+python3 fit/rig.py score <outDir> sheet.png   # sheet: Blender, ours, difference
 ```
 
-`traced_metals.py` is separate from the calibration manifest, whose rig is
-orthographic and builds these finishes as dielectrics.
+Referents are the calibration manifest's own frames, plus
+`ambient3d/traced_materials.py` for the metals, the rubber and gloss, where the
+manifest's materials were chosen to suit a CSS fit rather than to be realistic.
+`ambient.css` is still calibrated on the manifest and is not touched by this.
 
-## Grounded: the highlight lobe
+RMS L* error inside the element, per pixel:
 
-Pure conductor, albedo .49, no grain, wave or lift, key .9, fill .7. Blender is
-the `aniso25` construction. The `groove` renders, made of real grooves, settle
-which way the highlight runs: towards the lamp.
+| | error |
+|---|---|
+| Flat, chamfer, fillet, raised, groove | 0.5 to 1.7 |
+| Curved surfaces | 2.4 (we keep the outline and shadow of a flat slab) |
+| Brushed | 0.8 to 1.2 |
+| Spun | 1.4 |
+| Rubber | 1.9 (average tone within 0.5) |
+| Shiny (what gloss adds) | 0.8 |
+| Glass, resting / raised | 1.1 to 2.2 / 3.1 to 4.1 |
+| Mean of all scenes | 1.4 |
 
-| | Blender | traced |
-|---|---|---|
-| Spun, lamp top left: bearing, width | 45°, 45° | 45°, 45° |
-| Spun, lamp top left: contrast, tone | 3.22, .33 | 3.28, .31 |
-| Spun, lamp at top: contrast, tone | 2.97, .34 | 3.10, .32 |
-| Brushed, lamp top left: tone | .24 | .22 |
-| Brushed, lamp at top: tone | .64 | .62 |
+## Where the constants come from
 
-## Not grounded
+- **Metals**: aluminium F0 .91, the rig's roughness .55, anisotropy .75 and
+  height field. Bump .2mm was solved for the photographed grain. Tone was not:
+  it came out at L* 74.4 against the photograph's 74.2.
+- **Rubber** (`.amb-mat-blasted`): roughness .43, bump .32mm, albedo .066,
+  solved together for the photograph's tone, grain and bright skew.
+- **Gloss**: roughness .08, on a cap whose rim leans 45 degrees.
+- **Glass**: the transfer, blur and edge bands measured in
+  `ambient3d/derived/notes/glass.md`. It has no lamp highlight because a pane of
+  roughness .65 shows none in Blender either.
 
-- **Shipped metal, lift and wave** are by eye. A flat brushed plate is one even
-  grey in Blender too; the belly that gives it a sweep is an invention.
-- **Tone.** The shipped brushed plate averages .37 with the lamp top left and
-  .65 with it at the top. The CSS paints .47 for both.
-- **Grain.** The rig's relief (RMS 1.6 L*, row/column 4.8 for brushed) is a
-  dielectric's. The shipped brushed plate reads 1.6 and 1.5 with the lamp top
-  left, 4.4 and 5.0 with it at the top. About 1 L* of the first is sampling
-  noise: a plate with no grain at all measures 1.05.
+The photographs' figures are in `.plans/amb-mat-brushed-rubber.md`. Their
+physical scale is unknown, so grain size is the rig's assumption.
+
+## Still approximate
+
+- Raised glass: its shadow in Blender has a dark rim and a bright halo; ours is
+  even. `GLASS_KEY` is the best single value.
+- Not scored yet: lamps, bloom, knurled rims, and whole components.
+- Sampling noise is about 1 L* at 256 samples and is part of every figure.

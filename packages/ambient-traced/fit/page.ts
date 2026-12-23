@@ -1,5 +1,6 @@
-/* One plate, framed as ambient3d/traced_metals.py frames it: 80mm square,
-   centred under the viewer, on the reference ground. */
+/* One element, framed as ambient3d's calibration rig frames its plate: centred
+   on the reference ground, 1px = 1mm, seen from so far off that the view is
+   the rig's orthographic one (?eye=1100 for the shipped perspective). */
 import "../../ambient-css/src/ambient.css";
 import "../src/traced.css";
 import { mountTraced } from "../src/index";
@@ -10,11 +11,19 @@ const plate = document.getElementById("plate")!;
 plate.className = q.get("class") ?? "";
 plate.style.cssText += q.get("style") ?? "";
 root.style.cssText += q.get("scene") ?? "";
+for (const css of JSON.parse(q.get("decals") ?? "[]") as string[]) {
+  const d = document.createElement("div");
+  d.className = "amb-surface decal";
+  d.style.cssText = css;
+  plate.before(d);
+}
 const traced = mountTraced(root, {
-  bloom: 0,
+  bloom: Number(q.get("bloom") ?? 0),
+  maxScale: 4,
+  maxSamples: Number(q.get("samples") ?? 256),
+  viewerDistance: Number(q.get("eye") ?? 1e6),
   onFrame: (s) => {
     if (traced.enabled && s.samples >= s.maxSamples) document.title = "ready";
   }
 });
-if (q.has("css")) document.title = "ready";
-else if (await traced.prepare()) traced.enable();
+if (await traced.prepare()) traced.enable();

@@ -15,6 +15,11 @@ export const PRIM_FLOATS = 44;
 export const LIGHT_FLOATS = 12;
 export const FRAME_BYTES = 96;
 
+/** What a frosted pane lets through to its own shadow: of the lamp, and of
+ *  everything else. Fitted against the rig's glass frames (fit/rig.py). */
+export const GLASS_KEY = 0.8;
+export const GLASS_FILL = 1;
+
 export const FLAG = {
   glass: 1,
   groove: 2,
@@ -58,8 +63,8 @@ struct Prim {
   rough: f32, metal: f32, aniso: f32, grain: f32,
   clip: vec4f,
   wall: vec3f, layer: f32,
-  clear: f32, inner: f32, lift: f32, wave: f32,
-  crown: vec2f, pad0: vec2f,
+  spec: f32, inner: f32, crown: f32, frost: f32,
+  band: vec2f, pad0: vec2f,
 }
 
 struct Light {
@@ -85,6 +90,11 @@ const GROOVE = 2u;
 const FILLET = 4u;
 const SPUN = 8u;
 const UNSEEN = 16u;
+/* --amb-albedo is a metal's painted tone; aluminium's .49 stands for the .91
+   it really reflects (ambient3d/traced_materials.py). */
+const METAL = 0.91 / 0.49;
+const GLASS_KEY = ${GLASS_KEY};
+const GLASS_FILL = ${GLASS_FILL};
 const NONE = 0xffffffffu;
 const EMIT_RESET = 0x80000000u;
 
@@ -126,33 +136,59 @@ fn basis(n: vec3f) -> mat3x3f {
                  vec3f(b, s + n.y * n.y * a, -n.y), n);
 }
 
-/* ---- noise, for micro-relief -------------------------------------------- */
+/* ---- micro-relief: Blender's Noise Texture, bit for bit --------------------
 
-fn hash2(p: vec2f) -> f32 {
-  let q = vec2u(vec2i(floor(p)) + vec2i(32768));
-  return f32(pcg(q.x + pcg(q.y)) & 0xffffu) / 65535.0;
+   Perlin fBm at the settings of amb_params._height_field (Detail 2,
+   Roughness .6, and the node's default Scale of 5), hashed as Cycles does,
+   so a plate here carries the same grain as the same plate in the rig. */
+
+fn rotl(x: u32, k: u32) -> u32 { return (x << k) | (x >> (32u - k)); }
+fn hash3(p: vec3i) -> u32 {
+  let k = vec3u(p);
+  let i = 0xdeadbeefu + 12u + 13u;
+  var a = i + k.x; var b = i + k.y; var c = i + k.z;
+  c ^= b; c -= rotl(b, 14u);
+  a ^= c; a -= rotl(c, 11u);
+  b ^= a; b -= rotl(a, 25u);
+  c ^= b; c -= rotl(b, 16u);
+  a ^= c; a -= rotl(c, 4u);
+  b ^= a; b -= rotl(a, 14u);
+  c ^= b; c -= rotl(b, 24u);
+  return c;
 }
-fn vnoise(p: vec2f) -> f32 {
+fn grad3(hash: u32, p: vec3f) -> f32 {
+  let h = hash & 15u;
+  let u = select(p.y, p.x, h < 8u);
+  let vt = select(p.z, p.x, h == 12u || h == 14u);
+  let v = select(vt, p.y, h < 4u);
+  return select(u, -u, (h & 1u) != 0u) + select(v, -v, (h & 2u) != 0u);
+}
+fn perlin(p: vec3f) -> f32 {
+  let i = vec3i(floor(p));
   let f = fract(p);
-  let u = f * f * (3.0 - 2.0 * f);
-  let a = mix(hash2(p), hash2(p + vec2f(1.0, 0.0)), u.x);
-  let b = mix(hash2(p + vec2f(0.0, 1.0)), hash2(p + vec2f(1.0, 1.0)), u.x);
-  return mix(a, b, u.y);
+  let w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  var c: array<f32, 8>;
+  for (var k = 0; k < 8; k++) {
+    let o = vec3i(k & 1, (k >> 1u) & 1, (k >> 2u) & 1);
+    c[k] = grad3(hash3(i + o), f - vec3f(o));
+  }
+  let x = mix(vec4f(c[0], c[2], c[4], c[6]), vec4f(c[1], c[3], c[5], c[7]), w.x);
+  let y = mix(x.xz, x.yw, w.y);
+  return 0.982 * mix(y.x, y.y, w.z);
+}
+fn height(p: vec3f) -> f32 {
+  let q = p * 5.0;
+  return 0.5 + 0.5 * (perlin(q) + 0.6 * perlin(q * 2.0) + 0.36 * perlin(q * 4.0)) / 1.96;
 }
 
-/* Slope across a cut, at (along, across) mm: hairlines, the coarser cuts
-   between them, and a few deep strays wide enough to survive averaging. */
-fn scratch(p: vec2f) -> f32 {
-  let hair = vnoise(vec2f(p.x / 28.0 + 7.0, p.y * 2.3)) - 0.5;
-  let cut = vnoise(vec2f(p.x / 40.0, p.y * 0.8 + 90.0)) - 0.5;
-  let s = vnoise(vec2f(p.x / 60.0 + 31.0, p.y * 1.1 + 40.0));
-  let stray = smoothstep(0.8, 0.95, s);
-  return 0.5 * hair + 0.6 * cut + 0.5 * stray;
-}
-
-/* Lean along the cut, stroke by stroke. */
-fn lean(p: vec2f) -> f32 {
-  return vnoise(vec2f(p.x / 70.0 + 3.0, p.y * 0.9)) + 0.7 * vnoise(vec2f(p.x / 90.0, p.y * 0.21 + 60.0)) - 0.85;
+/* The finish's height field at a point in the element's own mm. GRAIN_ALONG
+   40, GRAIN_ACROSS and BLAST_PERIOD 2.5, GRAIN_REPR_RADIUS 28; z is the top
+   of the rig's plate, which the 3D noise also reads. Blender's y points up. */
+fn relief(P: Prim, q: vec2f) -> f32 {
+  let p = vec2f(q.x, -q.y);
+  if ((P.flags & SPUN) != 0u) { return height(vec3f(atan2(p.y, p.x) * 28.0 / 40.0, length(p) / 2.5, 0.0)); }
+  if (P.aniso > 0.0) { return height(vec3f(p.x / 40.0, p.y / 2.5, 0.15)); }
+  return height(vec3f(p, 0.15) / 2.5);
 }
 
 /* ---- geometry ------------------------------------------------------------ */
@@ -264,6 +300,7 @@ fn trace(o: vec3f, d: vec3f, self_: u32, tmax: f32) -> Hit {
       continue;
     }
     if (P.opacity < 1.0 && rnd() > P.opacity) { continue; }
+    if ((P.flags & GLASS) != 0u && rnd() < GLASS_FILL) { continue; }
     let dz = select(-1.0, 1.0, d.z >= 0.0) * max(abs(d.z), 1e-5);
     let ta = (P.zb - o.z) / dz;
     let tb = (P.zt - o.z) / dz;
@@ -319,7 +356,11 @@ fn visible(o: vec3f, self_: u32, jitter: vec2f) -> f32 {
     let t0 = max(s.x, max((P.zb - o.z) / d.z, 0.01));
     let t1 = min(s.y, (P.zt - o.z) / d.z);
     if (t0 < t1) {
-      if ((P.flags & GLASS) != 0u) { T *= 0.74; }
+      if ((P.flags & GLASS) != 0u) {
+        // Under a resting pane the shading is part of its measured transfer;
+        // it becomes a shadow of its own as the pane lifts off.
+        T *= select(GLASS_KEY, mix(1.0, GLASS_KEY, clamp((P.zb - o.z) / 4.0, 0.0, 1.0)), s.x < 0.0);
+      }
       else { T *= 1.0 - P.opacity; }
       if (T < 0.01) { return 0.0; }
     }
@@ -343,46 +384,50 @@ fn nearLamp(P: Prim, L: Light, p: vec2f) -> Light {
   return M;
 }
 
+/* The softbox's own axes: square to the page's centre, its up edge towards
+   +z, which is how the rig's Track To constraint rolls it. */
+fn lampAxes(ld: vec3f) -> mat2x3f {
+  let flat_ = length(ld.xy);
+  if (flat_ < 1e-3) { return mat2x3f(vec3f(1.0, 0.0, 0.0), vec3f(0.0, 1.0, 0.0)); }
+  let x = vec3f(-ld.y, ld.x, 0.0) / flat_;
+  return mat2x3f(x, cross(ld, x));
+}
+
+/* Mean height of the lamp's direction, over its four Gauss points: what a level
+   face receives, and so what the key is normalised by. */
+fn lampLevel(L: Light) -> f32 {
+  let b = lampAxes(normalize(L.pos));
+  let x = b[0] * L.radius * 0.57735;
+  let y = b[1] * L.radius * 0.57735;
+  return 0.25 * (normalize(L.pos + x + y).z + normalize(L.pos + x - y).z + normalize(L.pos - x + y).z + normalize(L.pos - x - y).z);
+}
+
 fn lightDir(L: Light, u: vec2f) -> vec3f {
-  let b = basis(normalize(L.pos));
-  let k = disk(u) * L.radius;
+  let b = lampAxes(normalize(L.pos));
+  let k = (u * 2.0 - 1.0) * L.radius;
   return normalize(L.pos + b[0] * k.x + b[1] * k.y);
 }
 
-/* The studio a specular ray sees when it leaves the page: ambient3d's white
-   studio (amb_model.studio_*), and for polished surfaces, which cannot find
-   it any other way, the key softbox itself. Everything bright in here hangs
-   off the lamp, so a reflection moves, swells and dims as the light does. */
-fn studio(L: Light, d: vec3f, sharp: f32) -> vec3f {
-  let sweep = select(0.7 + 0.3 * smoothstep(-0.15, 0.0, d.z), 1.0 + 2.5 * smoothstep(0.0, 0.766, d.z), d.z >= 0.0);
-  var e = L.fill * 0.32680 * sweep;
-  if (sharp <= 0.0) { return e * L.tint; }
+/* ambient3d's white studio (amb_model.studio_profile and studio_norm),
+   relative to the fill an open, level face receives. */
+fn sky(z: f32) -> f32 {
+  return 0.32680 * select(0.7 + 0.3 * smoothstep(-0.15, 0.0, z), 1.0 + 2.5 * smoothstep(0.0, 0.766, z), z >= 0.0);
+}
 
-  // The softbox: a square, like the rig's, facing the page.
-  let dist = length(L.pos);
-  let ld = L.pos / dist;
-  let c = dot(d, ld);
-  if (c > 0.0) {
-    let b = basis(ld);
+/* What a specular ray sees when it leaves the page. The lamp itself is only
+   in view of lobes too tight to be lit by sampling it. */
+fn studio(L: Light, d: vec3f, lamp: bool) -> vec3f {
+  var e = L.fill * sky(d.z);
+  if (lamp) {
+    let dist = length(L.pos);
+    let ld = L.pos / dist;
+    let c = dot(d, ld);
     let side = L.radius / dist;
-    let k = abs(vec2f(dot(d, b[0]), dot(d, b[1]))) / c;
-    let w = max(k - side + 0.05, vec2f(0.0));
-    let edge = length(w) - 0.05;
-    // As bright as it must be to light the page the way it does: the same
-    // key from a smaller patch of sky is a hotter highlight.
-    let glare = L.key * PI / (4.0 * side * side * max(ld.z, 0.2));
-    e += sharp * glare * (smoothstep(0.02, -0.02, edge)
-      // Halo: what the lacquer's own faint haze scatters around it.
-      + 0.035 * exp(-max(edge, 0.0) * 5.0));
+    if (c > 0.0 && all(abs(d * lampAxes(ld)) < vec2f(side * c))) {
+      // As bright as it must be to light the page the way it does.
+      e += L.key * PI / (4.0 * side * side * max(ld.z, 0.05));
+    }
   }
-  // A big soft reflector across the room lifts the far edge.
-  let flatLen = max(length(L.pos.xy), 1.0);
-  let away = -L.pos.xy / flatLen;
-  let p = d.xy / max(d.z, 0.08);
-  let along = dot(p, away);
-  let across = dot(p, vec2f(-away.y, away.x));
-  let card = step(0.0, d.z) * smoothstep(0.75, 0.0, abs(along - 1.5)) * smoothstep(1.9, 0.3, abs(across));
-  e += sharp * (L.fill + 0.6 * L.key) * 1.1 * card * smoothstep(0.0, 300.0, flatLen);
   return e * L.tint;
 }
 
@@ -414,6 +459,14 @@ fn schlick(f0: vec3f, c: f32) -> vec3f {
   return f0 + (1.0 - f0) * pow(1.0 - clamp(c, 0.0, 1.0), 5.0);
 }
 
+/* Light a rough lobe loses by following each ray through one bounce only,
+   as a function of alpha and view angle (a least-squares fit to a sampled
+   table, within 0.06). Principled's multiscatter GGX puts it back. */
+fn lobeLoss(a: f32, mu: f32) -> f32 {
+  let m = vec3f(1.0, mu, mu * mu);
+  return clamp(a * (dot(vec3f(0.876, -0.548, -0.424), m) + a * (dot(vec3f(-1.873, 4.98, -1.139), m) + a * dot(vec3f(1.184, -3.5, 1.114), m))), 0.0, 0.8);
+}
+
 /* ---- shading --------------------------------------------------------------- */
 
 /* Windowed to the reach the CPU binned emitters with, so no tile edge shows. */
@@ -437,20 +490,17 @@ fn surface(id: u32, p: vec2f) -> Surf {
     nl = e.xy * mix(0.35, 1.5, into);
     z = P.zt - into * into * 2.0;
   } else if ((P.flags & GROOVE) != 0u) {
-    // The floor meets the wall in a small cove.
-    let d = -e.z;
-    nl = -e.xy * 0.9 * (1.0 - smoothstep(0.0, 1.1, d));
+    nl = vec2f(0.0);
   } else {
     let d = -e.z;
     let w = P.bevel;
     if (d < w && w > 0.0) {
       if ((P.flags & FILLET) != 0u) {
-        let x = clamp(1.0 - d / w, 0.0, 0.97);
+        let x = clamp(1.0 - d / w, 0.0, 0.999);
         tilt = x / sqrt(1.0 - x * x);
         z -= w * (1.0 - sqrt(1.0 - x * x));
       } else {
-        // 45 degrees, with both arrises broken so they catch a hairline.
-        tilt = 1.0 * smoothstep(0.0, 0.28, 1.0 - d / w) + 0.7 * smoothstep(0.75, 1.0, 1.0 - d / w);
+        tilt = 1.0;
         z -= w - d;
       }
       nl = e.xy * tilt;
@@ -460,64 +510,90 @@ fn surface(id: u32, p: vec2f) -> Surf {
 
   // Micro-relief rides in the element's own space, so it moves with it.
   var tang = vec2f(1.0, 0.0);
-  if ((P.flags & SPUN) != 0u) {
-    let l = max(length(q), 0.5);
-    let er = q / l;
-    tang = vec2f(-er.y, er.x);
-    if (P.grain > 0.0) {
-      // Folded, so the pattern meets itself where the angle wraps.
-      let around = abs(atan2(q.y, q.x));
-      nl += er * scratch(vec2f(around * 28.0, l)) * P.grain;
-      // Chatter: the tool leans a little from one pass to the next.
-      nl += tang * lean(vec2f(around * 28.0, l)) * P.wave;
-    }
-  } else if (P.aniso > 0.0) {
-    nl.y += scratch(q) * P.grain;
-    // A straight grain points every groove the same way, so a dead flat plate
-    // is one even grey — in Blender too. What makes brushed metal read is
-    // that no real sheet is flat: it bellies a little, and each stroke of
-    // the belt leans its own way. Only a lean ALONG the grain matters; the
-    // lobe is far too wide across it to notice.
-    let belly = vnoise(vec2f(q.x / 46.0 + 11.0, q.y / 150.0)) - 0.5;
-    nl.x += (lean(q) + 3.0 * belly + 3.5 * q.x / max(P.half.x, 1.0)) * P.wave;
-  } else if (P.grain > 0.0) {
-    let s = q * 1.15;
-    nl += (vec2f(vnoise(s), vnoise(s + vec2f(57.0, 13.0))) - 0.5) * 0.42 * P.grain;
-    nl += (vec2f(vnoise(s * 2.1), vnoise(s * 2.1 + vec2f(17.0, 71.0))) - 0.5) * 0.25 * P.grain;
+  if ((P.flags & SPUN) != 0u) { tang = vec2f(-q.y, q.x) / max(length(q), 1e-3); }
+  if (P.grain > 0.0) {
+    // Blender's Bump node: P.grain is its Distance in mm.
+    let h = relief(P, q);
+    let g = vec2f(relief(P, q + vec2f(0.025, 0.0)), relief(P, q + vec2f(0.0, 0.025))) - h;
+    nl -= g / 0.025 * P.grain;
   }
-
-  var n = normalize(vec3f(toWorld(P, nl), 1.0));
-
-  // The lip of any groove cut into this face is broken too.
-  for (var i = 0u; i < tl.count; i++) {
-    let gid = lists[tl.start + i];
-    if ((prims[gid].flags & GROOVE) == 0u || gid == id) { continue; }
-    let G = prims[gid];
-    if (abs(G.zb - P.zt) > 0.02) { continue; }
-    let g = sdf(G, toLocal(G, p - G.c));
-    if (g.z > 0.0 && g.z < 0.9) {
-      n = normalize(n + vec3f(-toWorld(G, g.xy) * (1.0 - g.z / 0.9) * 0.9, 0.0));
-    }
-  }
+  let n = normalize(vec3f(toWorld(P, nl), 1.0));
   return Surf(vec3f(p, z), n, vec3f(toWorld(P, tang), 0.0), id);
 }
 
-/* What a secondary ray brings back from the page: one more bounce of key,
-   a room-lit floor under it, and whatever the thing itself emits. */
+/* A ray heading down past the element lands on whatever is drawn there. */
+fn ground(o: vec3f, d: vec3f, self_: u32, drop: f32) -> vec3f {
+  let p = o.xy + d.xy / max(-d.z, 0.02) * drop;
+  var k = pick(p, tl.count);
+  if (k > 0u && lists[tl.start + k - 1u] == self_) { k = pick(p, k - 1u); }
+  if (k == 0u) { return vec3f(0.0); }
+  let id = lists[tl.start + k - 1u];
+  let G = prims[id];
+  let L = lights[G.light];
+  return G.color * (L.key * visible(vec3f(p, G.zt + 0.02), id, rnd2()) + L.fill) + G.emit;
+}
+
+/* The last thing a path sees: lit by the lamp, and by half of an open sky. */
+fn terminal(h: Hit, o: vec3f, d: vec3f) -> vec3f {
+  let P = prims[h.id];
+  let L = lights[P.light];
+  let ld = normalize(L.pos);
+  let ndl = max(dot(h.n, ld), 0.0);
+  let c = select(P.color, P.wall, h.wall);
+  var key = 0.0;
+  if (ndl > 0.0) { key = L.key * ndl / ld.z * visible(o + d * h.t + h.n * 0.05, h.id, rnd2()); }
+  return c * (key + L.fill * 0.5) + select(P.emit, vec3f(0.0), h.wall);
+}
+
+/* What a secondary ray brings back from the page: lamp, and one more bounce. */
 fn bounce(h: Hit, o: vec3f, d: vec3f) -> vec3f {
   let P = prims[h.id];
   let L = lights[P.light];
   let c = select(P.color, P.wall, h.wall);
-  let ld = normalize(L.pos);
+  let p = o + d * h.t + h.n * 0.05;
+  let ju = rnd2();
+  let ld = lightDir(L, ju);
   let ndl = max(dot(h.n, ld), 0.0);
-  var key = 0.0;
-  if (ndl > 0.0 && L.key > 0.0) {
-    let p = o + d * h.t + h.n * 0.05;
-    // Inside a groove only the wall can see out; the rim test covers it.
-    key = L.key * min(ndl / ld.z, 1.6) * visible(p, h.id, rnd2());
-  }
-  let emit = select(P.emit, vec3f(0.0), h.wall);
-  return c * (key + L.fill * 0.5) + emit;
+  var e = vec3f(0.0);
+  if (ndl > 0.0 && L.key > 0.0) { e += L.key * ndl / lampLevel(L) * visible(p, h.id, ju); }
+  let u = rnd2();
+  let d2 = basis(h.n) * vec3f(disk(u), sqrt(max(0.0, 1.0 - u.x)));
+  let h2 = trace(p, d2, h.id, 400.0);
+  if (h2.id != NONE) { e += terminal(h2, p, d2); }
+  else if (d2.z < 0.0) { e += ground(p, d2, h.id, max(p.z - P.zb, 0.1)); }
+  else { e += L.fill * sky(d2.z); }
+  return c * e + select(P.emit, vec3f(0.0), h.wall);
+}
+
+/* A flat face shows a flat-on viewer no lamp at all, so gloss is seen on a
+   shallow cap whose rim leans 45 degrees: it mirrors the whole room and none
+   of the page (build_cap in ambient3d/traced_materials.py). A disc takes its
+   normals as they are, a tile through the usual square-to-disc map. */
+fn glossNormal(P: Prim, S: Surf) -> vec3f {
+  if (P.crown <= 0.0) { return S.n; }
+  let s = clamp(toLocal(P, S.pos.xy - P.c) / max(P.half, vec2f(1.0)), vec2f(-1.0), vec2f(1.0));
+  let round_ = clamp(P.r / max(min(P.half.x, P.half.y), 0.1), 0.0, 1.0);
+  var m = mix(s * sqrt(1.0 - s.yx * s.yx * 0.5), s, round_) * 0.70711 * P.crown;
+  m *= min(1.0, 0.998 / max(length(m), 1e-4));
+  let dome = m / sqrt(1.0 - dot(m, m));
+  return normalize(vec3f(S.n.xy / max(S.n.z, 0.05) + toWorld(P, dome), 1.0));
+}
+
+/* Cycles' own two corrections for a bumped normal on a flat face: diffuse light
+   fades out before the true horizon (bump_shadowing_term), and a facet may not lean
+   so far that it mirrors the viewer into the face (ensure_valid_specular_
+   reflection; exact for the rig's flat-on view, slope 1 is that limit). */
+fn bumpShade(P: Prim, n: vec3f, l: vec3f) -> f32 {
+  if (P.grain <= 0.0) { return 1.0; }
+  let g = l.z / max(dot(n, l) * n.z, 1e-4);
+  if (g >= 1.0) { return 1.0; }
+  if (g <= 0.0) { return 0.0; }
+  return g + g * g - g * g * g;
+}
+fn bumpMirror(P: Prim, n: vec3f) -> vec3f {
+  let k = length(n.xy) / max(n.z, 1e-3);
+  if (P.grain <= 0.0 || k <= 0.99) { return n; }
+  return normalize(vec3f(n.xy / length(n.xy) * 0.99, 1.0));
 }
 
 fn shade(S: Surf, V: vec3f) -> vec3f {
@@ -526,15 +602,19 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   let L = nearLamp(P, far, S.pos.xy);
   let n = S.n;
   let o = S.pos + n * 0.02;
-  let ndv = max(dot(n, V), 0.05);
   var out = P.emit;
 
-  let diffuse = P.color * (1.0 - P.metal);
-  // The painted tone already includes a paint's own broad sheen, so the base
-  // lobe is kept low, and hands over entirely to a clearcoat. A metal's tone
+  // Blender's Principled: IOR 1.5 at specular level .5 is F0 .04, and the
+  // diffuse base gets what the specular layer lets through. A metal's tone
   // carries the lamp's tint, which its reflections are about to apply again.
-  let f0 = mix(vec3f(0.018 * (1.0 - min(P.clear, 1.0))), min(P.color * P.lift / max(L.tint, vec3f(0.25)), vec3f(1.0)), P.metal);
-  let ar = max(P.rough * P.rough, 0.004);
+  let gn = bumpMirror(P, glossNormal(P, S));
+  let f0 = mix(vec3f(0.04 * P.spec), min(P.color * METAL / max(L.tint, vec3f(0.25)), vec3f(1.0)), P.metal);
+  let glossy = max(P.spec, P.metal) > 0.0;
+  let gdv = max(dot(gn, V), 0.03);
+  let F = select(vec3f(0.0), schlick(f0, gdv), glossy);
+  let diffuse = P.color * (1.0 - P.metal) * (1.0 - max(F.x, max(F.y, F.z)) * step(P.metal, 0.5));
+
+  let ar = max(P.rough * P.rough, 0.002);
   // x runs ALONG the grooves, y across them. Groove walls lean sideways, so
   // it is across that light scatters: the lobe is wide in y. (Blender's
   // Principled puts the wide axis on its tangent; referents built from real
@@ -543,28 +623,33 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
   let a = vec2f(ar * aspect, ar / aspect);
 
   // Tangent frame for the anisotropic lobe.
-  let T = normalize(S.t - n * dot(S.t, n));
-  let B = cross(n, T);
-  let v = normalize(vec3f(dot(V, T), dot(V, B), ndv));
+  let T = normalize(S.t - gn * dot(S.t, gn));
+  let B = cross(gn, T);
+  let v = normalize(vec3f(dot(V, T), dot(V, B), gdv));
 
-  // Key: sample the softbox.
+  let loss = lobeLoss(ar, gdv);
+  let fss = f0 + (1.0 - f0) / 21.0;
+  let multi = 1.0 + fss * (1.0 - loss) / (1.0 - fss * loss) * loss / (1.0 - loss);
+
+  // Key: sample the softbox. A lobe tighter than the lamp finds it by itself.
   let ju = rnd2();
   let ld = lightDir(L, ju);
-  let ndl = dot(n, ld);
-  let sharp = 1.0 - smoothstep(0.18, 0.32, P.rough);
-  if (ndl > 0.0 && L.key > 0.0) {
-    let vis = visible(o, S.id, ju);
-    if (vis > 0.0) {
-      let e = L.key * ndl / normalize(L.pos).z * vis;
-      out += diffuse * e;
-      // Paint keeps the even tone the CSS gives it; a highlight also takes
-      // the lamp's falloff across the face.
-      let fall = pow(length(far.pos) / length(L.pos), 3.0);
-      if (sharp < 1.0) {
-        let l = vec3f(dot(ld, T), dot(ld, B), ndl);
+  let tight = P.rough < 0.3;
+  if (L.key > 0.0 && ld.z > 0.0) {
+    let ndl = dot(n, ld);
+    let gdl = dot(gn, ld);
+    if (ndl > 0.0 || gdl > 0.0) {
+      let vis = visible(o, S.id, ju);
+      let e = L.key / lampLevel(L) * vis;
+      out += diffuse * e * max(ndl, 0.0) * bumpShade(P, n, ld);
+      if (glossy && !tight && gdl > 0.0) {
+        // Paint keeps the even tone the CSS gives it; a highlight also takes
+        // the lamp's falloff across the face.
+        let fall = pow(length(far.pos) / length(L.pos), 3.0);
+        let l = vec3f(dot(ld, T), dot(ld, B), gdl);
         let h = normalize(v + l);
         let sp = ggxD(h, a) / (4.0 * v.z * l.z * (1.0 + lambda(v, a) + lambda(l, a)));
-        out += schlick(f0, dot(v, h)) * min(sp * PI, 14.0) * e * fall * (1.0 - sharp) * L.tint;
+        out += schlick(f0, dot(v, h)) * min(sp * PI, 60.0) * gdl * e * fall * multi * L.tint;
       }
     }
   }
@@ -607,52 +692,39 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
         let blk = trace(o, ed, S.id, r - 0.5);
         if (blk.id == NONE || blk.id == eid || (prims[blk.id].flags & GLASS) != 0u) {
           let g = min(area * c / (PI * (r2 + 20.0)), 0.8) * lampFade(r) * total / ew;
-          out += (diffuse + f0 * 0.6) * E.emit * min(g, 6.0);
+          out += diffuse * E.emit * min(g, 6.0);
         }
       }
     }
   }
 
   // Indirect: choose a lobe, trace it.
-  let F = schlick(f0, ndv);
-  let ps = clamp(max(F.x, max(F.y, F.z)) * 1.4 + (1.0 - P.rough) * 0.25, 0.12, 0.85);
+  let ps = select(0.0, clamp(max(F.x, max(F.y, F.z)) * 1.4 + (1.0 - P.rough) * 0.25, 0.12, 0.85), glossy);
   if (rnd() < ps) {
     let h = vndf(v, a, rnd2());
     let l = reflect(-v, h);
     if (l.z > 0.0) {
-      let d = normalize(T * l.x + B * l.y + n * l.z);
+      let d = normalize(T * l.x + B * l.y + gn * l.z);
       let w = schlick(f0, dot(v, h)) * (1.0 + lambda(v, a)) / (1.0 + lambda(v, a) + lambda(l, a));
-      let hit = trace(o, d, S.id, 400.0);
       var Li: vec3f;
-      if (hit.id != NONE) { Li = bounce(hit, o, d); }
-      else { Li = studio(L, d, sharp); }
-      out += w * min(Li, vec3f(18.0)) / ps;
+      if (d.z > 0.0) {
+        let hit = trace(o, d, S.id, 400.0);
+        if (hit.id != NONE) { Li = bounce(hit, o, d); }
+        else { Li = studio(L, d, tight); }
+      } else {
+        Li = ground(o, d, S.id, S.pos.z - P.zb);
+      }
+      out += w * min(Li, vec3f(60.0)) * multi / ps;
     }
   } else {
     let u = rnd2();
-    let k = disk(u);
-    let l = vec3f(k, sqrt(max(0.0, 1.0 - u.x)));
-    let d = basis(n) * l;
+    let d = basis(n) * vec3f(disk(u), sqrt(max(0.0, 1.0 - u.x)));
     let hit = trace(o, d, S.id, 400.0);
     var Li: vec3f;
     if (hit.id != NONE) { Li = bounce(hit, o, d); }
-    else { Li = vec3f(L.fill); }
-    out += diffuse * Li / (1.0 - ps);
-  }
-
-  // Clearcoat, over anything glossy: a thin mirror that sees the studio.
-  if (P.clear > 0.0) {
-    // The coat pools into a crown of its own, over a body that stays flat.
-    let q = toLocal(P, S.pos.xy - P.c) / max(P.half, vec2f(1.0));
-    let nc = normalize(vec3f(n.xy / max(n.z, 0.1) + toWorld(P, q * P.crown), 1.0));
-    let r = reflect(-V, nc);
-    // Past the horizon the studio's own floor answers, so no edge shows.
-    var hit = Hit(300.0, NONE, vec3f(0.0), false);
-    if (r.z > 0.0) { hit = trace(o, r, S.id, 300.0); }
-    var Li: vec3f;
-    if (hit.id != NONE) { Li = bounce(hit, o, r); }
-    else { Li = studio(L, r, 1.0); }
-    out += min(Li, vec3f(40.0)) * schlick(vec3f(0.05), max(dot(nc, V), 0.05)).x * P.clear;
+    else if (d.z < 0.0) { Li = ground(o, d, S.id, S.pos.z - P.zb); }
+    else { Li = vec3f(L.fill * sky(d.z)); }
+    out += diffuse * Li * bumpShade(P, n, d) / (1.0 - ps);
   }
   return out;
 }
@@ -685,24 +757,19 @@ fn radiance(p0: vec2f) -> vec3f {
     let S = surface(id, p);
     if ((P.flags & GLASS) == 0u) { return out + thr * shade(S, V); }
 
-    // Frosted slab: a coat that reflects the room, a lit veil, and a rough
-    // refraction of whatever really lies underneath.
+    // Frosted slab: the transfer the rig measured through its own rough
+    // glass (derived/notes/glass.md): a veil, the backdrop dimmed and
+    // blurred, a dark band along the lit edge and a bright one opposite.
     let L = lights[P.light];
-    let fr = schlick(vec3f(0.05), dot(S.n, V)).x;
-    let rd = reflect(-V, normalize(S.n + vec3f(disk(rnd2()) * 0.09, 0.0)));
-    if (rd.z > 0.0) {
-      let hit = trace(S.pos, rd, id, 300.0);
-      if (hit.id == NONE) { out += thr * fr * min(studio(L, rd, 0.8), vec3f(12.0)); }
-      else { out += thr * fr * bounce(hit, S.pos, rd); }
-    }
     let ju = rnd2();
-    let ld = lightDir(L, ju);
-    let lit = max(dot(S.n, ld), 0.0) / normalize(L.pos).z * L.key * visible(S.pos, id, ju) + L.fill;
-    out += thr * P.color * P.alpha * lit + thr * P.emit;
-    thr *= (1.0 - P.alpha) * (1.0 - fr);
-    // Refraction through the bevel bends the backdrop; frost scatters it.
-    let gap = max(P.zt - P.zb, 0.5);
-    p = p - S.n.xy * gap * 0.85 + disk(rnd2()) * P.scatter;
+    var veil = P.color * P.alpha * (L.key * visible(S.pos, id, ju) + L.fill);
+    let e = sdf(P, toLocal(P, p - P.c));
+    let facing = dot(toWorld(P, e.xy), normalize(L.pos.xy + vec2f(1e-3, 0.0))) / 0.7071;
+    let gain = select(0.0, P.band.x * clamp(facing, 0.0, 1.0), -e.z < 1.917) + select(0.0, P.band.y * clamp(-facing, 0.0, 1.0), -e.z < 2.05);
+    out += thr * max(veil + vec3f(gain), vec3f(0.0)) + thr * P.emit;
+    thr *= P.frost;
+    let u = rnd2();
+    p += P.scatter * sqrt(-2.0 * log(max(u.x, 1e-4))) * vec2f(cos(2.0 * PI * u.y), sin(2.0 * PI * u.y));
     from_ = slot - 1u;
   }
   return out;

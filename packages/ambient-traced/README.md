@@ -36,6 +36,7 @@ if (await traced.prepare()) traced.enable(); // false: no WebGPU
 - Lens bloom, and real highlight headroom on HDR displays
 
 Flat, open surfaces are normalised to land on the tone `--amb-lit` paints.
+Materials are Blender's, scored against renders in [`fit/`](./fit/README.md).
 
 ## Cost
 
@@ -50,10 +51,9 @@ Set these on your own parts. They do nothing when ray traced mode is off.
 | Property | Meaning |
 |---|---|
 | `--ambt-emit` | Emission, in multiples of paper white, tinted by the background colour |
-| `--ambt-metal`, `--ambt-rough`, `--ambt-clear` | Metalness, roughness, clearcoat (0 to 1) |
-| `--ambt-crown` | Curve of the clearcoat alone; past about 0.5 the lamp's reflection lands on the face |
-| `--ambt-aniso`, `--ambt-spun`, `--ambt-grain` | Highlight stretch, circular grain, relief depth |
-| `--ambt-wave`, `--ambt-lift` | Unevenness of a grained face, brightness of its reflection |
+| `--ambt-metal`, `--ambt-rough`, `--ambt-spec` | Metalness, roughness, specular layer (0 to 1), as in Blender's Principled |
+| `--ambt-crown` | Curvature the gloss is seen on: 0 is the flat face, 1 mirrors the whole room |
+| `--ambt-aniso`, `--ambt-spun`, `--ambt-grain` | Highlight stretch, circular grain, relief depth in mm |
 | `--ambt-dish-x`, `--ambt-dish-y` | Edge slope of a dished (+) or domed (−) face |
 | `--ambt-scatter` | Frost radius of glass, px |
 | `--ambt-knurl` | Rib count; the element becomes a knurled ring |
