@@ -2,7 +2,7 @@
 title: Kits
 ---
 
-import { KitComparisonPreview } from "@site/src/components/ComponentPreviews";
+import { FieldKitPreview, KitComparisonPreview } from "@site/src/components/ComponentPreviews";
 
 A **kit** is a named visual identity: a bundle of parts, tokens and
 presentation defaults that dresses every control beneath it.
@@ -41,7 +41,33 @@ without code](#composing-a-kit-without-code) below.
   bright-cut edge over dark openings, and one accent colour. It takes the panel's
   paint.
 
-More kits are planned. Until then, write your own, or start from the default in the
+- **`fieldKit`** — the look of small hardware: moulded caps in plain colours, tight
+  square keys, a sled switch. Its parts have colours of their own, so they look the
+  same on any panel.
+
+<FieldKitPreview />
+
+`fieldKit` has a stylesheet of its own, loaded after the main one:
+
+```tsx
+import { AmbientKitProvider, AmbientKnob, AmbientButton, fieldKit } from "@ambientcss/components";
+import "@ambientcss/components/styles.css";
+import "@ambientcss/components/field.css";
+
+<AmbientKitProvider kit={fieldKit}>
+  <AmbientKnob label="Gain" look={{ color: "accent" }} />
+  <AmbientKnob label="Pan" variant="core" />
+  <AmbientButton look={{ color: "white" }}>Play</AmbientButton>
+</AmbientKitProvider>
+```
+
+- `variant` picks the knob: `skirt` (the default), `core`, a small machined one, or
+  `encoder`.
+- `look={{ color }}` paints any control: `white`, `pale`, `grey`, `black`, `accent`,
+  `panel` for the panel's own paint, or any CSS colour.
+- The accent is `--ambx-accent`. Set `--amb-field-accent` to give the kit another.
+
+You can also write your own, or start from the default in the
 [Kit Builder](/kit-builder).
 
 ## Writing one

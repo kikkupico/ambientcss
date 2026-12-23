@@ -100,6 +100,10 @@ export type {
 } from "./core/kit";
 
 export { pluginKit } from "./kits/plugin";
+/* Its styles are a file of their own: "@ambientcss/components/field.css". */
+export { fieldKit } from "./kits/field";
+export type { FieldColor } from "./parts/field";
+
 /* ------------------------------------------------------------------ *\
    The state channel — read the enclosing control from inside a part.
    The custom properties on the control root are canonical; these are a

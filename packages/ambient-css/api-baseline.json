@@ -53,6 +53,7 @@
     ".amb-mat-matte",
     ".amb-mat-shiny",
     ".amb-raised",
+    ".amb-raised.amb-tall",
     ".amb-rounded",
     ".amb-rounded-full",
     ".amb-rounded-lg",
@@ -129,7 +130,8 @@
     "--amb-mat-roughness",
     "--amb-mat-specular",
     "--amb-shade",
-    "--amb-thickness"
+    "--amb-thickness",
+    "--amb-width"
   ],
   "keyframes": [
     "amb-bounce-elevation"

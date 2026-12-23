@@ -45,6 +45,15 @@ def heights(m):
     for x, y, d, h in SQUARES:
         body("Square", (x - d / 2, y - d / 2, x + d / 2, y + d / 2), 5, TOP - 1, TOP + h, [m], 1.2)
 
+# Narrow for their height, as stems and machined knobs are (.amb-tall): centre x, y, diameter, height
+TALL = [(60, 90, 32, 31), (170, 90, 25, 31), (280, 90, 32, 20), (390, 90, 52, 21), (510, 90, 16, 31),
+        (60, 290, 16, 10), (170, 290, 40, 50), (280, 290, 24, 16), (390, 290, 12, 15), (510, 290, 64, 40)]
+
+
+def tall(m):
+    for x, y, d, h in TALL:
+        body("Round", disc(x, y, d / 2), d, TOP - 1, TOP + h, [m], 1.2)
+
 
 # Openings: centre x, y, width, height, corner radius, depth, lip, cap (gap, proud) or None
 OPENINGS = [(60, 60, 60, 60, 4, 3, 0, None), (150, 60, 60, 60, 4, 8, 0, None), (240, 60, 60, 60, 4, 20, 0, None),
