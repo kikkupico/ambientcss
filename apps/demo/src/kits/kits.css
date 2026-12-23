@@ -1,13 +1,22 @@
-.kits-hero + section { padding-top: 32px; }
-.page p a { color: inherit; text-underline-offset: 3px; }
-.kit-panel { display: grid; gap: 48px; }
-.kit-panel .ambx-label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--amb-label); }
-.kit-row { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center; gap: 36px 24px; }
-.kit-keys { display: grid; justify-items: center; gap: 32px; }
-.kit-buttons { display: flex; gap: 16px; }
-.kit-panel button { font-family: inherit; }
-
-@media (max-width: 620px) {
-  .kit-row:first-child { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; }
-  .kit-keys { width: 100%; }
+.page .kits-intro { max-width: 60ch; }
+.kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 20px; }
+.kits h3 { margin: 18px 0 0; font: 400 14px "Michroma", sans-serif; }
+.kits h3 small { margin-left: 6px; font: 400 13px system-ui, sans-serif; color: var(--quiet); }
+.kits p a { color: var(--ink); text-underline-offset: 3px; }
+.page .kits p { margin: 4px 0 0; font-size: 14px; }
+.scene.kit-panel {
+  display: grid;
+  grid-template-rows: 100px 170px 72px 60px;
+  gap: 24px;
+  place-items: center;
+  padding: 36px 16px 28px;
 }
+.kit-panel button { font-family: inherit; }
+.kit-panel .ambx-label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--amb-label); }
+.kit-row { display: flex; justify-content: space-evenly; align-items: center; width: 100%; }
+.kit-keys { display: grid; justify-items: center; gap: 32px; }
+.page .kits-get { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 28px; max-width: none; margin: 32px 0 0; }
+.kits-get code { font: 14px/1.5 ui-monospace, monospace; color: var(--ink); }
+.kits-get a { color: var(--ink); text-underline-offset: 4px; }
+
+@media (max-width: 720px) { .kits { grid-template-columns: 1fr; } }
