@@ -13,6 +13,7 @@ import {
 } from "@ambientcss/components";
 import type { ControlKit } from "@ambientcss/components";
 import { Scene, Shell } from "../Shell";
+import { lowerLight } from "../rooms";
 import { lineKit } from "./line";
 import "./kits.css";
 
@@ -90,7 +91,7 @@ export function Kits() {
             <section key={name}>
               <h2>{name}</h2>
               <p>{about}</p>
-              <Scene room={room} className="kit-panel">
+              <Scene room={lowerLight(room)} className="kit-panel">
                 <Panel kit={kit} values={values} set={set} />
               </Scene>
             </section>

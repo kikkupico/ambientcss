@@ -53,6 +53,20 @@ export function roomStyle(room: Room): CSSProperties {
   } as CSSProperties;
 }
 
+/** The same panel in less light: the lamp and the room go down, and dark paint up
+ *  by as much. The rooms' dark is all in their paint, which leaves a white part as
+ *  bright at night as by day; a part with paint of its own needs the light to be
+ *  low as well. Day's pale paint has nowhere to go, so day stays as it is. */
+export function lowerLight(room: Room, to = 0.45): Room {
+  const linear = (v: number) => (v > 10 ? ((v / 255 + 0.055) / 1.055) ** 2.4 : v / 255 / 12.92);
+  const encoded = (v: number) => Math.round(255 * (v > 0.0031308 ? 1.055 * v ** (1 / 2.4) - 0.055 : v * 12.92));
+  const palest = Math.max(...[room.desk, room.paint].flatMap(hex).map(linear));
+  const level = Math.max(palest, to + (1 - to) * Math.min(1, palest / 0.8));
+  const lift = (color: string) => `#${hex(color).map((v) => encoded(linear(v) / level).toString(16).padStart(2, "0")).join("")}`;
+  const { keyLight, fillLight } = room.theme;
+  return { ...room, theme: { ...room.theme, keyLight: keyLight * level, fillLight: fillLight * level }, desk: lift(room.desk), paint: lift(room.paint) };
+}
+
 const hex = (color: string) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
 const mixColor = (a: string, b: string, t: number) => {
   const to = hex(b);
