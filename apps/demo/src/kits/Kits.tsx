@@ -75,9 +75,10 @@ export function Kits({ room }: { room: Room }) {
   return (
     <section id="components">
       <h2>Ready-made components</h2>
-      <p className="kits-intro">
-        Knobs, faders, sliders, switches, buttons and key banks for React. Each kit gives them
-        a different look, and they work the same in all of them. Turn something and the others follow.
+      <p className="wide">
+        Knobs, faders, sliders, switches, buttons and key banks for React, made with the same
+        classes. The console at the top uses them. Each kit gives them a different look, and they
+        work the same in all of them. Turn something and the others follow.
       </p>
       <div className="kits">
         {KITS.map(([name, kit, included, about]) => (
@@ -92,7 +93,7 @@ export function Kits({ room }: { room: Room }) {
           </div>
         ))}
       </div>
-      <p className="kits-get">
+      <p className="get">
         <code>npm i @ambientcss/css @ambientcss/components</code>
         <a href={`${DOCS}kits/`} target="_blank" rel="noopener noreferrer">
           About kits

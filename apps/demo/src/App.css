@@ -54,6 +54,18 @@ h1 { font-size: clamp(27px, 6vw, 48px); letter-spacing: 0.01em; line-height: 1.1
 h2 { font-size: 20px; letter-spacing: 0.02em; }
 .page p { margin: 8px 0 24px; color: var(--quiet); max-width: 46ch; }
 
+.page h3 { margin: 56px 0 0; font: 400 16px "Michroma", sans-serif; }
+.page .wide { max-width: 60ch; }
+.page .get { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 28px; max-width: none; margin: 32px 0 0; }
+.get code { font: 14px/1.5 ui-monospace, monospace; color: var(--ink); }
+.get a { color: var(--ink); text-underline-offset: 4px; }
+
+.code { display: flex; align-items: flex-start; gap: 16px; margin-top: 16px; }
+.code pre { flex: 1; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.6 ui-monospace, monospace; }
+.code code { font: inherit; }
+.code button { flex: none; padding: 0; border: 0; background: none; color: var(--quiet); font: 13px/1.6 system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.code button:hover { color: var(--ink); }
+
 .hero { padding-top: 40px; }
 .hero p { font-size: 18px; margin: 14px 0 32px; }
 .film { display: block; width: 100%; height: auto; border-radius: 20px; }
@@ -68,20 +80,21 @@ section { padding-top: 88px; }
 .puck { width: 92px; aspect-ratio: 1; border-radius: 50%; --amb-radius: 46; --amb-height: 14; }
 .scene-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px 24px; }
 .scene-finishes { grid-template-columns: repeat(3, 1fr); }
-.scene figure { margin: 0; display: grid; justify-items: center; gap: 26px; }
-.scene figcaption { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amb-label); }
-.tile { width: 92px; aspect-ratio: 1; border-radius: 14px; --amb-radius: 14; }
+.sample { position: relative; display: grid; justify-items: center; align-content: start; gap: 26px; min-width: 0; padding: 0; border: 0; background: none; color: var(--amb-label); font: inherit; cursor: pointer; }
+.sample-name { padding-bottom: 6px; border-bottom: 2px solid transparent; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sample[aria-pressed="true"] .sample-name { border-color: var(--ambx-accent); }
+.sample code { display: block; margin-top: 6px; font: 11px/1.4 ui-monospace, monospace; letter-spacing: 0; text-transform: none; }
+.tile { display: block; width: 92px; aspect-ratio: 1; border-radius: 14px; --amb-radius: 14; }
 .scene-finishes .tile { width: 120px; }
-.scene figure { position: relative; }
 .behind-glass { position: absolute; top: 34px; left: calc(50% + 14px); width: 84px; aspect-ratio: 1; border-radius: 50%; background: var(--ambx-accent); }
 .tile-round { border-radius: 50%; }
 
 .end { padding-top: 96px; }
 .made { display: grid; gap: 12px; color: var(--quiet); text-decoration: none; font-size: 14px; }
-.made img { width: 100%; border-radius: 20px; display: block; }
+.made img { width: 100%; height: auto; border-radius: 20px; display: block; }
 .end nav { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 40px; }
 .end nav a { color: var(--ink); text-underline-offset: 4px; }
-a:focus-visible, .room :focus-visible { outline: 2px solid var(--ambx-accent); outline-offset: 3px; border-radius: 4px; }
+a:focus-visible, .code :focus-visible, .sample:focus-visible, .room :focus-visible { outline: 2px solid var(--ambx-accent); outline-offset: 3px; border-radius: 4px; }
 
 /* The Custom window: hardware too, lit by the very room it sets.
    The backdrop stays clear so that room can be judged. */

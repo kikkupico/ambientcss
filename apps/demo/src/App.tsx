@@ -4,9 +4,9 @@ import { AmbientProvider, AmbientSelect, AmbientSwitch } from "@ambientcss/compo
 import { AmbientTraced } from "@ambientcss/traced/react";
 import type { AmbientTracedStatus } from "@ambientcss/traced/react";
 import "@ambientcss/traced/traced.css";
+import { Css } from "./Css";
 import { LiveConsole } from "./LiveConsole";
 import { RoomDialog } from "./RoomDialog";
-import { Scene } from "./Scene";
 import { Kits } from "./kits/Kits";
 import { isDark, roomStyle } from "./rooms";
 import type { Mode, Room } from "./rooms";
@@ -42,47 +42,6 @@ const Icon = ({ children }: { children: ReactNode }) => (
     {children}
   </svg>
 );
-
-function Lamp({ room }: { room: Room }) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
-  const lit: Room = at ? { ...room, theme: { ...room.theme, lightX: at.x, lightY: at.y } } : room;
-  return (
-    <Scene
-      room={lit}
-      className="scene-lamp"
-      onPointerMove={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - box.left) / box.width) * 2 - 1;
-        const y = ((e.clientY - box.top) / box.height) * 2 - 1;
-        if (Math.hypot(x, y) > 0.08) setAt({ x, y });
-      }}
-      onPointerLeave={() => setAt(null)}
-    >
-      {["amb-dome", "", "amb-dish", "", "amb-dome", "", "amb-dish", "", "amb-dome"].map((shape, i) => (
-        <div key={i} className={`puck amb-raised amb-edge-cut ${shape}`} />
-      ))}
-    </Scene>
-  );
-}
-
-const SHAPES: [name: string, classes: string, vars: Record<string, number>][] = [
-  ["Raised 4", "amb-raised amb-edge", { "--amb-height": 4 }],
-  ["Raised 12", "amb-raised amb-edge", { "--amb-height": 12 }],
-  ["Raised 28", "amb-raised amb-edge", { "--amb-height": 28 }],
-  ["Sunk", "amb-sunk", { "--amb-depth": 10 }],
-  ["Dome", "amb-raised amb-dome amb-edge", { "--amb-height": 8 }],
-  ["Dish", "amb-raised amb-dish amb-edge", { "--amb-height": 8 }],
-  ["Satin edge", "amb-raised amb-edge-satin", { "--amb-height": 8, "--amb-edge-width": 2 }],
-  ["Cut edge", "amb-raised amb-edge-cut", { "--amb-height": 8, "--amb-edge-width": 2 }],
-];
-const FINISHES: [name: string, finish: string, paint?: string][] = [
-  ["Matte", "", "var(--console-signal)"],
-  ["Shiny", "amb-mat-shiny amb-surface-convex", "#b3202a"],
-  ["Brushed", "amb-mat-brushed", "#b9bcc2"],
-  ["Spun", "amb-mat-brushed-round", "#c9b083"],
-  ["Rubber", "amb-mat-blasted", "#2b2d33"],
-  ["Glass", "amb-mat-glass"],
-];
 
 const LINKS = [
   ["GitHub", "https://github.com/kikkupico/ambientcss"],
@@ -161,49 +120,23 @@ export function App() {
         <LiveConsole room={room} />
       </section>
 
+      <Css room={room} />
+
       <Kits room={room} />
 
-      <section>
-        <h2>One lamp</h2>
-        <p>Move across the panel to move the lamp.</p>
-        <Lamp room={room} />
-      </section>
-
-      <section>
-        <h2>Shapes</h2>
-        <p>Heights and depths are in pixels. Shadows are worked out from them.</p>
-        <Scene room={room} className="scene-grid">
-          {SHAPES.map(([name, classes, vars]) => (
-            <figure key={name}>
-              <div className={`tile ${classes}`} style={vars as CSSProperties} />
-              <figcaption>{name}</figcaption>
-            </figure>
-          ))}
-        </Scene>
-      </section>
-
-      <section>
-        <h2>Finishes</h2>
-        <p>Matched to ray traced samples of the real thing.</p>
-        <Scene room={room} className="scene-grid scene-finishes">
-          {FINISHES.map(([name, finish, paint]) => (
-            <figure key={name}>
-              {name === "Glass" ? <span className="behind-glass" /> : null}
-              <div
-                className={`tile ambient amb-surface amb-chamfer ${finish} ${name === "Spun" ? "tile-round" : ""}`}
-                style={paint ? ({ "--amb-albedo": paint } as CSSProperties) : undefined}
-              />
-              <figcaption>{name}</figcaption>
-            </figure>
-          ))}
-        </Scene>
+      <section id="made-with">
+        <h2>Made with it: kubernetes3d</h2>
+        <p className="wide">
+          A live Kubernetes cluster, drawn as a server room. Its racks, panels and switches are
+          Ambient CSS, baked to static CSS for day and night.
+        </p>
+        <a className="made" href="https://kubernetes3d.com/" target="_blank" rel="noopener noreferrer">
+          <img src={kubernetes3dShot} alt="A server room of racks, each a part of a Kubernetes cluster" width={1568} height={782} loading="lazy" />
+          <span>Open kubernetes3d.com</span>
+        </a>
       </section>
 
       <footer className="end">
-        <a className="made" href="https://kubernetes3d.com/" target="_blank" rel="noopener noreferrer">
-          <img src={kubernetes3dShot} alt="kubernetes3d.com, a live Kubernetes cluster drawn as a server room" loading="lazy" />
-          <span>Made with Ambient CSS: kubernetes3d.com</span>
-        </a>
         <nav>
           {LINKS.map(([name, href]) => (
             <a key={name} href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
