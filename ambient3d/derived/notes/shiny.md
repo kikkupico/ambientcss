@@ -1,15 +1,19 @@
 # shiny — grounded fit
 
-Model: `two specular features: grazing Fresnel RIM at the lit edge, rim = rc * Ik + r0; key MIRROR band centered at pos_frac, fwhm_frac wide, peak = s * Ik + s0 (sRGB)`
+The referent is a shallow glossy cap (roughness .08) whose rim leans 45
+degrees, so it mirrors the whole room to the reader and none of the page. It
+replaces a hemisphere, whose steep rim mirrored the ground and gave the old fit
+its "Fresnel rim". A matte cap is subtracted, leaving what gloss adds.
 
-- **pos_frac**: `0.3`
-- **pos_frac_std**: `0.054`
-- **fwhm_frac**: `0.113`
-- **s_peak_per_key**: `0.042`
-- **s0_peak**: `0.306`
-- **rc_rim_per_key**: `0.088`
-- **r0_rim**: `0.068`
-- **r2_band**: `0.0622`
-- **r2_rim**: `0.7366`
-- **n_band_samples**: `5`
-- **n_rim_samples**: `5`
+What it adds is the lamp's image:
+
+| | rendered | law |
+|---|---|---|
+| distance out, corner / side lamp | .644 / .534 | sin(half the lamp's angle) / sin 45: .650 / .541 |
+| side, as a share of the radius | .281 / .338 | shrinks with the lamp's distance |
+| light added, per key | .92 / .50 | .177 * distance^3: .92 / .50 |
+
+plus an even .0255 of the fill, while the body gives up 4%.
+
+`ambient.css` paints a disc of the same area, because a gradient cannot turn a
+square to face the lamp.

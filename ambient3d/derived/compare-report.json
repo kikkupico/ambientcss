@@ -801,22 +801,22 @@
   },
   "calib/mat_shiny_default.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0469,
-      "render": 0.0938,
+      "css": 0.0312,
+      "render": 0.0312,
       "residual": true
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0243,
-      "render": 0.462,
+      "css": 0.0031,
+      "render": 0.4626,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
       "css": 0.2031,
-      "render": 0.2969,
+      "render": 0.2188,
       "residual": true
     },
     "cyl_profile.clipped": {
-      "css": 0.0,
+      "css": 1.0,
       "render": 1.0,
       "residual": true
     },
@@ -826,8 +826,8 @@
       "residual": true
     },
     "cyl_profile.rim_peak_srgb": {
-      "css": 0.0006,
-      "render": 0.1152,
+      "css": 0.0449,
+      "render": 0.4373,
       "residual": true
     }
   },
@@ -13603,22 +13603,22 @@
   },
   "sweeps/shiny/fill_light_intensity=0.3.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0469,
-      "render": 0.0938,
+      "css": 0.0312,
+      "render": 0.0312,
       "residual": true
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0485,
-      "render": 0.5041,
+      "css": 0.0061,
+      "render": 0.5026,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
       "css": 0.2031,
-      "render": 0.2812,
+      "render": 0.2031,
       "residual": true
     },
     "cyl_profile.clipped": {
-      "css": 0.0,
+      "css": 1.0,
       "render": 1.0,
       "residual": true
     },
@@ -13628,81 +13628,81 @@
       "residual": true
     },
     "cyl_profile.rim_peak_srgb": {
-      "css": 0.0003,
-      "render": 0.0972,
+      "css": 0.0869,
+      "render": 0.4691,
       "residual": true
     }
   },
   "sweeps/shiny/key_light_intensity=0.3.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0469,
-      "diff": 0.0469,
+      "css": 0.0312,
+      "diff": 0.0,
       "ok": true,
-      "render": 0.0938,
+      "render": 0.0312,
       "tol": 0.1
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0641,
-      "render": 0.281,
+      "css": 0.0054,
+      "render": 0.2748,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
-      "css": 0.2031,
-      "diff": 0.0313,
+      "css": 0.2188,
+      "diff": 0.0157,
       "ok": true,
-      "render": 0.2344,
+      "render": 0.2031,
       "tol": 0.1
     },
     "cyl_profile.rim_peak_srgb": {
-      "css": 0.0,
-      "render": 0.1012,
+      "css": 0.0696,
+      "render": 0.2546,
       "residual": true
     }
   },
   "sweeps/shiny/key_light_intensity=0.6.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0469,
-      "diff": 0.0469,
+      "css": 0.0312,
+      "diff": 0.0,
       "ok": true,
-      "render": 0.0938,
+      "render": 0.0312,
       "tol": 0.1
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0444,
-      "render": 0.4066,
+      "css": 0.0059,
+      "render": 0.4,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
       "css": 0.2031,
-      "diff": 0.0313,
+      "diff": 0.0,
       "ok": true,
-      "render": 0.2344,
+      "render": 0.2031,
       "tol": 0.1
     },
     "cyl_profile.rim_peak_srgb": {
-      "css": 0.0,
-      "render": 0.1079,
+      "css": 0.0789,
+      "render": 0.3705,
       "residual": true
     }
   },
   "sweeps/shiny/key_light_intensity=0.9.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0469,
-      "render": 0.0938,
+      "css": 0.0312,
+      "render": 0.0312,
       "residual": true
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0243,
-      "render": 0.462,
+      "css": 0.0031,
+      "render": 0.4626,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
       "css": 0.2031,
-      "render": 0.2969,
+      "render": 0.2188,
       "residual": true
     },
     "cyl_profile.clipped": {
-      "css": 0.0,
+      "css": 1.0,
       "render": 1.0,
       "residual": true
     },
@@ -13712,29 +13712,29 @@
       "residual": true
     },
     "cyl_profile.rim_peak_srgb": {
-      "css": 0.0006,
-      "render": 0.1152,
+      "css": 0.0449,
+      "render": 0.4373,
       "residual": true
     }
   },
   "sweeps/shiny/light=-1,-1.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0469,
-      "render": 0.0938,
+      "css": 0.0312,
+      "render": 0.0312,
       "residual": true
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0243,
-      "render": 0.462,
+      "css": 0.0031,
+      "render": 0.4626,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
       "css": 0.2031,
-      "render": 0.2969,
+      "render": 0.2188,
       "residual": true
     },
     "cyl_profile.clipped": {
-      "css": 0.0,
+      "css": 1.0,
       "render": 1.0,
       "residual": true
     },
@@ -13744,86 +13744,86 @@
       "residual": true
     },
     "cyl_profile.rim_peak_srgb": {
-      "css": 0.0006,
-      "render": 0.1152,
+      "css": 0.0449,
+      "render": 0.4373,
       "residual": true
     }
   },
   "sweeps/shiny/light=-1,0.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0625,
-      "diff": 0.0625,
+      "css": 0.1094,
+      "diff": 0.0,
       "ok": true,
-      "render": 0.125,
+      "render": 0.1094,
       "tol": 0.1
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0351,
-      "render": 0.3314,
+      "css": 0.0,
+      "render": 0.3302,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
-      "css": 0.2969,
+      "css": 0.2031,
       "diff": 0.0469,
       "ok": true,
-      "render": 0.3438,
+      "render": 0.25,
       "tol": 0.1
     },
     "cyl_profile.rim_peak_srgb": {
       "css": 0.0,
-      "render": 0.1393,
+      "render": 0.004,
       "residual": true
     }
   },
   "sweeps/shiny/light=0,-1.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0625,
-      "diff": 0.0625,
+      "css": 0.1094,
+      "diff": 0.0,
       "ok": true,
-      "render": 0.125,
+      "render": 0.1094,
       "tol": 0.1
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0285,
-      "render": 0.3327,
+      "css": 0.0,
+      "render": 0.3306,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
-      "css": 0.2969,
-      "diff": 0.0469,
+      "css": 0.2031,
+      "diff": 0.0157,
       "ok": true,
-      "render": 0.3438,
+      "render": 0.2188,
       "tol": 0.1
     },
     "cyl_profile.rim_peak_srgb": {
       "css": 0.0,
-      "render": 0.1403,
+      "render": 0.0039,
       "residual": true
     }
   },
   "sweeps/shiny/light=1,0.png": {
     "cyl_profile.band_fwhm_frac": {
-      "css": 0.0625,
-      "diff": 0.0625,
+      "css": 0.1094,
+      "diff": 0.0,
       "ok": true,
-      "render": 0.125,
+      "render": 0.1094,
       "tol": 0.1
     },
     "cyl_profile.band_peak_srgb": {
-      "css": 0.0369,
-      "render": 0.3295,
+      "css": 0.0,
+      "render": 0.3329,
       "residual": true
     },
     "cyl_profile.band_pos_frac": {
-      "css": 0.2969,
-      "diff": 0.0469,
+      "css": 0.2031,
+      "diff": 0.0781,
       "ok": true,
-      "render": 0.3438,
+      "render": 0.2812,
       "tol": 0.1
     },
     "cyl_profile.rim_peak_srgb": {
       "css": 0.0,
-      "render": 0.1689,
+      "render": 0.0039,
       "residual": true
     }
   },

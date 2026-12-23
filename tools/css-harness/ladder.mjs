@@ -26,7 +26,7 @@ const MATS = {
 };
 // Each finish's own reference tone, so a ladder is measured at the tone the
 // material was fitted at rather than at whatever the page inherits.
-const TONES = { brushed: "0.482", spun: "0.480", blasted: "0.446" };
+const TONES = { brushed: "0.49", spun: "0.49", blasted: "0.066" };
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback) => {

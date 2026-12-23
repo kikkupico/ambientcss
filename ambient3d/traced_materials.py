@@ -1,13 +1,13 @@
-"""Referents for ray traced mode's relief finishes, run inside Blender:
+"""Referents for the relief finishes and gloss, run inside Blender:
 
     blender -b -P traced_materials.py
     blender -b -P traced_materials.py -- --only rubber
 
-NOT part of manifest.json, whose brushed/spun are dielectrics and whose
-blasted is a sparkling conductor: choices made so that a CSS diffuse tone
-could be fitted to them, and still what ambient.css is calibrated on. A path
-tracer has no such limit, so here the metals are metal and .amb-mat-blasted
-is the bead-blasted elastomer it was first measured from.
+    blender -b -P traced_materials.py -- --parts    # for measure/relief.py
+
+The materials are amb_params.grain_material's, seen from a reader's distance
+instead of the manifest's orthographic camera. --parts renders one light at a
+time, which is what ambient.css is fitted to.
 
 Height fields are the rig's (_height_field). Everything else is physical, or
 solved against the photographed crops in .plans/amb-mat-brushed-rubber.md
@@ -26,47 +26,35 @@ Writes renders/traced/<finish>_light=<x>,<y>.png in the rig's framing.
 """
 
 import argparse
-import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import bmesh
 import bpy
 import skeuo_kit as kit
 import amb_params as ap
-from components._common import _finish
-from components.plate import build_plate
+from components.plate import build_cap, build_plate
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 VIEWER_MM = 1100.0      # @ambientcss/traced's default viewerDistance
 
-ALUMINIUM_F0 = 0.91     # what --amb-albedo .49, the shared aluminium, stands for
-METAL_BUMP_MM = 0.2
-RUBBER_ALBEDO = 0.066
-RUBBER_ROUGHNESS = 0.43
-RUBBER_BUMP_MM = 0.32
+ALBEDO = {"brushed": 0.49, "spun": 0.49, "rubber": ap.RUBBER_ALBEDO}
 
 LIGHTS = [(-1.0, -1.0), (0.0, -1.0), (1.0, 0.0)]
 
+# --parts: one light at a time, for ambient.css. Light adds up, so these give
+# any key and fill; the key is low enough that the brightest band is not clipped.
+PART_KEY, PART_FILL = 0.3, 0.7
+PART_LIGHTS = {
+    "brushed": [(0, -1), (0.5, -1), (-1, -1), (-1, -0.5), (1, 0), (0, -0.5)],
+    "spun": [(0, -1), (-1, -1)],
+    "rubber": [(0, -1), (-1, -1)],
+}
 
-def traced_material(finish, bump=None, rough=None, albedo=None):
-    metal = finish != "rubber"
-    mat = ap.grain_material("Traced", albedo or (ALUMINIUM_F0 if metal else RUBBER_ALBEDO),
-                            finish if metal else "blasted")
-    nodes = mat.node_tree.nodes
-    bsdf = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
-    bsdf.inputs["Metallic"].default_value = 1.0 if metal else 0.0
-    bsdf.inputs["Specular IOR Level"].default_value = 0.5
-    bsdf.inputs["Roughness"].default_value = rough or (ap.GRAIN_ROUGHNESS if metal else RUBBER_ROUGHNESS)
-    # A quarter turn: Principled's wide axis is its tangent, and light
-    # scatters ACROSS a groove (see the groove renders of traced_metals.py).
-    bsdf.inputs["Anisotropic"].default_value = ap.GRAIN_ANISO if metal else 0.0
-    bsdf.inputs["Anisotropic Rotation"].default_value = 0.25
-    next(n for n in nodes if n.type == "BUMP").inputs["Distance"].default_value = (
-        bump or (METAL_BUMP_MM if metal else RUBBER_BUMP_MM))
-    return mat
+
+def traced_material(finish, albedo=None):
+    return ap.grain_material("Traced", albedo or ALBEDO[finish], "blasted" if finish == "rubber" else finish)
 
 
 def shoot(png, samples):
@@ -77,26 +65,43 @@ def shoot(png, samples):
     print(f"WROTE {png}")
 
 
-def build_cap(half=20.0, material=None, segs=128, rings=48):
-    """Spherical cap `half` mm in radius whose rim leans 45 degrees: the
-    shallowest-to-steepest range of slopes that mirrors the whole room to a
-    flat-on viewer and none of the page. The referent for a glossy face,
-    where the rig's hemisphere also mirrors its surroundings round the rim."""
-    radius = half / math.sin(math.pi / 4)
-    bm = bmesh.new()
-    apex = bm.verts.new((0, 0, radius * (1 - math.cos(math.pi / 4))))
-    loops = []
-    for j in range(1, rings + 1):
-        phi = j / rings * math.pi / 4
-        loops.append([bm.verts.new((radius * math.sin(phi) * math.cos(2 * math.pi * i / segs),
-                                    radius * math.sin(phi) * math.sin(2 * math.pi * i / segs),
-                                    radius * (math.cos(phi) - math.cos(math.pi / 4)))) for i in range(segs)])
-    for i in range(segs):
-        bm.faces.new((apex, loops[0][i], loops[0][(i + 1) % segs]))
-    for a, b in zip(loops, loops[1:]):
-        for i in range(segs):
-            bm.faces.new((a[i], b[i], b[(i + 1) % segs], a[(i + 1) % segs]))
-    return _finish(bm, "Cap", (0, 0, 0.02), material, smooth=True)
+def view_from_reader(frame=ap.FRAME_MM):
+    cam = bpy.context.scene.camera
+    cam.data.type = "PERSP"
+    cam.data.sensor_width = 36.0
+    cam.data.lens = 36.0 * VIEWER_MM / frame
+    cam.data.clip_end = VIEWER_MM * 2
+    cam.location = (0.0, 0.0, VIEWER_MM)
+
+
+def plate_frame(finish, a, png, samples, albedo=None, width=80, frame=ap.FRAME_MM):
+    kit.reset_scene()
+    ap.setup_calibration_rig(a, patches=False)
+    view_from_reader(frame)
+    build_plate(width=width, depth=80, thickness=ap.thickness_mm(a),
+                location=(0, 0, ap.plate_z(a)), material=traced_material(finish, albedo=albedo))
+    shoot(png, samples)
+
+
+def parts(only, samples):
+    for finish, lights in PART_LIGHTS.items():
+        frames = [(f"{finish}_key_light={x:g},{y:g}", x, y, PART_KEY, 0.0) for x, y in lights]
+        frames.append((f"{finish}_fill", -1, -1, 0.0, PART_FILL))
+        if finish == "rubber":      # a second colour splits body from gloss
+            frames += [(n.replace("rubber", "rubber-pale"), *rest) for n, *rest in frames]
+        for name, x, y, key, fill in frames:
+            if only in name:
+                albedo = 0.4 if "pale" in name else None
+                a = ap.amb(light_x=float(x), light_y=float(y),
+                           key_light_intensity=key, fill_light_intensity=fill)
+                plate_frame(finish, a, os.path.join(ROOT, "renders", "materials", name + ".png"), samples, albedo)
+    # A panel as wide as a page: across it the lamp's angle to the grain changes.
+    for x, y in ((-1, -1), (0, -1)):
+        name = f"brushed-wide_key_light={x},{y}"
+        if only in name:
+            a = ap.amb(light_x=float(x), light_y=float(y), key_light_intensity=PART_KEY, fill_light_intensity=0.0)
+            plate_frame("brushed", a, os.path.join(ROOT, "renders", "materials", name + ".png"), samples,
+                        width=960, frame=1024)
 
 
 def main():
@@ -104,31 +109,26 @@ def main():
     p = argparse.ArgumentParser(prog="traced_materials.py")
     p.add_argument("--samples", type=int, default=128)
     p.add_argument("--only", default="")
+    p.add_argument("--parts", action="store_true")
     args = p.parse_args(argv)
+    if args.parts:
+        return parts(args.only, args.samples)
     for finish in ("brushed", "spun", "rubber", "shiny", "shiny_ref"):
         for lx, ly in LIGHTS:
             name = f"{finish}_light={lx:g},{ly:g}"
             if args.only not in name:
                 continue
             a = ap.amb(light_x=lx, light_y=ly)
+            png = os.path.join(ROOT, "renders", "traced", name + ".png")
+            if not finish.startswith("shiny"):
+                plate_frame(finish, a, png, args.samples)
+                continue
+            # Under the rig's own camera, and with the same cap in matte:
+            # what is compared is what the gloss adds.
             kit.reset_scene()
             ap.setup_calibration_rig(a, patches=False)
-            png = os.path.join(ROOT, "renders", "traced", name + ".png")
-            if finish.startswith("shiny"):
-                # Under the rig's own camera, and with the same cap in matte:
-                # what is compared is what the gloss adds.
-                b = dict(a, mat="shiny" if finish == "shiny" else "matte", albedo=0.2)
-                build_cap(material=ap.material_for(b))
-                shoot(png, args.samples)
-                continue
-            cam = bpy.context.scene.camera
-            cam.data.type = "PERSP"
-            cam.data.sensor_width = 36.0
-            cam.data.lens = 36.0 * VIEWER_MM / ap.FRAME_MM
-            cam.data.clip_end = VIEWER_MM * 2
-            cam.location = (0.0, 0.0, VIEWER_MM)
-            build_plate(width=80, depth=80, thickness=ap.thickness_mm(a),
-                        location=(0, 0, ap.plate_z(a)), material=traced_material(finish))
+            b = dict(a, mat="shiny" if finish == "shiny" else "matte", albedo=0.2)
+            build_cap(material=ap.material_for(b))
             shoot(png, args.samples)
 
 

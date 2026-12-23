@@ -34,9 +34,9 @@ def jobs():
     count = {}
     for rel, over, spec in manifest_jobs(m, scenes=[], sweeps=[], all_jobs=True):
         a = amb(**over)
-        if spec["builder"] == "dome":
-            continue            # gloss is scored on traced_materials.build_cap
-        if a["emit"] or a["mat"].endswith("-relief"):
+        if spec["builder"] == "cap":
+            continue            # gloss is scored on traced_materials.py's frames
+        if a["emit"]:
             continue
         if a["mat"] in ("brushed", "spun", "blasted"):
             continue            # superseded by traced_materials.py, below
@@ -59,12 +59,12 @@ def jobs():
         for lx, ly in ((-1, -1), (0, -1), (1, 0)):
             rel = f"traced/{finish}_light={lx},{ly}.png"
             yield (rel.replace(".png", "").replace("/", "__"), rel, amb(light_x=lx, light_y=ly, mat=mat, albedo=0.2),
-                   {"builder": "dome"}, {"size": [40, 40]})
+                   {"builder": "cap"}, {"size": [40, 40]})
 
 
 def css(a, spec, geo):
     w, h = geo["size"]
-    dome = spec["builder"] == "dome"
+    dome = spec["builder"] == "cap"
     cls = ["amb-groove"] if spec["builder"] == "groove" else ["ambient", "amb-surface"]
     if a["surface"] != "flat":
         cls.append(f"amb-surface-{a['surface']}")
@@ -116,7 +116,7 @@ def score(out, sheet=None):
         w, h = geo["size"]
         inside = (abs(X) < w / 2) & (abs(Y) < h / 2)
         A, B = lin(ref), lin(mine)
-        if spec["builder"] == "dome":
+        if spec["builder"] == "cap":
             inside = np.hypot(X, Y) < 19
             if a["mat"] != "shiny":
                 continue

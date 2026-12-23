@@ -24,6 +24,7 @@
 @property --ambt-hue { syntax: "<number>"; inherits: false; initial-value: 234; }
 @property --ambt-sat { syntax: "<percentage>"; inherits: false; initial-value: 15%; }
 @property --ambt-lit { syntax: "<color>"; inherits: false; initial-value: #ddd; }
+@property --ambt-face { syntax: "<color>"; inherits: false; initial-value: #ddd; }
 @property --ambt-thickness { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ambt-chamfer { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ambt-fillet { syntax: "<number>"; inherits: false; initial-value: 0; }
@@ -62,6 +63,18 @@
   --ambt-hue: var(--amb-light-hue);
   --ambt-sat: var(--amb-light-saturation);
   --ambt-lit: var(--amb-lit);
+  /* The tone a MATTE face of this colour would have. --amb-lit carries each
+     material's own gain, which here comes from tracing it. */
+  --_ambt-face: color(
+    from var(--amb-albedo) srgb-linear
+    calc(r * var(--amb-shade) * (var(--amb-key-light-intensity) * 0.6396 + var(--amb-fill-light-intensity) * 0.5496))
+    calc(g * var(--amb-shade) * (var(--amb-key-light-intensity) * 0.6396 + var(--amb-fill-light-intensity) * 0.5496))
+    calc(b * var(--amb-shade) * (var(--amb-key-light-intensity) * 0.6396 + var(--amb-fill-light-intensity) * 0.5496))
+  );
+  --ambt-face: color-mix(
+    in srgb, var(--_ambt-face),
+    hsl(from var(--_ambt-face) var(--amb-light-hue) calc(100 - s) l) var(--amb-light-saturation)
+  );
   --ambt-thickness: var(--amb-thickness);
   --ambt-chamfer: calc(var(--amb-chamfer) * var(--amb-chamfer-width));
   --ambt-fillet: calc(var(--amb-fillet) * var(--amb-fillet-width));

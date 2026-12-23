@@ -961,11 +961,8 @@ body {
    Its content is the console followed by the key bank; --lip is the slab
    material left standing below the bank, so the bank sits ON the panel with
    a margin under it rather than hanging off its edge. */
-/* The slab wears .amb-mat-brushed at the GROUND's colour, not the material's
-   own aluminium: --amb-albedo is what a finish paints in, so overriding it
-   back to the inherited value is how you take a material's relief and keep
-   your surface's tone. `inherit` rather than a restated number — the ground
-   albedo lives in @ambientcss/css and this is not the place to copy it.
+/* The slab is .amb-mat-brushed in the ground's own --amb-albedo, `inherit`ed
+   rather than restated. As metal it is darker than the painted ground.
    The finish also brings `overflow: hidden` (its grain needs a clipped box),
    which is why the lip below has to be real padding: anything hanging outside
    the slab's border-box is now cut off. */

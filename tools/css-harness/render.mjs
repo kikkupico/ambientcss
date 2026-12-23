@@ -81,7 +81,7 @@ for (const { rel, amb, spec } of jobs()) {
          must win over those defaults -->
     <div id="subject" class="${spec.css.classes.join(" ")}" style="${inlineVars(amb)} ${spec.css.style ?? ""}"></div>
   </body></html>`;
-  await page.setContent(html, { waitUntil: "networkidle" });
+  await page.setContent(html, { waitUntil: "load" });
   const out = path.join(here, "out", rel);
   await mkdir(path.dirname(out), { recursive: true });
   await page.screenshot({ path: out });

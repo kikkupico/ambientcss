@@ -196,6 +196,11 @@ export class Scene {
     if (bg[3] < 0.01) {
       for (const c of cls) if (c.startsWith("amb-surface")) bg = parseColor(s.getPropertyValue("--ambt-lit"));
     }
+    // Painted by the library's own law: undo the material, which is traced.
+    const lit = parseColor(s.getPropertyValue("--ambt-lit"));
+    if (bg[3] > 0.99 && Math.hypot(bg[0] - lit[0], bg[1] - lit[1], bg[2] - lit[2]) < 0.004) {
+      bg = parseColor(s.getPropertyValue("--ambt-face"));
+    }
     const captured = known || (bg[3] > 0.01 && s.backgroundImage === "none");
 
     const key = Math.max(0, p("--ambt-key"));

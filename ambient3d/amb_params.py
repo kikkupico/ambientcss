@@ -99,22 +99,15 @@ def glass_material(name, rough=GLASS_ROUGHNESS, ior=GLASS_IOR):
 
 # ---- micro-relief materials (brushed / spun / blasted) -------------------
 #
-# CSS models these as two additive layers: a height-field diffuse RELIEF
-# (the screen/multiply tile pair) and, for the two lathe/belt aluminium
-# finishes only, a separate specular SHEEN. Mirrored here with a Noise
-# Texture height field (bump-mapped, anisotropically stretched to the
-# finish's grain) plus, when `sheen` is on, an Anisotropic BSDF lobe tangent
-# to that same grain. No UV map exists anywhere in this kit's geometry, so
-# every coordinate below comes from Object space (local mm, independent of
-# an object's bounding box) rather than Generated/UV.
+# Brushed and spun are aluminium, a true conductor; blasted is rubber, a dark
+# dielectric taking the texture of a bead-blasted mould. Each is a Noise
+# Texture height field bump-mapped at its grain, which for the metals also
+# steers an anisotropic lobe. No geometry in this kit has a UV map, so every
+# coordinate comes from Object space, in local mm.
 #
-# Period constants read as a common abrasive grit shared by the two
-# aluminium finishes (fine across the cut, long along it) and a coarser,
-# isotropic bead-blast dimple on the rubber — physically reasoned starting
-# points, tuned against a low-sample preview render before the full
-# calibration pass (see derived/notes/{brushed,spun,blasted}.md for the
-# values that stuck). They are Blender-side INPUTS, not fit outputs: what
-# gets fit is the CSS coefficients that reproduce these renders' statistics.
+# The periods are INPUTS, not fit outputs: the reference photographs carry no
+# physical scale. Roughness, relief depth and albedo were solved against the
+# photographs' tone, grain and skew (derived/notes/{brushed,blasted}.md).
 GRAIN_ACROSS_MM = 2.5      # fine dimension: ridge pitch across the cut.
                            # Pinned to the rig's 4 px/mm resolution (10
                            # px/period), not to a real finish's grit: tried
@@ -135,34 +128,17 @@ BLAST_PERIOD_MM = 2.5      # isotropic bead-blast dimple size — same grit
                            # the same resolvability reason
 GRAIN_ROUGHNESS = 0.55     # ground/lathe metal: some specular, well spread
 GRAIN_ANISO = 0.75         # strong directional highlight from the grooves
-# Bead-blasted aluminium is the one finish here that is modelled as a
-# CONDUCTOR, and the asymmetry with brushed/spun is earned by measurement
-# rather than asserted. Against the reference crop's grain RMS of 11.9 L*,
-# a fully matte dielectric (the previous build: Metallic 0, roughness 1.0)
-# saturates at 4.5 L* — and only reaches even that by driving
-# GRAIN_BUMP_DISTANCE_MM up until the plate darkens to L* 53. Metallic at
-# roughness 0.25 reaches 11.3 L* at the correct tone. The glitter IS the
-# material, and a diffuse lobe cannot produce it.
-#
-# Roughness 0.25 is low for something called "blasted" because the two
-# scales are modelled separately: the bead craters are the height field
-# below, so what is left for the BSDF is the smooth metal BETWEEN the
-# craters. Putting the roughness in both places double-counts it and
-# flattens the sparkle back out.
-BLAST_METALLIC = 1.0
-BLAST_ROUGHNESS = 0.25
+# What --amb-albedo means for a metal. A conductor has no body colour, so its
+# albedo is the tone it had when it was painted grey: .49 stands for aluminium,
+# whose mirror reflectance is .91, and other colours scale with it.
+METAL_F0_PER_ALBEDO = 0.91 / 0.49
+RUBBER_ALBEDO = 0.066
+RUBBER_ROUGHNESS = 0.43
 GRAIN_BUMP_STRENGTH = 1.0
-# Bump's "Distance" is the finite-difference step it samples the height
-# field at, in the same Object-space mm every other constant here uses. Its
-# tiny factory default (0.001 mm) is far below GRAIN_ACROSS_MM's period, so
-# the sampled slope of a smooth Noise Texture comes out ~0 there — this has
-# to scale with the finest grain pitch in play, not sit at Blender's default.
-# 0.4 mm (well under GRAIN_ACROSS_MM's 2.5mm ridge pitch, well over the
-# render's 0.25mm pixel pitch) was picked by rendering low-sample previews:
-# it is what made blasted's isotropic dimples read clearly on a fully matte
-# (roughness 1) surface, where bump only shows up as subtle diffuse shading
-# rather than a specular glint.
-GRAIN_BUMP_DISTANCE_MM = 0.4
+# Relief depth. Far above Blender's .001mm default, which samples a height
+# field this smooth as flat.
+METAL_BUMP_MM = 0.2
+RUBBER_BUMP_MM = 0.32
 GRAIN_REPR_RADIUS_MM = 28.0  # spun: representative radius converting the
                              # angular coordinate to an arc-length in mm, so
                              # its along-grain period shares GRAIN_ALONG_MM's
@@ -240,78 +216,34 @@ def _height_field(nt, finish):
     raise ValueError(f"unknown grain finish '{finish}'")
 
 
-def grain_material(name, albedo, finish, sheen=True):
-    """Micro-relief aluminium plate material for `finish` in
-    brushed | spun | blasted.
-
-    `sheen=False` is the calibration variant: same metal, same height
-    field, ANISOTROPIC 0. It is used both to measure the relief's own
-    statistics (the <finish>_angle sweep) and as the reference the sheen
-    fit subtracts (the <finish>_sheen_ref sweeps), so the difference
-    `beauty - ref` isolates exactly one thing — the anisotropic reshaping
-    of the lobe. Before 2026-08-21 the reference was a DIELECTRIC while
-    the beauty variant was too, and the plan for making the beauty
-    variant metallic on its own would have made that subtraction
-    meaningless (two different materials, not one material with one term
-    switched off).
-
-    Two predicates, deliberately not one. `is_anisotropic` asks whether
-    the finish has a grain DIRECTION for a specular lobe to align to;
-    only the two belt/lathe finishes do. A single `is_metal` flag used to
-    gate both this and the roughness choice, which read as if blasted's
-    fully-matte setting followed from it not being metal.
-
-    Brushed and spun are NOT metallic, and that is measured rather than
-    assumed. Building them as conductors (Metallic 1) was tried on
-    2026-08-21 and reverted: it takes their grain RMS from a well-matched
-    2.3 L* to 8-9 against a reference grain of ~2.5, and their tone from
-    73 to 84+. It also buys nothing for the sheen, which this rig cannot
-    render at all (see the sweep note in derived/notes/brushed_sheen.md).
-    There is a structural reason too: the CSS model these renders ground
-    is `diffuse tone + relief + a separately-painted band`, and a
-    conductor has no diffuse lobe for `--amb-albedo` to correspond to.
-    Blasted is the exception, on the evidence in BLAST_METALLIC's note."""
-    is_anisotropic = finish in ("brushed", "spun")
+def grain_material(name, albedo, finish):
+    """Brushed | spun aluminium, or blasted rubber."""
+    metal = finish != "blasted"
     mat = calib_material(
-        name, albedo,
-        rough=GRAIN_ROUGHNESS if is_anisotropic else BLAST_ROUGHNESS)
+        name, min(1.0, albedo * METAL_F0_PER_ALBEDO) if metal else albedo,
+        rough=GRAIN_ROUGHNESS if metal else RUBBER_ROUGHNESS)
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-
-    if finish == "blasted":
-        bsdf.inputs["Metallic"].default_value = BLAST_METALLIC
-        # a conductor's lobe still needs a nonzero specular level to
-        # exist at all; calib_material zeroes it for its Lambertian base
-        for socket in ("Specular IOR Level", "Specular"):
-            if socket in bsdf.inputs:
-                bsdf.inputs[socket].default_value = 0.5
-                break
+    bsdf.inputs["Metallic"].default_value = 1.0 if metal else 0.0
+    bsdf.inputs["Specular IOR Level"].default_value = 0.5
 
     height, tangent = _height_field(nt, finish)
     bump = nt.nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = GRAIN_BUMP_STRENGTH
-    bump.inputs["Distance"].default_value = GRAIN_BUMP_DISTANCE_MM
+    bump.inputs["Distance"].default_value = METAL_BUMP_MM if metal else RUBBER_BUMP_MM
     nt.links.new(height, bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
-    if is_anisotropic and sheen:
-        # calib_material zeroes specular for a "near-Lambertian neutral"
-        # base (every other material in this file wants that); the sheen
-        # variant needs it back — Anisotropic only reshapes the specular
-        # lobe, so at Specular IOR Level 0 it has nothing to reshape and
-        # the sheen silently vanishes (the first pass here missed exactly
-        # that).
-        for socket in ("Specular IOR Level", "Specular"):
-            if socket in bsdf.inputs:
-                bsdf.inputs[socket].default_value = 0.5
-                break
+    if metal:
         bsdf.inputs["Anisotropic"].default_value = GRAIN_ANISO
+        # A quarter turn: Principled's wide axis is its tangent, and light
+        # scatters ACROSS a groove (the groove renders of traced_metals.py).
+        bsdf.inputs["Anisotropic Rotation"].default_value = 0.25
         nt.links.new(tangent, bsdf.inputs["Tangent"])
-
     return mat
 
 
-_GRAIN_KINDS = ("brushed", "brushed-relief", "spun", "spun-relief", "blasted")
+_GRAIN_KINDS = ("brushed", "spun", "blasted")
 
 
 def material_for(a, name="PlateMat", albedo=None):
@@ -344,8 +276,7 @@ def material_for(a, name="PlateMat", albedo=None):
     if kind == "glass":
         return glass_material(name)   # clear: albedo does not apply
     if kind in _GRAIN_KINDS:
-        finish, _, variant = kind.partition("-")
-        return grain_material(name, albedo, finish, sheen=variant != "relief")
+        return grain_material(name, albedo, kind)
     raise ValueError(f"unknown material kind '{kind}'")
 
 

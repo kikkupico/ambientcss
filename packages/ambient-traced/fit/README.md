@@ -10,9 +10,9 @@ python3 fit/rig.py score <outDir> sheet.png   # sheet: Blender, ours, difference
 ```
 
 Referents are the calibration manifest's own frames, plus
-`ambient3d/traced_materials.py` for the metals, the rubber and gloss, where the
-manifest's materials were chosen to suit a CSS fit rather than to be realistic.
-`ambient.css` is still calibrated on the manifest and is not touched by this.
+`ambient3d/traced_materials.py` for the metals, the rubber and gloss: the same
+materials, seen from a reader's distance. `ambient.css` is fitted to them too
+(`ambient3d/measure/relief.py`).
 
 RMS L* error inside the element, per pixel:
 
