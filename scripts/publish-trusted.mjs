@@ -6,6 +6,7 @@ import process from "node:process";
 const packages = [
   { name: "@ambientcss/css", dir: "packages/ambient-css" },
   { name: "@ambientcss/components", dir: "packages/ambient-components" },
+  { name: "@ambientcss/traced", dir: "packages/ambient-traced" },
 ];
 
 function getLocalVersion(pkgDir) {
@@ -64,6 +65,11 @@ for (const pkg of packages) {
       ["publish", tarball, "--access", "public", "--provenance"],
       pkgDir
     );
+  } catch (error) {
+    // npm only accepts a trusted publisher for a package that exists, so the
+    // very first version has to be published by hand. Don't fail the others.
+    if (publishedVersion !== null) throw error;
+    console.log(`::warning::${pkg.name} is not on npm yet: publish ${localVersion} by hand once, then add this workflow as its trusted publisher.`);
   } finally {
     unlinkSync(tarball);
   }

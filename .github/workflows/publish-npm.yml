@@ -56,6 +56,10 @@ jobs:
         if: ${{ inputs.dry_run }}
         run: pnpm --filter @ambientcss/components publish --access public --tag ${{ inputs.tag }} --no-git-checks --dry-run
 
+      - name: Publish @ambientcss/traced (dry-run)
+        if: ${{ inputs.dry_run }}
+        run: pnpm --filter @ambientcss/traced publish --access public --tag ${{ inputs.tag }} --no-git-checks --dry-run
+
       - name: Publish @ambientcss/css
         if: ${{ !inputs.dry_run }}
         run: pnpm --filter @ambientcss/css publish --access public --tag ${{ inputs.tag }} --no-git-checks --provenance
@@ -63,3 +67,7 @@ jobs:
       - name: Publish @ambientcss/components
         if: ${{ !inputs.dry_run }}
         run: pnpm --filter @ambientcss/components publish --access public --tag ${{ inputs.tag }} --no-git-checks --provenance
+
+      - name: Publish @ambientcss/traced
+        if: ${{ !inputs.dry_run }}
+        run: pnpm --filter @ambientcss/traced publish --access public --tag ${{ inputs.tag }} --no-git-checks --provenance

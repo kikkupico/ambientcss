@@ -1,11 +1,18 @@
 # @ambientcss/traced
 
-**Experimental and unpublished.** A WebGPU path tracer for Ambient CSS. It reads
+**Experimental.** Ray traced mode: a WebGPU path tracer for Ambient CSS. It reads
 the page you already have (boxes, radii, heights, `--amb-*` variables) as a 3D scene and
 renders it on a canvas *underneath* the live DOM. Text, layout, focus, input
 and ARIA stay ordinary HTML. Without WebGPU, the CSS simply stays.
 
-Try it: `pnpm --filter demo dev`, then turn on **Ray traced** at the top.
+See it at [ambientcss.com](https://ambientcss.com): turn on **Ray traced** at the top.
+
+```sh
+npm install @ambientcss/css @ambientcss/traced
+```
+
+It reads `@ambientcss/css` 4 or later. While it is 0.x, its API and look may change
+between minor versions.
 
 ## Use
 

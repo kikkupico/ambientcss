@@ -121,7 +121,14 @@ a:focus-visible, .room :focus-visible { outline: 2px solid var(--ambx-accent); o
 .room-line:last-child { margin: 0; justify-content: flex-end; gap: 14px; }
 
 @media (max-width: 620px) {
-  .modes { position: absolute; }
+  /* A header row on the page's own margins, with keys a thumb can hit. */
+  .modes { position: absolute; top: 20px; left: 20px; right: 20px; justify-content: space-between; gap: 12px; }
+  .modes .ambx-label { order: 1; width: min-content; line-height: 1.5; text-align: left; }
+  .modes .amb-plugin-bank { --ambx-select-size: clamp(35px, 11vw, 40px); }
+  .modes .ambx-latch::after { content: ""; position: absolute; inset: -10px -4px; }
+  .behind-glass { left: calc(50% - 8px); }
+  .hero { padding-top: 104px; }
+  section { padding-top: 64px; }
   .scene { padding: 40px 16px; }
   .scene-grid { grid-template-columns: repeat(2, 1fr); }
   .puck { width: 68px; --amb-radius: 34; }

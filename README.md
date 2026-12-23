@@ -110,7 +110,7 @@ own root, so a part can be pure CSS. See
 |---|---|---|
 | [`@ambientcss/css`](./packages/ambient-css) | [`packages/ambient-css`](./packages/ambient-css) | Pure CSS lighting framework — zero dependencies, works with any framework or plain HTML |
 | [`@ambientcss/components`](./packages/ambient-components) | [`packages/ambient-components`](./packages/ambient-components) | Tactile React component library — composable control mechanisms, ready-made controls and kits to restyle them |
-| `@ambientcss/traced` _(experimental, unpublished)_ | [`packages/ambient-traced`](./packages/ambient-traced) | WebGPU path tracer that renders an Ambient CSS scene underneath the live DOM |
+| [`@ambientcss/traced`](./packages/ambient-traced) _(experimental)_ | [`packages/ambient-traced`](./packages/ambient-traced) | Ray traced mode: a WebGPU path tracer that renders an Ambient CSS scene underneath the live DOM |
 | [`ambient3d`](./ambient3d) | [`ambient3d`](./ambient3d) | Parametric Blender 3D component kit & ground-truth raytracing calibration engine |
 | `docs` | [`apps/docs`](./apps/docs) | Interactive Docusaurus documentation website & live code playground |
 | `demo` | [`apps/demo`](./apps/demo) | The demo at ambientcss.com: an instrument console, live and on film |
