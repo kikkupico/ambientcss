@@ -1,0 +1,138 @@
+/* A scene the size of the console: its lamp stays centred on it, as in Blender,
+   where a longer scene would start the fade at its near corner. */
+.console-desk { --_amb-lead: 9999px; --amb-light-span: 480px; display: grid; place-items: center; }
+
+/* 720 x 404, 1px = 1mm. Heights are real: Blender builds from them. */
+.console.console {
+  position: relative;
+  width: 720px;
+  height: 404px;
+  padding: 0;
+  border-radius: 22px;
+  --amb-radius: 22;
+  --amb-height: 16;
+  --amb-edge-width: 1.4;
+  --amb-albedo: var(--console-paint);
+  color: var(--amb-label);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-align: left;
+}
+.console button { font-family: inherit; }
+.console .ambx-label,
+.console-label {
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--amb-label);
+}
+
+.console-screen.console-screen {
+  position: absolute;
+  left: 32px;
+  top: 32px;
+  width: 210px;
+  height: 104px;
+  border-radius: 10px;
+  overflow: hidden;
+  --amb-depth: 3;
+  --amb-bounce: 0;
+  --amb-albedo: color(srgb-linear 0.004 0.0043 0.0055);
+}
+.console-readout.console-readout {
+  position: absolute;
+  left: 16px;
+  top: 13px;
+  font-size: 8px;
+  line-height: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ambx-accent);
+}
+.console-readout-right.console-readout-right { left: auto; right: 16px; }
+.console-bar.console-bar {
+  position: absolute;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 1px;
+  background: var(--ambx-accent);
+}
+
+.console-banks { position: absolute; left: 32px; top: 154px; }
+.console-banks .ambx-key { --ambx-select-size: 36px; min-width: 50.5px; }
+
+.console-main { position: absolute; left: 278px; top: 20px; width: 184px; height: 190px; }
+.console-ring { position: absolute; left: 92px; top: 88px; }
+.console-ring i {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px;
+  border-radius: 50%;
+  transform: rotate(var(--at)) translateY(-81px);
+  background: var(--amb-label);
+  opacity: 0.35;
+}
+.console-ring i.is-lit { position: absolute; background: var(--ambx-accent); opacity: 1; }
+.console-collar.console-collar {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  --amb-radius: 70;
+  --amb-height: 5;
+  --amb-curve: 0.12;
+}
+.console-cutoff.console-cutoff { position: absolute; left: 39px; top: 35px; --ambx-size: 106px; }
+.console-cutoff.console-cutoff .amb-plugin-cap { --amb-height: 20; --amb-edge-width: 1.4; --amb-curve: 0.12; }
+/* The pointer is a light: over the scene's fade. */
+.console-cutoff .ambx-frame-actuator { z-index: 10; }
+.console-cutoff .amb-plugin-pointer { background: var(--ambx-accent); top: 9%; height: 26%; }
+.console-label { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; }
+
+.console-faders {
+  position: absolute;
+  right: 30px;
+  top: 32px;
+  width: 188px;
+  display: flex;
+  justify-content: space-between;
+}
+.console-faders .ambx-travel { --ambx-travel-length: 150px; }
+.console-faders .ambx-stack { width: 44px; }
+
+.console-row {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 236px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.console-play.console-play .amb-plugin-cap { --amb-albedo: var(--console-signal); --amb-height: 4; color: var(--amb-label); }
+.console-play .amb-plugin-text { display: grid; }
+
+.console-steps {
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  bottom: 28px;
+  display: flex;
+  justify-content: space-between;
+}
+.console-steps .ambx-key { --ambx-select-size: 36px; min-width: 36.5px; }
+.console-steps .ambx-key[data-on] .amb-plugin-key { --amb-albedo: var(--console-signal); }
+.console-steps .amb-plugin-key-light { display: none; }
+.console-tick {
+  display: block;
+  width: 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.45;
+}
+.console-steps .ambx-key[data-on] .console-tick { opacity: 0.9; }
+.console-tick[data-now] { box-shadow: 0 0 0 1px currentColor; opacity: 1; }

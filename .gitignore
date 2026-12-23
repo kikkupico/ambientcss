@@ -27,3 +27,4 @@ __pycache__/
 /tools/hero-gif/out/
 /tools/hero-gif/dist/
 .env*
+/tools/hero-film/out/

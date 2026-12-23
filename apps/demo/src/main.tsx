@@ -5,4 +5,5 @@
    The Workers asset config serves index.html for both (SPA fallback). */
 if (/^\/bake\/?$/.test(location.pathname)) void import("./bake/main");
 else if (/^\/traced\/?$/.test(location.pathname)) void import("./traced/main");
+else if (__DEV__ && /^\/film\/?$/.test(location.pathname)) void import("./film/main");
 else void import("./demo-main");

@@ -4,9 +4,12 @@
 
 [Live Demo](https://ambientcss.com/) &nbsp;&bull;&nbsp; [Documentation](https://kikkupico.github.io/ambientcss/) &nbsp;&bull;&nbsp; [npm (@ambientcss/css)](https://www.npmjs.com/package/@ambientcss/css) &nbsp;&bull;&nbsp; [npm (@ambientcss/components)](https://www.npmjs.com/package/@ambientcss/components)
 
-![A hardware panel raytraced in Blender, rotating to a flat-on view, then wiped across to reveal the same panel rendered by Ambient CSS](./ambientcss.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./ambientcss-night.gif">
+  <img src="./ambientcss-day.gif" alt="An instrument console ray traced in Blender turns to face the viewer, then a wipe reveals the same console drawn by Ambient CSS, being played">
+</picture>
 
-<sub>The same device, twice: raytraced in Blender ([`ambient3d`](./ambient3d)) on one side of the wipe, live DOM under `@ambientcss/css` on the other — same geometry, same light vector, `box-shadow` instead of Cycles. The faceplate is a plain `.ambient .amb-surface .amb-chamfer-2` box, and every control sits on the [spacing scale](https://kikkupico.github.io/ambientcss/ambient-components/design-tokens) — tight 12 / normal 20 / loose 32 mm, including the panel's own edge margin. Built by [`tools/hero-gif`](./tools/hero-gif); the full clip is `ambientcss.mp4`.</sub>
+<sub>The same console, twice: ray traced in Blender ([`ambient3d`](./ambient3d)) on one side of the wipe, live HTML under `@ambientcss/css` on the other. Blender builds its model from the sizes, heights, colours and lamp measured off the web page. Made by [`tools/hero-film`](./tools/hero-film).</sub>
 
 ---
 
@@ -110,7 +113,7 @@ own root, so a part can be pure CSS. See
 | `@ambientcss/traced` _(experimental, unpublished)_ | [`packages/ambient-traced`](./packages/ambient-traced) | WebGPU path tracer that renders an Ambient CSS scene underneath the live DOM |
 | [`ambient3d`](./ambient3d) | [`ambient3d`](./ambient3d) | Parametric Blender 3D component kit & ground-truth raytracing calibration engine |
 | `docs` | [`apps/docs`](./apps/docs) | Interactive Docusaurus documentation website & live code playground |
-| `demo` | [`apps/demo`](./apps/demo) | Hardware synthesizer & audio gear live demo application |
+| `demo` | [`apps/demo`](./apps/demo) | The demo at ambientcss.com: an instrument console, live and on film |
 
 ---
 

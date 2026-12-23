@@ -21,3 +21,5 @@ declare module "*?raw" {
   const text: string;
   export default text;
 }
+/* True in the dev server, false in a build (vite.config.ts). */
+declare const __DEV__: boolean;

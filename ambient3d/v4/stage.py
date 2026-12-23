@@ -95,13 +95,13 @@ def body(name, box, r, z0, z1, materials, fillet=1.0, draft=0.0, dish=0.0, wall=
 
 class Cuts:
     """Openings milled in one part, applied as a single boolean. Faces of an
-    opening take material 1 of the part (its lining); the lip keeps material 0."""
+    opening take the part's `lining` material; the lip keeps material 0."""
 
     def __init__(self, part, top):
         self.part, self.top, self.bm = part, top, bmesh.new()
 
-    def add(self, box, r, depth, lip=0.0, segs=20):
-        z, rings = self.top, [(rrect(box, r, segs=segs), self.top - depth, 1), (rrect(box, r, segs=segs), self.top - lip, 1)]
+    def add(self, box, r, depth, lip=0.0, segs=20, lining=1):
+        z, rings = self.top, [(rrect(box, r, segs=segs), self.top - depth, lining), (rrect(box, r, segs=segs), self.top - lip, lining)]
         for i in range(1, 6):                       # a rounded lip, not a chamfer
             t = i / 5 * math.pi / 2
             if lip:
