@@ -36,6 +36,9 @@
 @property --ambt-rough { syntax: "<number>"; inherits: false; initial-value: 0.6; }
 /* Polished lacquer over the base. */
 @property --ambt-clear { syntax: "<number>"; inherits: false; initial-value: 0; }
+/* Edge slope of the lacquer's own crown. The body under it stays flat; this
+   decides how much of the room, and so whether the lamp, shows in the coat. */
+@property --ambt-crown { syntax: "<number>"; inherits: false; initial-value: 0; }
 /* Stretch of the highlight across the grain. */
 @property --ambt-aniso { syntax: "<number>"; inherits: false; initial-value: 0; }
 /* 1 = the grain runs round the element's centre. */
@@ -96,7 +99,9 @@
 :where([data-amb-traced]) .amb-mat-shiny {
   --ambt-rough: 0.4;
   --ambt-clear: 1;
-  /* Nothing polished by hand is flat; the crown is what bends a reflection. */
+  /* Nothing polished by hand is flat. The lamp stands at a slope of about .5
+     by default, so a crown past that brings its reflection onto the face. */
+  --ambt-crown: 0.85;
   --ambt-dish-x: -0.07;
   --ambt-dish-y: -0.07;
 }

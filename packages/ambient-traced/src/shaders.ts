@@ -11,7 +11,7 @@
    exposure 1 reads 1.0 — which is what makes a flat, open surface land on the
    same tone --amb-lit paints. */
 
-export const PRIM_FLOATS = 40;
+export const PRIM_FLOATS = 44;
 export const LIGHT_FLOATS = 12;
 export const FRAME_BYTES = 96;
 
@@ -59,6 +59,7 @@ struct Prim {
   clip: vec4f,
   wall: vec3f, layer: f32,
   clear: f32, inner: f32, lift: f32, wave: f32,
+  crown: vec2f, pad0: vec2f,
 }
 
 struct Light {
@@ -348,31 +349,40 @@ fn lightDir(L: Light, u: vec2f) -> vec3f {
   return normalize(L.pos + b[0] * k.x + b[1] * k.y);
 }
 
-/* The studio a specular ray sees when it leaves the page: a dim room, an
-   ceiling of strip lights, and — for polished surfaces, which cannot
-   find it any other way — the key softbox itself. */
+/* The studio a specular ray sees when it leaves the page: ambient3d's white
+   studio (amb_model.studio_*), and for polished surfaces, which cannot find
+   it any other way, the key softbox itself. Everything bright in here hangs
+   off the lamp, so a reflection moves, swells and dims as the light does. */
 fn studio(L: Light, d: vec3f, sharp: f32) -> vec3f {
-  // Rough lobes see ambient3d's white studio exactly (amb_model.studio_*).
   let sweep = select(0.7 + 0.3 * smoothstep(-0.15, 0.0, d.z), 1.0 + 2.5 * smoothstep(0.0, 0.766, d.z), d.z >= 0.0);
-  if (sharp <= 0.0) { return L.fill * 0.32680 * sweep * L.tint; }
-  // Polished ones get an art-directed version of it, darker and with the
-  // fittings visible, since a mirror of an empty room reads as grey paint.
-  let amb = L.fill + 0.45 * L.key;
-  let up = clamp(d.z, 0.0, 1.0);
-  var e = mix(L.fill * 0.32680 * sweep, amb * 0.25 * mix(0.3, 1.0, smoothstep(0.0, 0.95, up)), sharp);
-  // A ceiling of diagonal strip lights. Rough lobes see only their average.
-  let p = d.xy / max(d.z, 0.08);
-  let q = vec2f(p.x * 0.94 + p.y * 0.34, p.y * 0.94 - p.x * 0.34);
-  let s = abs(fract(q.y / 0.46 + 0.32) - 0.5) * 0.46;
-  let strip = smoothstep(0.075, 0.055, s) * smoothstep(1.5, 1.2, abs(q.x));
-  e += amb * 5.0 * sharp * strip;
-  let ld = normalize(L.pos);
-  let c = max(dot(d, ld), 0.0);
-  e += L.key * 0.55 * sharp * pow(c, 8.0);
-  {
-    let cr = cos(atan(L.radius / length(L.pos)));
-    e += L.key * 16.0 * sharp * smoothstep(cr - 0.006, cr + 0.004, c);
+  var e = L.fill * 0.32680 * sweep;
+  if (sharp <= 0.0) { return e * L.tint; }
+
+  // The softbox: a square, like the rig's, facing the page.
+  let dist = length(L.pos);
+  let ld = L.pos / dist;
+  let c = dot(d, ld);
+  if (c > 0.0) {
+    let b = basis(ld);
+    let side = L.radius / dist;
+    let k = abs(vec2f(dot(d, b[0]), dot(d, b[1]))) / c;
+    let w = max(k - side + 0.05, vec2f(0.0));
+    let edge = length(w) - 0.05;
+    // As bright as it must be to light the page the way it does: the same
+    // key from a smaller patch of sky is a hotter highlight.
+    let glare = L.key * PI / (4.0 * side * side * max(ld.z, 0.2));
+    e += sharp * glare * (smoothstep(0.02, -0.02, edge)
+      // Halo: what the lacquer's own faint haze scatters around it.
+      + 0.035 * exp(-max(edge, 0.0) * 5.0));
   }
+  // A big soft reflector across the room lifts the far edge.
+  let flatLen = max(length(L.pos.xy), 1.0);
+  let away = -L.pos.xy / flatLen;
+  let p = d.xy / max(d.z, 0.08);
+  let along = dot(p, away);
+  let across = dot(p, vec2f(-away.y, away.x));
+  let card = step(0.0, d.z) * smoothstep(0.75, 0.0, abs(along - 1.5)) * smoothstep(1.9, 0.3, abs(across));
+  e += sharp * (L.fill + 0.6 * L.key) * 1.1 * card * smoothstep(0.0, 300.0, flatLen);
   return e * L.tint;
 }
 
@@ -632,14 +642,17 @@ fn shade(S: Surf, V: vec3f) -> vec3f {
 
   // Clearcoat, over anything glossy: a thin mirror that sees the studio.
   if (P.clear > 0.0) {
-    let r = reflect(-V, n);
-    if (r.z > 0.0) {
-      let hit = trace(o, r, S.id, 300.0);
-      var Li: vec3f;
-      if (hit.id != NONE) { Li = bounce(hit, o, r); }
-      else { Li = studio(L, r, 1.0); }
-      out += min(Li, vec3f(18.0)) * schlick(vec3f(0.05), ndv).x * P.clear;
-    }
+    // The coat pools into a crown of its own, over a body that stays flat.
+    let q = toLocal(P, S.pos.xy - P.c) / max(P.half, vec2f(1.0));
+    let nc = normalize(vec3f(n.xy / max(n.z, 0.1) + toWorld(P, q * P.crown), 1.0));
+    let r = reflect(-V, nc);
+    // Past the horizon the studio's own floor answers, so no edge shows.
+    var hit = Hit(300.0, NONE, vec3f(0.0), false);
+    if (r.z > 0.0) { hit = trace(o, r, S.id, 300.0); }
+    var Li: vec3f;
+    if (hit.id != NONE) { Li = bounce(hit, o, r); }
+    else { Li = studio(L, r, 1.0); }
+    out += min(Li, vec3f(40.0)) * schlick(vec3f(0.05), max(dot(nc, V), 0.05)).x * P.clear;
   }
   return out;
 }

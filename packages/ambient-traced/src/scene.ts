@@ -49,6 +49,7 @@ type Look = {
   spun: boolean;
   lift: number;
   wave: number;
+  crown: number;
   grain: number;
   dishX: number;
   dishY: number;
@@ -217,6 +218,7 @@ export class Scene {
       spun: p("--ambt-spun") > 0,
       lift: p("--ambt-lift"),
       wave: p("--ambt-wave"),
+      crown: p("--ambt-crown"),
       grain: Math.max(0, p("--ambt-grain")),
       dishX: p("--ambt-dish-x"),
       dishY: p("--ambt-dish-y"),
@@ -389,6 +391,10 @@ export class Scene {
       const t = body > 0.05 ? body : 0;
       const fillet = k.fillet > 0 || k.chamfer <= 0;
       const bevel = k.fillet > 0 ? 1.9 * k.fillet : k.chamfer > 0 ? 1.35 * k.chamfer : 0.45;
+      // A crown belongs to something finger sized; a lacquered panel lies flat.
+      // Square corners reach further out, so a tile is crowned less than a disc.
+      const short = Math.max(1, Math.min(it.hw, it.hh));
+      const crown = k.crown * Math.min(1, 60 / short) * (0.7 + 0.3 * Math.min(1, it.r / short));
       f.set([
         it.cx, it.cy, it.hw, it.hh,
         Math.cos(it.angle), Math.sin(it.angle), it.zb, it.zt,
@@ -399,7 +405,8 @@ export class Scene {
         k.rough, k.metal, k.aniso, k.grain,
         it.clip.l, it.clip.t, it.clip.r, it.clip.b,
         ...it.wall, it.layer,
-        k.clear, k.knurl > 0 ? it.hw * 0.89 : 0, k.lift, k.wave
+        k.clear, k.knurl > 0 ? it.hw * 0.89 : 0, k.lift, k.wave,
+        crown, crown, 0, 0
       ], o);
       u[o + 10] = it.flags | (fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0);
       u[o + 11] = it.light;

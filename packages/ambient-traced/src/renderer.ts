@@ -1,6 +1,6 @@
 /// <reference types="@webgpu/types" />
 
-import { FRAME_BYTES, bloomWGSL, denoiseWGSL, presentWGSL, traceWGSL } from "./shaders";
+import { FRAME_BYTES, PRIM_FLOATS, bloomWGSL, denoiseWGSL, presentWGSL, traceWGSL } from "./shaders";
 import { TILE } from "./scene";
 import type { SceneFrame } from "./scene";
 
@@ -127,7 +127,7 @@ export class Renderer {
   }
 
   setScene(s: SceneFrame) {
-    this.upload("prims", s.prims, Math.max(1, s.primCount) * 160);
+    this.upload("prims", s.prims, Math.max(1, s.primCount) * PRIM_FLOATS * 4);
     this.upload("lights", s.lights, s.lights.byteLength);
     this.upload("tiles", s.tiles, s.tiles.byteLength);
     this.upload("lists", s.lists, Math.max(1, s.listCount) * 4);

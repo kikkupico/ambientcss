@@ -31,8 +31,8 @@ if (await traced.prepare()) traced.enable(); // false: no WebGPU
 - One bounce of indirect light, so colour bleeds between neighbours
 - Lamps that light their surroundings. `--amb-lume` becomes a lamp by itself in
   a dark scene, because its tone is brighter than any reflector could be
-- Microfacet materials: anisotropic brushed and spun metal, clearcoat lacquer,
-  blasted grain, and frosted glass that refracts what is beneath it
+- Microfacet materials: anisotropic brushed and spun metal, blasted grain,
+  lacquer that mirrors the lamp itself, so its highlight moves with the light, and frosted glass that refracts what is beneath it
 - Lens bloom, and real highlight headroom on HDR displays
 
 Flat, open surfaces are normalised to land on the tone `--amb-lit` paints.
@@ -51,6 +51,7 @@ Set these on your own parts. They do nothing when ray traced mode is off.
 |---|---|
 | `--ambt-emit` | Emission, in multiples of paper white, tinted by the background colour |
 | `--ambt-metal`, `--ambt-rough`, `--ambt-clear` | Metalness, roughness, clearcoat (0 to 1) |
+| `--ambt-crown` | Curve of the clearcoat alone; past about 0.5 the lamp's reflection lands on the face |
 | `--ambt-aniso`, `--ambt-spun`, `--ambt-grain` | Highlight stretch, circular grain, relief depth |
 | `--ambt-wave`, `--ambt-lift` | Unevenness of a grained face, brightness of its reflection |
 | `--ambt-dish-x`, `--ambt-dish-y` | Edge slope of a dished (+) or domed (−) face |
