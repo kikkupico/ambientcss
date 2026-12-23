@@ -1520,6 +1520,50 @@
         calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / min(1, var(--amb-bounce, 1)));
 }
 
+/* A part taller than about half its width (--amb-width, in px): a stem, a machined
+   knob. Three copies leave gaps in its streak, so this has seven, each as dark as
+   it takes for the ones that overlap to make up the lamp's shadow (--_left is what
+   one lets through). Its glow is no wider than the part can throw. Fitted by
+   ambient3d/v4/fit_tall.py. */
+.amb-raised.amb-tall {
+  --amb-width: 32;
+  --_g: min(var(--_h), var(--amb-width) * 1.3px);
+  --_go: calc(var(--_g) * var(--_amb-cot) * .19);
+  --_left: pow(1 - (.87 + .12 * var(--_d)) * var(--_amb-se), .4167 / clamp(1, 5.6 * var(--amb-width) / (var(--amb-height) * var(--_amb-cot) + .01), 7));
+  --_cast:
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.054) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.054)
+      calc(var(--_h) * .055 * var(--_bl) + .5px) calc(var(--_h) * .025 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .859)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.184) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.184)
+      calc(var(--_h) * .187 * var(--_bl) + .5px) calc(var(--_h) * .085 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .897)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.346) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.346)
+      calc(var(--_h) * .352 * var(--_bl) + .5px) calc(var(--_h) * .16 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .944)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.518) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.518)
+      calc(var(--_h) * .528 * var(--_bl) + .5px) calc(var(--_h) * .24 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .994)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.702) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.702)
+      calc(var(--_h) * .715 * var(--_bl) + .5px) calc(var(--_h) * .325 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.047)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.886) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.886)
+      calc(var(--_h) * .902 * var(--_bl) + .5px) calc(var(--_h) * .41 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.1)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -1.08) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -1.08)
+      calc(var(--_h) * 1.1 * var(--_bl) + .5px) calc(var(--_h) * .5 * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.156)))),
+    0 0 calc(var(--_h) * 1.15 + .2px) calc(var(--_h) * .23)
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .19, .4167)))),
+    0 0 calc(var(--_h) * 4.46 + 2.4px) calc(var(--_h) * .5)
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .06, .4167)))),
+    calc(var(--_amb-x) * var(--_go)) calc(var(--_amb-y) * var(--_go))
+      calc(var(--_g) * (1.43 + .1 * var(--_d)) + .5px) calc(var(--_g) * (.18 + (.58 - .44 * var(--_d)) * var(--_d)))
+      color(from var(--amb-ground) srgb-linear
+        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * r))
+        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * g))
+        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / min(1, var(--amb-bounce, 1)));
+}
+
 /* An opening --amb-depth deep: the lamp-side wall's shadow on the floor, the
    room shut out round the walls, and the far wall's bounce. */
 .amb-sunk, :where(.amb-scene) .amb-groove {

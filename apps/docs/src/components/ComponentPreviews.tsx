@@ -7,7 +7,8 @@ import {
   AmbientPanel,
   AmbientSelect,
   AmbientSlider,
-  AmbientSwitch
+  AmbientSwitch,
+  fieldKit
 } from "@ambientcss/components";
 import type { ControlKit } from "@ambientcss/components";
 import { DocsScene } from "./DocsScene";
@@ -260,6 +261,48 @@ export function KitComparisonPreview() {
           <p className="docs-demo-text">lineKit (below)</p>
         </div>
       </div>
+    </DemoShell>
+  );
+}
+
+export function FieldKitPreview() {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <DemoShell>
+      <AmbientKitProvider kit={fieldKit}>
+        <div className="docs-field">
+          <div className="docs-field-row">
+            <AmbientKnob label="Gain" look={{ color: "accent" }} defaultValue={62} />
+            <AmbientKnob label="High" defaultValue={36} />
+            <AmbientKnob label="Mid" look={{ color: "grey" }} defaultValue={70} />
+            <AmbientKnob label="Low" look={{ color: "black" }} defaultValue={50} />
+            <AmbientKnob label="Data" variant="encoder" defaultValue={80} />
+          </div>
+          <div className="docs-field-row">
+            <AmbientFader label="Send" defaultValue={64} />
+            <AmbientFader label="Main" look={{ color: "white" }} defaultValue={38} />
+            <div className="docs-field-keys">
+              <AmbientSelect
+                orientation="horizontal"
+                aria-label="Bank"
+                options={["A", "B", "C", "D"].map((value) => ({ value }))}
+                defaultValue="B"
+              />
+              <div className="docs-field-row">
+                <AmbientButton>Cue</AmbientButton>
+                <AmbientButton look={{ color: "accent" }}>Rec</AmbientButton>
+                <AmbientButton look={{ color: "white" }} aria-pressed={playing} onClick={() => setPlaying(!playing)}>
+                  {playing ? "Stop" : "Play"}
+                </AmbientButton>
+              </div>
+            </div>
+            <div className="docs-field-keys">
+              <AmbientKnob label="Pan" variant="core" defaultValue={50} />
+              <AmbientSwitch label="Loop" defaultValue />
+            </div>
+          </div>
+        </div>
+      </AmbientKitProvider>
     </DemoShell>
   );
 }

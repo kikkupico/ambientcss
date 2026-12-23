@@ -1,0 +1,185 @@
+/* ------------------------------------------------------------------ *\
+   FIELD KIT — the look of small hardware
+
+   Load it after styles.css. Sizes, heights and gaps only, all from the
+   proportions in ambient3d/v4/parts.py, where D is a part's width; the
+   light is @ambientcss/css's. --_n is that width as a plain number of px.
+\* ------------------------------------------------------------------ */
+
+.amb-field-white { --amb-albedo: color(srgb-linear .82 .815 .80); }
+.amb-field-pale { --amb-albedo: color(srgb-linear .56 .555 .55); }
+.amb-field-grey { --amb-albedo: color(srgb-linear .17 .17 .175); }
+.amb-field-black { --amb-albedo: color(srgb-linear .016 .016 .018); }
+.amb-field-accent { --amb-albedo: var(--amb-field-accent, var(--ambx-accent)); }
+
+.amb-field-knob, .amb-field-travel, .amb-field-switch, .amb-field-bank {
+  --_n: tan(atan2(var(--ambx-size), 1px));
+}
+.amb-field-cap {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  --amb-radius: 999;
+}
+.amb-field-text {
+  position: relative;
+  color: oklch(from var(--amb-albedo) calc(.3 + .62 * clamp(0, (.75 - l) * 100, 1)) .012 h);
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+
+/* Its shadows are many: while it moves, a part is a layer of its own, so they are
+   not all drawn again for every step. */
+:is(.amb-field-knob, .amb-field-travel)[data-dragging] > .ambx-frame-actuator { will-change: transform; }
+
+/* ---- Knobs -------------------------------------------------------------- */
+
+.amb-field-knob { border-radius: 50%; }
+.amb-field-turn, .amb-field-turned { position: absolute; inset: 0; }
+.amb-field-turn {
+  --_lx: var(--_amb-x);
+  --_ly: var(--_amb-y);
+  --_mark: oklch(from var(--amb-albedo) clamp(.47, (.75 - l) * 1000, .925) 0 h);
+}
+.amb-field-turned {
+  --_amb-x: calc(var(--_lx) * cos(var(--ambx-angle)) + var(--_ly) * sin(var(--ambx-angle)));
+  --_amb-y: calc(var(--_ly) * cos(var(--ambx-angle)) - var(--_lx) * sin(var(--ambx-angle)));
+}
+
+/* A skirt that floats a hair off the panel, a stem on it, and a key let into both */
+.amb-field-skirted .amb-field-skirt { --amb-height: calc(.095 * var(--_n)); --amb-edge-width: calc(.02 * var(--_n)); --amb-curve: .056; }
+.amb-field-skirted .amb-field-stem { inset: 25%; --amb-width: calc(.5 * var(--_n)); --amb-height: calc(.485 * var(--_n)); --amb-edge-width: calc(.0235 * var(--_n)); --amb-curve: .044; --amb-bounce: 0; }
+.amb-field-turned .amb-field-pointer {
+  position: absolute;
+  left: 44.25%;
+  top: 11%;
+  width: 11.5%;
+  height: 15%;
+  --amb-albedo: var(--_mark);
+  --amb-height: calc(.1 * var(--_n));
+  --amb-edge-width: .4;
+  --amb-bounce: 0;
+}
+
+/* Small and tall: machined from the panel's own metal */
+.amb-field-core { --ambx-size: calc(var(--ambx-grid) * 7.5); }
+.amb-field-core.ambx-rotary-sm { --ambx-size: calc(var(--ambx-grid) * 6); }
+.amb-field-core.ambx-rotary-lg { --ambx-size: calc(var(--ambx-grid) * 10); }
+.amb-field-core .amb-field-tube { --amb-width: var(--_n); --amb-height: calc(1.25 * var(--_n)); --amb-edge-width: calc(.045 * var(--_n)); --amb-bounce: 0; }
+.amb-field-turned .amb-field-bore { position: absolute; inset: 26.5%; border-radius: 50%; --amb-depth: calc(.06 * var(--_n)); }
+.amb-field-turned .amb-field-slit { position: absolute; left: 44.5%; top: 0; width: 11%; height: 30%; }
+
+/* On a ring flush with the panel, with a seam round it */
+.amb-field-encoder { margin: calc(var(--ambx-size) * .38); }
+.amb-field-encoder .amb-field-ring { inset: calc(var(--ambx-size) * -.36); --amb-height: .5; --amb-edge-width: .5; --amb-gap: .8; }
+.amb-field-encoder .amb-field-body { --amb-width: var(--_n); --amb-height: calc(.4 * var(--_n)); --amb-edge-width: .8; }
+.amb-field-encoder .amb-field-top { inset: 4.5%; --amb-height: calc(.1 * var(--_n)); --amb-edge-width: calc(.03 * var(--_n)); --amb-curve: .045; --amb-bounce: 0; }
+.amb-field-turned .amb-field-dimple { position: absolute; left: 42%; top: 15%; width: 16%; height: 16%; border-radius: 50%; --amb-depth: calc(.02 * var(--_n)); }
+
+/* ---- Fader and slider --------------------------------------------------- */
+
+.ambx-travel.amb-field-travel {
+  --ambx-travel-track: calc(var(--ambx-size) * .3);
+  --ambx-travel-thumb-w: var(--ambx-size);
+  --ambx-travel-thumb-h: var(--ambx-size);
+}
+.amb-field-slot {
+  position: absolute;
+  inset: calc(var(--ambx-size) * -.35) 0;
+  border-radius: 999px;
+  --amb-albedo: color(srgb-linear .012 .012 .013);
+  --amb-depth: 14;
+  --amb-bounce: 0;
+}
+.ambx-travel-horizontal .amb-field-slot { inset: 0 calc(var(--ambx-size) * -.35); }
+.amb-field-thumb.amb-field-thumb { --amb-width: var(--_n); --amb-height: calc(.62 * var(--_n)); --amb-edge-width: calc(.047 * var(--_n)); --amb-curve: .11; --amb-bounce: 0; }
+/* Printed on the panel at the middle, and shows either side of the cap */
+.amb-field-index { position: absolute; left: calc(50% - var(--ambx-size) * .8); top: calc(50% - .5px); width: calc(var(--ambx-size) * 1.6); height: 1px; background: var(--amb-label); }
+.ambx-travel-horizontal .amb-field-index { left: calc(50% - .5px); top: calc(50% - var(--ambx-size) * .8); width: 1px; height: calc(var(--ambx-size) * 1.6); }
+
+.amb-field-travel.ambx-travel-horizontal + .ambx-label { margin-top: calc(var(--ambx-grid) * 5); }
+
+/* ---- Keys --------------------------------------------------------------- */
+
+/* Tight round its key, square at the corners, and lined in black */
+.amb-field-opening.amb-field-opening {
+  background: color(srgb-linear .003 .003 .0035);   /* the key in it may be the panel's paint */
+  --amb-depth: 9;
+  --amb-bounce: 0;
+  padding: 1.6px;
+  border-radius: 1.6px;
+}
+
+.amb-field-cap.amb-field-key {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  --amb-radius: 3;
+  --amb-height: 5;
+  --amb-edge-width: 1.5;
+  --amb-bounce: 0;
+}
+.amb-field-button {
+  border: 0;
+  cursor: pointer;
+  display: inline-grid;
+  min-width: calc(var(--ambx-grid) * 13);
+  min-height: calc(var(--ambx-grid) * 6.75);
+  font-size: calc(var(--ambx-grid) * 2.25);
+  font-family: inherit;
+  text-transform: uppercase;
+}
+.amb-field-button .amb-field-key { padding: 0 calc(var(--ambx-grid) * 2); }
+.ambx-press-sm.amb-field-button { min-width: calc(var(--ambx-grid) * 11); min-height: calc(var(--ambx-grid) * 6); font-size: calc(var(--ambx-grid) * 2); }
+.ambx-press-lg.amb-field-button { min-width: calc(var(--ambx-grid) * 15); min-height: calc(var(--ambx-grid) * 8); font-size: calc(var(--ambx-grid) * 2.75); }
+.amb-field-button-square, .amb-field-button-round { aspect-ratio: 1; }
+:is(.amb-field-button-square, .amb-field-button-round) .amb-field-key { padding: 0; }
+.amb-field-button-round.amb-field-button { min-width: calc(var(--ambx-grid) * 10); border-radius: 50%; padding: 1.1px; aspect-ratio: 1; }
+.amb-field-button-round.ambx-press-sm { min-width: calc(var(--ambx-grid) * 8); }
+.amb-field-button-round.ambx-press-lg { min-width: calc(var(--ambx-grid) * 13); }
+.amb-field-button-round .amb-field-cap.amb-field-key { border-radius: 50%; --amb-radius: 999; --amb-height: 1.6; --amb-edge-width: 1.2; --amb-curve: .2; }
+.amb-field-button:active:not(:disabled) .amb-field-cap.amb-field-key { --amb-height: .6; }
+
+.amb-field-bank { display: inline-flex; flex-direction: column; gap: calc(var(--ambx-size) * .2); }
+.amb-field-bank.ambx-bank-horizontal { flex-direction: row; }
+.amb-field-bank .ambx-key {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: auto 1fr;
+  gap: 6px;
+  height: auto;
+  font-size: calc(var(--ambx-select-label-size) * .9);
+  font-family: inherit;
+}
+.amb-field-bank .amb-field-cap.amb-field-key { box-sizing: border-box; min-width: calc(var(--ambx-select-size) - 3.2px); width: 100%; height: calc(var(--ambx-select-size) - 3.2px); padding: 0 6px; }
+.amb-field-bank .ambx-key[data-on] .amb-field-cap.amb-field-key { --amb-height: 2; }
+.amb-field-lamp.amb-field-lamp {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  --amb-albedo: color(srgb-linear .05 .045 .045);
+  --amb-depth: 1.5;
+}
+/* Always there, so that switching it moves nothing between layers */
+.amb-field-lamp-on.amb-field-lamp-on { position: absolute; inset: 0; border-radius: 50%; background: var(--amb-led-color, var(--amb-field-accent, var(--ambx-accent))); opacity: var(--ambx-percent); }
+:is(.amb-field-button, .amb-field-bank .ambx-key):disabled { cursor: not-allowed; opacity: .45; }
+.amb-field-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 4px; }
+
+/* ---- Switch: a sled in a trough, whose colour shows when it is on --------- */
+
+.ambx-latch.amb-field-switch {
+  border-radius: 3px;
+  --ambx-latch-thumb-w: calc(var(--ambx-switch-h) * .84);
+  --ambx-latch-thumb-h: calc(var(--ambx-switch-h) - 4px);
+  --ambx-latch-inset: calc(var(--ambx-switch-h) * .08 + 2px);
+}
+.amb-field-trough {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  --amb-depth: 6;
+  --amb-albedo: color-mix(in srgb-linear, var(--amb-field-accent, var(--ambx-accent)) calc(var(--ambx-percent) * 100%), color(srgb-linear .17 .17 .175));
+}
+.amb-field-sled.amb-field-sled { border-radius: 4px; --amb-radius: 4; --amb-height: 7; --amb-edge-width: 1.8; --amb-bounce: 0; }

@@ -43,6 +43,10 @@
     "./styles.css": {
       "development": "./src/styles.css",
       "default": "./dist/styles.css"
+    },
+    "./field.css": {
+      "development": "./src/field.css",
+      "default": "./dist/field.css"
     }
   },
   "files": [
@@ -52,7 +56,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && cp src/styles.css dist/styles.css",
+    "build": "tsup && cp src/styles.css src/field.css dist/",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

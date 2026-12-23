@@ -62,7 +62,9 @@
 .console-banks .ambx-key { --ambx-select-size: 36px; min-width: 50.5px; }
 
 .console-main { position: absolute; left: 278px; top: 20px; width: 184px; height: 190px; }
-.console-ring { position: absolute; left: 92px; top: 88px; }
+/* The whole ring sits over the scene's fade, not each dot as it lights: a dot that
+   changes layer makes the browser redraw the console, and the knob then drags. */
+.console-ring { position: absolute; left: 92px; top: 88px; z-index: 10; }
 .console-ring i {
   position: absolute;
   width: 3px;

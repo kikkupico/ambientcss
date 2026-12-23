@@ -1,5 +1,6 @@
 @import "@ambientcss/css/ambient.css";
 @import "@ambientcss/components/styles.css";
+@import "@ambientcss/components/field.css";
 
 :root {
   --ifm-color-primary: #2f6df6;
@@ -104,6 +105,25 @@
 /* Kit samples: two versions of the same controls side by side. The gap
    BETWEEN the columns has to beat the gap inside them or the six controls
    read as one loose row instead of two groups. */
+.docs-field,
+.docs-field-keys {
+  display: grid;
+  gap: 32px;
+  justify-items: center;
+}
+
+.docs-field-keys {
+  gap: 20px;
+}
+
+.docs-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px 32px;
+}
+
 .docs-kit-columns {
   display: flex;
   flex-wrap: wrap;
