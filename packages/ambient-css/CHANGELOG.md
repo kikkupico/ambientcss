@@ -1,5 +1,34 @@
 # @ambientcss/css
 
+## 4.0.0
+
+### Major Changes
+
+- 7b0dd25: One lamp lights a whole panel, and the components have a new default look.
+
+  **`@ambientcss/css`**
+
+  - `.amb-scene` lights everything inside it with one lamp and one room. The light fades across the panel, from dramatic to even with `--amb-light-distance` (`0` near to `1` far).
+  - New shapes and edges answer to that lamp: `.amb-raised`, `.amb-sunk`, `.amb-dome`, `.amb-dish`, `.amb-edge`, `.amb-edge-satin`, `.amb-edge-cut` and `.amb-self-lit`. They are fitted to Blender renders.
+  - The existing classes take the scene's light when inside one, and look the same as before outside.
+
+  **`@ambientcss/components`**
+
+  - **Breaking:** every preset uses the new `pluginKit`. It takes the panel's paint, so the same controls suit dark, pale and coloured panels.
+  - **Breaking:** `AmbientProvider` is a scene. It paints a panel in `--amb-albedo` and clips what overflows. Pass `scene={false}` to set the light only.
+  - **Breaking:** `groundedKit`, `consoleKit` and all of their parts and classes are removed, along with the knob's `knurling` and `knurlColor`. `Led` stays.
+  - `theme.lightDistance` sets how near the lamp is.
+
+### Minor Changes
+
+- 7b0dd25: Shiny, Brushed, Brushed round and Blasted are re-grounded on new Blender renders, and look different.
+
+  - **Brushed and Brushed round are real metal.** Their brightness now follows the lamp: white with the light across the grain, dark along it, and running from bright to dark across a wide panel. The spun grain is concentric rings instead of spokes. An `--amb-albedo` above 0.538 counts as 0.538 on both, so a pale panel gets darker when it turns to metal.
+  - **Blasted is rubber**, not aluminium, with a faint gloss. For black rubber set `--amb-albedo: color(srgb-linear 0.066 0.066 0.066)`.
+  - **Shiny shows the lamp's reflection**, a small spot at the mirror angle, in place of a stripe, a rim and a studio gradient. It no longer sets `filter`.
+
+  These materials now set their own `--amb-exposure`. The metals and Shiny paint an opaque tone from `--amb-albedo` in `background-image`, so colour them with `--amb-albedo` rather than `background-color`. The relief uses only `::before`; `::after` is free again.
+
 ## 3.1.0
 
 ### Minor Changes
