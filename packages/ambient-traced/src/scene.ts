@@ -602,7 +602,7 @@ export class Scene {
         ...(k.rim ?? k.color), 0,
         ...(lamp.studio ? [reach.l, reach.t, reach.r, reach.b] : [-1e9, -1e9, 1e9, 1e9])
       ], o);
-      u[o + 10] = it.flags | (fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0) | (k.rim ? FLAG.rim : 0);
+      u[o + 10] = it.flags | (fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0) | (k.rim ? FLAG.rim : 0) | (k.ink ? FLAG.ink : 0);
       u[o + 11] = it.light;
 
       const emits = !k.ink && Math.max(...k.emit) > 0.02 && (it.flags & FLAG.unseen) === 0;

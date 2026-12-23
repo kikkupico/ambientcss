@@ -254,7 +254,8 @@ export class Renderer {
       [0, buf(this.frame)],
       [1, image.createView()],
       [2, t.bloom[0].createView()],
-      [3, this.sampler]
+      [3, this.sampler],
+      [4, t.guide.createView()]
     ]));
     draw.draw(3);
     draw.end();
