@@ -25,9 +25,10 @@ body { margin: 0; }
   position: sticky;
   z-index: 20;
   top: 0;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 28px;
+  gap: 14px;
   max-width: 800px;
   margin-inline: auto;
   padding: 14px 0;
@@ -35,18 +36,21 @@ body { margin: 0; }
 }
 /* The page's colour behind it, from edge to edge */
 .bar::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: var(--page); }
-.bar-github { display: flex; align-items: center; gap: 8px; margin-right: auto; color: var(--ink); font-size: 11px; text-decoration: none; }
-.bar-github:hover { text-decoration: underline; text-underline-offset: 4px; }
+.bar-name { justify-self: start; color: var(--ink); font-size: clamp(16px, 5.3vw, 22px); line-height: 1; letter-spacing: 0.04em; text-decoration: none; }
+.bar-end { justify-self: end; display: flex; align-items: center; gap: 18px; }
+.bar-github { display: flex; color: var(--quiet); }
+.bar-github:hover { color: var(--ink); }
 .bar .ambx-stack { flex-direction: row; align-items: center; gap: 10px; }
 .bar .ambx-label { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); order: -1; }
 .bar .amb-plugin-bank { --ambx-select-size: 52px; }
+.bar .ambx-latch { flex: none; }
 .bar .ambx-key { width: 86px; font-family: inherit; }
 .bar .amb-plugin-key { padding: 0; }
 .bar .amb-plugin-key-text { display: grid; justify-items: center; gap: 3px; font-size: 9px; }
 .bar .amb-plugin-key-light { bottom: 8%; }
 
 h1, h2 { font-family: "Michroma", sans-serif; font-weight: 400; margin: 0; }
-h1 { font-size: clamp(34px, 8vw, 60px); letter-spacing: 0.04em; line-height: 1.1; }
+h1 { font-size: clamp(27px, 6vw, 48px); letter-spacing: 0.01em; line-height: 1.15; }
 h2 { font-size: 20px; letter-spacing: 0.02em; }
 .page p { margin: 8px 0 24px; color: var(--quiet); max-width: 46ch; }
 
@@ -141,9 +145,9 @@ a:focus-visible, .room :focus-visible { outline: 2px solid var(--ambx-accent); o
 
 @media (max-width: 760px) {
   /* Two rows, and only the lights stay: the first scrolls away. */
-  .bar { top: -44px; flex-wrap: wrap; gap: 14px; padding: 14px 0 10px; }
+  .bar { top: -44px; grid-template-columns: 1fr auto; padding: 14px 0 10px; }
   .bar .ambx-latch::after { content: ""; position: absolute; inset: -10px -4px; }
-  .bar .amb-plugin-bank { order: 1; flex: 1 0 100%; box-sizing: border-box; }
+  .bar .amb-plugin-bank { grid-area: 2 / 1 / 3 / 3; box-sizing: border-box; }
   .bar .ambx-key { flex: 1; width: 0; min-width: 0; }
   .bar .amb-plugin-key-text { font-size: clamp(7.5px, 2.4vw, 9px); }
 }
