@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { AmbientProvider, AmbientSelect, AmbientSwitch } from "@ambientcss/components";
 import { AmbientTraced } from "@ambientcss/traced/react";
 import type { AmbientTracedStatus } from "@ambientcss/traced/react";
 import "@ambientcss/traced/traced.css";
 import { Css } from "./Css";
+import { Head } from "./Head";
 import { LiveConsole } from "./LiveConsole";
 import { RoomDialog } from "./RoomDialog";
 import { Kits } from "./kits/Kits";
@@ -18,30 +19,7 @@ import nightFilm from "./assets/console-night.mp4";
 import nightPoster from "./assets/console-night.jpg";
 import kubernetes3dShot from "./assets/kubernetes3d.jpg";
 
-const ICONS: Record<Mode, ReactNode> = {
-  day: (
-    <>
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" />
-    </>
-  ),
-  night: <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />,
-  scifi: <path d="M12 3c.9 5.4 3.6 8.1 9 9-5.4.9-8.1 3.6-9 9-.9-5.4-3.6-8.1-9-9 5.4-.9 8.1-3.6 9-9z" />,
-  custom: (
-    <>
-      <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
-      <circle cx="16" cy="7" r="2.6" />
-      <circle cx="8" cy="17" r="2.6" />
-    </>
-  ),
-};
 const NAMES: Record<Mode, string> = { day: "Day", night: "Night", scifi: "Sci-fi", custom: "Custom" };
-
-const Icon = ({ children }: { children: ReactNode }) => (
-  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-    {children}
-  </svg>
-);
 
 const LINKS = [
   ["GitHub", "https://github.com/kikkupico/ambientcss"],
@@ -65,7 +43,7 @@ export function App() {
           size="md"
           orientation="horizontal"
           aria-label="Light"
-          options={(Object.keys(NAMES) as Mode[]).map((value) => ({ value, label: <><Icon>{ICONS[value]}</Icon>{NAMES[value]}</> }))}
+          options={(Object.keys(NAMES) as Mode[]).map((value) => ({ value, label: NAMES[value] }))}
           value={mode}
           onChange={(next) => {
             pick(next as Mode);
@@ -113,10 +91,9 @@ export function App() {
       </header>
 
       <section ref={live}>
-        <h2>The same console, live</h2>
-        <p>{status === "traced"
+        <Head title="The same console, live">{status === "traced"
             ? "The same HTML, now ray traced on your GPU with Blender's lamps. It still plays."
-            : "Every part is HTML and box-shadow. Press play and turn something."}</p>
+            : "Every part is HTML and box-shadow. Press play and turn something."}</Head>
         <LiveConsole room={room} />
       </section>
 
@@ -125,18 +102,18 @@ export function App() {
       <Kits room={room} />
 
       <section id="made-with">
-        <h2>Made with it: kubernetes3d</h2>
-        <p className="wide">
-          A live Kubernetes cluster, drawn as a server room. Its racks, panels and switches are
-          Ambient CSS, baked to static CSS for day and night.
-        </p>
+        <Head title="Made with it">
+          kubernetes3d is a live Kubernetes cluster, drawn as a server room. Its racks, panels and
+          switches are Ambient CSS, baked to static CSS for day and night.
+        </Head>
         <a className="made" href="https://kubernetes3d.com/" target="_blank" rel="noopener noreferrer">
           <img src={kubernetes3dShot} alt="A server room of racks, each a part of a Kubernetes cluster" width={1568} height={782} loading="lazy" />
-          <span>Open kubernetes3d.com</span>
+          <span className="more">Open kubernetes3d.com</span>
         </a>
       </section>
 
       <footer className="end">
+        <span className="bar-name">ambient</span>
         <nav>
           {LINKS.map(([name, href]) => (
             <a key={name} href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>

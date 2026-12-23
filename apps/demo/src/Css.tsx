@@ -1,5 +1,7 @@
 import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { Copy, Get } from "./Copy";
+import { Head } from "./Head";
 import { Scene } from "./Scene";
 import type { Room } from "./rooms";
 
@@ -46,45 +48,47 @@ const tag = (classes: string, vars: Vars = {}) => {
   return `<div class="${classes}"${style ? ` style="${style}"` : ""}>`;
 };
 
-function Code({ children }: { children: string }) {
-  const [copied, setCopied] = useState("");
+/** HTML on a screen let into the panel, like the console's. */
+function Screen({ children }: { children: string }) {
   return (
-    <div className="code">
-      <pre><code>{children}</code></pre>
-      <button type="button" onClick={() => navigator.clipboard.writeText(children).then(() => setCopied(children), () => {})}>
-        {copied === children ? "Copied" : "Copy"}
-      </button>
+    <div className="screen amb-sunk">
+      <pre className="amb-self-lit">
+        <code>{children.split(/(--amb[\w-]*: [^;"]+|amb[\w-]*)/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</code>
+      </pre>
+      <div className="amb-self-lit"><Copy text={children} /></div>
     </div>
   );
 }
+
+/** What stands under the lamp; a phone shows the first twelve. */
+const PUCKS = Array.from({ length: 18 }, (_, i) => ["amb-dome", "", "amb-dish"][(i + Math.floor(i / 6)) % 3]);
 
 function Lamp({ room }: { room: Room }) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const x = at?.x ?? room.theme.lightX;
   const y = at?.y ?? room.theme.lightY;
   return (
-    <>
-      <Scene
-        room={{ ...room, theme: { ...room.theme, lightX: x, lightY: y } }}
-        className="scene-lamp"
-        onPointerMove={(e) => {
-          const box = e.currentTarget.getBoundingClientRect();
-          const x = ((e.clientX - box.left) / box.width) * 2 - 1;
-          const y = ((e.clientY - box.top) / box.height) * 2 - 1;
-          if (Math.hypot(x, y) > 0.08) setAt({ x, y });
-        }}
-        onPointerLeave={() => setAt(null)}
-      >
-        {["amb-dome", "", "amb-dish", "", "amb-dome", "", "amb-dish", "", "amb-dome"].map((shape, i) => (
+    <Scene
+      room={{ ...room, theme: { ...room.theme, lightX: x, lightY: y } }}
+      onPointerMove={(e) => {
+        const box = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX - box.left) / box.width) * 2 - 1;
+        const y = ((e.clientY - box.top) / box.height) * 2 - 1;
+        if (Math.hypot(x, y) > 0.08) setAt({ x, y });
+      }}
+      onPointerLeave={() => setAt(null)}
+    >
+      <div className="pucks">
+        {PUCKS.map((shape, i) => (
           <div key={i} className={`puck amb-raised amb-edge-cut ${shape}`} />
         ))}
-      </Scene>
-      <Code>
+      </div>
+      <Screen>
         {`${tag("amb-scene", { "--amb-light-x": x.toFixed(2), "--amb-light-y": y.toFixed(2) })}
   ${tag("amb-raised amb-dome amb-edge-cut", { "--amb-height": 14 })}</div>
 </div>`}
-      </Code>
-    </>
+      </Screen>
+    </Scene>
   );
 }
 
@@ -93,8 +97,8 @@ function Samples({ room, samples, start, className = "", behind }: { room: Room;
   const [picked, setPicked] = useState(start);
   const { classes, vars } = samples[picked]!;
   return (
-    <>
-      <Scene room={room} className={`scene-grid ${className}`}>
+    <Scene room={room}>
+      <div className={`samples ${className}`}>
         {samples.map((sample, i) => (
           <button key={sample.name} type="button" className="sample" aria-pressed={i === picked} onClick={() => setPicked(i)}>
             {behind?.(sample)}
@@ -105,9 +109,9 @@ function Samples({ room, samples, start, className = "", behind }: { room: Room;
             </span>
           </button>
         ))}
-      </Scene>
-      <Code>{`${tag(classes, vars)}</div>`}</Code>
-    </>
+      </div>
+      <Screen>{`${tag(classes, vars)}</div>`}</Screen>
+    </Scene>
   );
 }
 
@@ -115,30 +119,22 @@ function Samples({ room, samples, start, className = "", behind }: { room: Room;
 export function Css({ room }: { room: Room }) {
   return (
     <section id="css">
-      <h2>One lamp, a few classes</h2>
-      <p>It's a stylesheet, with no JavaScript. Move across the panel to move the lamp.</p>
+      <Head title="One lamp, a few classes">It's a stylesheet, with no JavaScript. Move across the panel to move the lamp.</Head>
       <Lamp room={room} />
 
-      <h3>Shapes</h3>
-      <p>Heights and depths are in pixels, and shadows are worked out from them. Pick one to see its HTML.</p>
+      <Head sub title="Shapes">Heights and depths are in pixels, and shadows are worked out from them. Pick one to see its HTML.</Head>
       <Samples room={room} samples={SHAPES} start={1} />
 
-      <h3>Finishes</h3>
-      <p>Matched to ray traced samples of the real thing.</p>
+      <Head sub title="Finishes">Matched to ray traced samples of the real thing.</Head>
       <Samples
         room={room}
         samples={finishes(room)}
         start={2}
-        className="scene-finishes"
+        className="samples-finishes"
         behind={({ name }) => (name === "Glass" ? <span className="behind-glass" /> : null)}
       />
 
-      <p className="get">
-        <code>npm i @ambientcss/css</code>
-        <a href="https://kikkupico.github.io/ambientcss/ambient-css/classes" target="_blank" rel="noopener noreferrer">
-          All the classes
-        </a>
-      </p>
+      <Get command="npm i @ambientcss/css" href="https://kikkupico.github.io/ambientcss/ambient-css/classes" link="All the classes" />
     </section>
   );
 }

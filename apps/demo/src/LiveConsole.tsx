@@ -9,7 +9,7 @@ const WIDTH = 800;
 /** Any smaller and a finger can't work it; it scrolls sideways instead. */
 const SMALLEST = 0.72;
 
-/** The console as a working control panel, scaled down to fit narrow screens. */
+/** The console as a working control panel, scaled to the page. */
 export function LiveConsole({ room }: { room: Room }) {
   const [patch, setPatch] = useState(START);
   const [time, setTime] = useState(0);
@@ -17,7 +17,7 @@ export function LiveConsole({ room }: { room: Room }) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => setScale(Math.max(SMALLEST, Math.min(1, entry!.contentRect.width / WIDTH))));
+    const watch = new ResizeObserver(([entry]) => setScale(Math.max(SMALLEST, entry!.contentRect.width / WIDTH)));
     watch.observe(box.current!);
     return () => watch.disconnect();
   }, []);

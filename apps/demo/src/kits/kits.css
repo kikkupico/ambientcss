@@ -1,14 +1,15 @@
-.kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 20px; }
-.page .kits h3 { margin: 18px 0 0; font: 400 14px "Michroma", sans-serif; }
-.kits h3 small { margin-left: 6px; font: 400 13px system-ui, sans-serif; color: var(--quiet); }
+.kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
+.page .kits h3 { margin: 22px 0 0; font: 400 14px "Michroma", sans-serif; }
+.kits h3 small { margin-left: 6px; font: 400 13px "Geist", system-ui, sans-serif; color: var(--quiet); }
 .kits p a { color: var(--ink); text-underline-offset: 3px; }
-.page .kits p { margin: 4px 0 0; font-size: 14px; }
+.page .kits p { margin: 6px 0 0; font-size: 15px; }
 .scene.kit-panel {
+  --amb-light-span: 640px;
   display: grid;
   grid-template-rows: 100px 170px 72px 60px;
   gap: 24px;
   place-items: center;
-  padding: 36px 16px 28px;
+  padding: 44px 20px 36px;
 }
 .kit-panel button { font-family: inherit; }
 .kit-panel .ambx-label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--amb-label); }

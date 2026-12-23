@@ -12,6 +12,8 @@ import {
   pluginKit,
 } from "@ambientcss/components";
 import type { ControlKit } from "@ambientcss/components";
+import { Get } from "../Copy";
+import { Head } from "../Head";
 import { Scene } from "../Scene";
 import { lowerLight } from "../rooms";
 import type { Room } from "../rooms";
@@ -74,12 +76,11 @@ export function Kits({ room }: { room: Room }) {
   const lit = lowerLight(room);
   return (
     <section id="components">
-      <h2>Ready-made components</h2>
-      <p className="wide">
+      <Head title="Ready-made components">
         Knobs, faders, sliders, switches, buttons and key banks for React, made with the same
         classes. The console at the top uses them. Each kit gives them a different look, and they
         work the same in all of them. Turn something and the others follow.
-      </p>
+      </Head>
       <div className="kits">
         {KITS.map(([name, kit, included, about]) => (
           <div key={name}>
@@ -93,12 +94,7 @@ export function Kits({ room }: { room: Room }) {
           </div>
         ))}
       </div>
-      <p className="get">
-        <code>npm i @ambientcss/css @ambientcss/components</code>
-        <a href={`${DOCS}kits/`} target="_blank" rel="noopener noreferrer">
-          About kits
-        </a>
-      </p>
+      <Get command="npm i @ambientcss/css @ambientcss/components" href={`${DOCS}kits/`} link="About kits" />
     </section>
   );
 }
