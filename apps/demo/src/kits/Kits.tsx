@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { ReactNode } from "react";
 import {
   AmbientButton,
   AmbientFader,
@@ -21,10 +22,20 @@ const START = { gain: 62, tone: 36, level: 64, mix: 45, bank: "B", loop: true, p
 type Values = typeof START;
 
 const DOCS = "https://kikkupico.github.io/ambientcss/ambient-components/";
-const KITS: [name: string, kit: ControlKit, about: string][] = [
-  ["Plugin", pluginKit, "The default"],
-  ["Field", fieldKit, "Small hardware, in colours of its own"],
-  ["Line", lineKit, "An example of a kit you write yourself"],
+const KITS: [name: string, kit: ControlKit, included: boolean, about: ReactNode][] = [
+  ["Plugin", pluginKit, true, "The default look, in the panel's own paint."],
+  ["Field", fieldKit, true, "Small hardware, in colours of its own."],
+  [
+    "Line",
+    lineKit,
+    false,
+    <>
+      Shows how far you can customise the same components.{" "}
+      <a href={`${DOCS}kits/#writing-one`} target="_blank" rel="noopener noreferrer">
+        Write your own
+      </a>
+    </>,
+  ],
 ];
 
 /** The same controls for every kit. Only `field` has words for a part's colour. */
@@ -69,12 +80,14 @@ export function Kits({ room }: { room: Room }) {
         a different look, and they work the same in all of them. Turn something and the others follow.
       </p>
       <div className="kits">
-        {KITS.map(([name, kit, about]) => (
+        {KITS.map(([name, kit, included, about]) => (
           <div key={name}>
             <Scene room={lit} className="kit-panel">
               <Panel kit={kit} values={values} set={set} />
             </Scene>
-            <h3>{name}</h3>
+            <h3>
+              {name} <small>{included ? "Included" : "Example, not included"}</small>
+            </h3>
             <p>{about}</p>
           </div>
         ))}

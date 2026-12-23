@@ -1,6 +1,8 @@
 .page .kits-intro { max-width: 60ch; }
 .kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 20px; }
 .kits h3 { margin: 18px 0 0; font: 400 14px "Michroma", sans-serif; }
+.kits h3 small { margin-left: 6px; font: 400 13px system-ui, sans-serif; color: var(--quiet); }
+.kits p a { color: var(--ink); text-underline-offset: 3px; }
 .page .kits p { margin: 4px 0 0; font-size: 14px; }
 .scene.kit-panel {
   display: grid;
