@@ -231,7 +231,9 @@ function shapeRules(slug: string, family: string, shape: ShapeElement): string[]
           ? ["position: relative", "display: block", "width: 100%"]
           : ["position: absolute", "inset: 0"]),
         `--_${slug}-light-x: var(--amb-light-x)`,
-        `--_${slug}-light-y: var(--amb-light-y)`
+        `--_${slug}-light-y: var(--amb-light-y)`,
+        `--_${slug}-lamp-x: var(--_amb-x)`,
+        `--_${slug}-lamp-y: var(--_amb-y)`
       ])
     );
   }
@@ -245,10 +247,13 @@ function shapeRules(slug: string, family: string, shape: ShapeElement): string[]
        inverse rotation applied to the captured vector. `--ambx-angle` is an
        <angle>, which is what cos() and sin() want, so this is the whole
        correction — the lit edge and the drop shadow stay where the room put
-       them while the part sweeps under them. */
+       them while the part sweeps under them. Twice: a scene works out where its
+       lamp is once, in --_amb-x and --_amb-y, and its parts read that. */
     declarations.push(
       `--amb-light-x: calc(var(--_${slug}-light-x) * cos(var(--ambx-angle)) + var(--_${slug}-light-y) * sin(var(--ambx-angle)))`,
-      `--amb-light-y: calc(var(--_${slug}-light-y) * cos(var(--ambx-angle)) - var(--_${slug}-light-x) * sin(var(--ambx-angle)))`
+      `--amb-light-y: calc(var(--_${slug}-light-y) * cos(var(--ambx-angle)) - var(--_${slug}-light-x) * sin(var(--ambx-angle)))`,
+      `--_amb-x: calc(var(--_${slug}-lamp-x) * cos(var(--ambx-angle)) + var(--_${slug}-lamp-y) * sin(var(--ambx-angle)))`,
+      `--_amb-y: calc(var(--_${slug}-lamp-y) * cos(var(--ambx-angle)) - var(--_${slug}-lamp-x) * sin(var(--ambx-angle)))`
     );
   }
 

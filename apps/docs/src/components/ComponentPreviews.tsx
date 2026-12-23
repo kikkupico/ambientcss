@@ -268,7 +268,7 @@ export function KitComparisonPreview() {
 export function FieldKitPreview() {
   const [playing, setPlaying] = useState(false);
   return (
-    <DemoShell>
+    <DemoShell lowLight>
       <AmbientKitProvider kit={fieldKit}>
         <div className="docs-field">
           <div className="docs-field-row">
