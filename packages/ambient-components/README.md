@@ -18,7 +18,8 @@ import { AmbientButton, AmbientKnob, AmbientProvider } from "@ambientcss/compone
 
 export function Example() {
   return (
-    <AmbientProvider theme={{ keyLight: 0.45, fillLight: 0.18, lightX: -1, lightY: -1 }}>
+    <AmbientProvider style={{ "--amb-albedo": "#3f434f" } as React.CSSProperties}
+      theme={{ lightX: 0, lightY: -1, lightDistance: 0, keyLight: 0.95, fillLight: 0.2 }}>
       <AmbientButton>Play</AmbientButton>
       <AmbientKnob value={40} onChange={(next) => console.log(next)} />
     </AmbientProvider>
@@ -34,16 +35,16 @@ underneath, the mechanism has no appearance of its own and will wear whatever
 you give it.
 
 ```tsx
-import { AmbientRotary, KnobBody, ScaleRing } from "@ambientcss/components";
+import { AmbientRotary, PluginCap, PluginTicks } from "@ambientcss/components";
 
 <AmbientRotary
   value={gain} onChange={setGain}
   travel={{ start: -135, sweep: 270 }}
   input="drag"
-  className="amb-knob"
+  className="amb-plugin-knob amb-plugin-knob-ticked"
   parts={{
-    panel: <ScaleRing count={13} />,
-    base: <KnobBody flush />,
+    panel: <PluginTicks />,
+    base: <PluginCap className="amb-dome" />,
     actuator: <MyPointer />,
   }}
 />

@@ -12,7 +12,7 @@ import { ConsoleBar, ConsoleKey, ConsoleMarks, ConsoleWell, ToggleThumb, ToggleT
  * whose selection reads as a depressed key rather than a lit one.
  *
  * It dresses three families and leaves the other two to fall through to
- * `grounded` — which is what a real third-party kit looks like. A kit is not
+ * `plugin` — which is what a real third-party kit looks like. A kit is not
  * obliged to have an opinion about everything.
  */
 

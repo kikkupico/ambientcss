@@ -61,7 +61,7 @@ for sheet in ("heights", "forms"):
                 body = globals()[sheet](1)
                 open(f"{out}/{n}.html", "w").write(f"""<!DOCTYPE html><link rel="stylesheet" href="file://{ROOT}/packages/ambient-css/src/ambient.css">
 <style>body{{margin:0}}</style>
-<div class="amb-scene" style="width:600px;height:448px;--amb-light-saturation:0%;--amb-light-distance:{d / 2};--amb-key-light-intensity:{key * REF[d] / .6396:.5f};--amb-fill-light-intensity:{fill / .5773:.5f};--amb-light-x:{-np.sin(a):.4f};--amb-light-y:{-np.cos(a):.4f};--amb-light-span:448px;--amb-albedo:color(srgb-linear {p} {p} {p})">{body}</div>""")
+<div class="amb-scene" style="width:600px;height:448px;--_amb-lead:9999px;--amb-light-saturation:0%;--amb-light-distance:{d / 2};--amb-key-light-intensity:{key * REF[d] / .6396:.5f};--amb-fill-light-intensity:{fill / .5773:.5f};--amb-light-x:{-np.sin(a):.4f};--amb-light-y:{-np.cos(a):.4f};--amb-light-span:448px;--amb-albedo:color(srgb-linear {p} {p} {p})">{body}</div>""")
                 shots.append(n)
 js = f"""const {{createRequire}}=require("module");const pw=createRequire("{ROOT}/apps/demo/package.json")("playwright");
 (async()=>{{const b=await {'pw.webkit.launch()' if engine == 'webkit' else 'pw.chromium.launch({channel:"chrome"})'};const c=await b.newContext({{viewport:{{width:600,height:448}},deviceScaleFactor:2}});

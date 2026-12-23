@@ -2,30 +2,16 @@
 title: AmbientSlider and AmbientFader
 ---
 
-import { SliderFaderPreview, GroundedFaderDemo, GroundedSliderDemo } from "@site/src/components/ComponentPreviews";
-import { RenderComparison } from "@site/src/components/RenderComparison";
+import { SliderFaderPreview } from "@site/src/components/ComponentPreviews";
 
-`AmbientSlider` and `AmbientFader` share the same value model and props.
-
-Both are composed from grounded primitives: the track is an `.amb-groove`
-recess (the lit wall casts a crisp shadow band into it, the far wall
-bounces the key back — see the [grounded reference](/ambient-css/grounded#groove))
-with a lume interior that reads dark under bright light and glows as the
-room dims; the thumb is an `ambient amb-fillet amb-elevation-1` body.
+`AmbientSlider` is horizontal and `AmbientFader` is vertical. They share the same
+value model and props.
 
 ## Interactive preview
 
 <SliderFaderPreview />
 
-## Grounded counterparts
-
-The fader's referent (`ambient3d/components/fader.py`) is a pill cap with
-a grip line, riding a stem through a slot into a dark cavity; the
-slider's (`ambient3d/components/slider.py`) is a domed disc gliding over
-a shallow concave channel.
-
-<RenderComparison slug="fader" dir="components"><GroundedFaderDemo /></RenderComparison>
-<RenderComparison slug="slider" dir="components"><GroundedSliderDemo /></RenderComparison>
+A cap with a grip line runs in a narrow dark slot.
 
 ## Shared props
 

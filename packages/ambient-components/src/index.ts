@@ -100,7 +100,6 @@ export type {
 } from "./core/kit";
 
 export { pluginKit } from "./kits/plugin";
-export { groundedKit } from "./kits/grounded";
 export { consoleKit, ConsoleKnob, ConsoleToggle } from "./kits/console";
 export type { ConsoleKnobProps, ConsoleToggleProps } from "./kits/console";
 

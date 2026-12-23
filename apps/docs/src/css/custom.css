@@ -11,32 +11,61 @@
   --ifm-color-primary-lightest: #7ea6fb;
 }
 
-.docs-bright-theme {
-  --amb-light-x: -1;
-  --amb-light-y: -1;
-  --amb-key-light-intensity: 0.9;
-  --amb-fill-light-intensity: 0.72;
-  --amb-light-hue: 220;
-  --amb-light-saturation: 14%;
-  --amb-highlight-color: #7dd3fc;
-  --amb-lume-hue: 190;
+/* The panel every live example sits on (DocsScene.tsx). */
+.docs-scene {
+  display: grid;
+  place-items: center;
+  min-height: 190px;
+  padding: 36px 24px 44px;
+  margin: 12px 0 24px;
+  border-radius: 12px;
 }
 
-.docs-demo-shell {
-  border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: 12px;
-  padding: 16px;
-  margin: 12px 0 20px;
-  display: inline-block;
-  min-width: 300px;
+.docs-paints {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 10;
+  display: flex;
+  gap: 7px;
+}
+
+.docs-paints button {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(128 128 128 / 0.6);
+  cursor: pointer;
+}
+
+.docs-paints button[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--ambx-accent);
+}
+
+.docs-sample {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 24px;
+}
+
+.docs-scene code {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--amb-label);
+  font-size: 0.75rem;
 }
 
 .docs-demo-panel {
   display: grid;
-  gap: 16px;
+  gap: 24px;
   justify-items: center;
   align-items: center;
-  min-width: 260px;
+  min-width: 280px;
+  padding: 28px;
 }
 
 .docs-demo-panel-grid {
@@ -47,12 +76,13 @@
 .docs-demo-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 28px 32px;
   align-items: center;
+  justify-content: center;
 }
 
 .docs-demo-row-wide {
-  gap: 24px;
+  gap: 40px;
 }
 
 .docs-demo-stack {
@@ -64,7 +94,11 @@
 .docs-demo-text {
   margin: 0;
   font-size: 0.95rem;
-  color: var(--ifm-color-emphasis-800);
+  color: var(--amb-label);
+}
+
+.docs-demo-wide {
+  gap: 36px;
 }
 
 /* Kit samples: two versions of the same controls side by side. The gap
@@ -73,6 +107,7 @@
 .docs-kit-columns {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 44px;
   align-items: flex-start;
 }
@@ -84,7 +119,7 @@
 }
 
 /* Fixed height, not natural: a console knob reserves room for the marks
-   printed around it and a grounded knob does not, so equal-height rows are
+   printed around it and a plain knob does not, so equal-height rows are
    the only way the captions under them land on the same line.
 
    Bottom-aligned, not centred, because every control's own label is the last
@@ -97,53 +132,6 @@
   justify-content: center;
   gap: 24px;
   height: 116px;
-}
-
-.docs-css-examples {
-  display: grid;
-  gap: 16px;
-}
-
-.docs-css-title {
-  margin: 0 0 10px;
-  font-size: 1rem;
-}
-
-.docs-css-subtitle {
-  margin: 0 0 8px;
-  font-size: 0.95rem;
-}
-
-.docs-css-row-panel {
-  padding: 16px;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.docs-css-grid-two {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(140px, 1fr));
-  gap: 14px;
-}
-
-.docs-css-block {
-  width: 100%;
-  min-height: 80px;
-}
-
-.docs-css-meter {
-  height: 48px;
-}
-
-.docs-css-card {
-  padding: 16px;
-}
-
-.docs-css-led {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
 }
 
 /* ── Concept scene (three.js) ── */

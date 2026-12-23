@@ -57,7 +57,7 @@ export type VariantFields = {
 export type ExtraVariant = VariantFields & { name: string };
 
 export type CustomState = {
-  /** Off means the family is left undressed and falls through to grounded —
+  /** Off means the family is left undressed and falls through to the default look —
    *  which is what a real third-party kit does with most of them. */
   dressed: boolean;
   seed: SeedName;
@@ -108,6 +108,8 @@ export type KitConfig = {
     fillLight: number;
     lightHue: number;
     lightSaturation: number;
+    /** 0 near, with a strong fade across the panel, to 1 far and even. */
+    lightDistance: number;
     highlightColor: string;
     lumeHue: number;
     /** `--ambx-accent`, read by parts that light up. Not an `AmbientTheme`
@@ -140,27 +142,26 @@ function seeded(family: string, seed: SeedName) {
 export const DEFAULT_CONFIG: KitConfig = {
   name: "my kit",
   rotary: {
-    ...seeded("rotary", "grounded"),
+    ...seeded("rotary", "plugin"),
     root: { clearanceTop: 0, clearanceSides: 0 },
     input: "default",
     travel: null,
     animate: "default"
   },
   travel: {
-    ...seeded("travel", "grounded"),
-    rootClassH: seedRootClass("travel", "grounded").rootClassH,
+    ...seeded("travel", "plugin"),
+    rootClassH: seedRootClass("travel", "plugin").rootClassH,
     animate: "default"
   },
-  press: seeded("press", "grounded"),
+  press: seeded("press", "plugin"),
   latch: {
-    ...seeded("latch", "grounded"),
-    /* The grounded switch's own numbers, restated — and left off, because
-       `.amb-switch` is already saying them. They are here so that moving a
+    ...seeded("latch", "plugin"),
+    /* The switch's own numbers, restated — and left off, because its class is already saying them. They are here so that moving a
        slider starts from the truth rather than from zero. */
     root: { on: false, trackW: 12, trackH: 6, thumbW: 0.52, thumbH: 0.78, inset: 0.11 },
     animate: "default"
   },
-  bank: seeded("bank", "grounded"),
+  bank: seeded("bank", "plugin"),
   theme: {
     lightX: -1,
     lightY: -1,
@@ -168,6 +169,7 @@ export const DEFAULT_CONFIG: KitConfig = {
     fillLight: 0.72,
     lightHue: 220,
     lightSaturation: 14,
+    lightDistance: 1,
     highlightColor: "#7dd3fc",
     lumeHue: 190,
     accent: null,
@@ -204,18 +206,18 @@ export function seedPatch(
 /** A starting point for the whole kit at once: a seed per family, and which
  *  families are left to fall through. Applying one is the same as picking
  *  each family's "Start from" by hand — it is a shortcut, not a mode. */
-export type KitPresetName = "grounded" | "console" | "console-shapes" | "empty";
+export type KitPresetName = "plugin" | "console" | "console-shapes" | "empty";
 
 export const KIT_PRESETS: { id: KitPresetName; label: string; note: string }[] = [
   {
-    id: "grounded",
-    label: "Grounded",
-    note: "The library's default hardware look, every part ready to change."
+    id: "plugin",
+    label: "Plugin",
+    note: "The library's default look, every part ready to change."
   },
   {
     id: "console",
     label: "Console",
-    note: "Mixer-desk knobs, pill toggles and keys. Faders and buttons stay grounded."
+    note: "Mixer-desk knobs, pill toggles and keys. Faders and buttons keep the default look."
   },
   {
     id: "console-shapes",
@@ -232,13 +234,13 @@ export const KIT_PRESETS: { id: KitPresetName; label: string; note: string }[] =
 const FAMILY_KEYS = ["rotary", "travel", "press", "latch", "bank"] as const;
 
 function presetSeed(preset: KitPresetName, family: string): { dressed: boolean; seed: SeedName } {
-  if (preset === "grounded" || preset === "empty") return { dressed: true, seed: preset };
+  if (preset === "plugin" || preset === "empty") return { dressed: true, seed: preset };
   const wanted: SeedName = preset === "console-shapes" && family === "bank" ? "console" : preset;
   return seedsFor(family).includes(wanted)
     ? { dressed: true, seed: wanted }
     : /* consoleKit has no opinion about faders or buttons, so neither does
-         a kit started from it: they fall through to grounded. */
-      { dressed: false, seed: "grounded" };
+         a kit started from it: they fall through to the default. */
+      { dressed: false, seed: "plugin" };
 }
 
 export function applyKitPreset(cfg: KitConfig, preset: KitPresetName): KitConfig {

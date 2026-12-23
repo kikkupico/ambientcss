@@ -2,11 +2,12 @@
 title: Classes
 ---
 
-import { CssRenderedExamples } from "@site/src/components/CssRenderedExamples";
+These classes light one element at a time, and take the scene's light when they are
+inside [`amb-scene`](./scene.mdx). For new work, start with a scene.
 
 ## Surfaces
 
-Surfaces define the convexity and lighting response of an element. All AmbientCSS elements start with `.ambient`.
+Surfaces define the convexity and lighting response of an element. The elements below start with `.ambient`.
 
 ### Flat Surfaces
 
@@ -68,7 +69,7 @@ The standard skeuomorphic surface. Use `amb-mat-matte` (or no class) for a flat,
 
 ### Shiny
 
-Adds a reflection of the lamp: a small bright spot that moves with the global light source. Use `amb-mat-shiny` for polished plastic and lacquer.
+Adds a reflection of the lamp: a small bright spot that moves with the global light source. (Not in a scene, where a flat face mirrors the room and only curves and edges catch the lamp.) Use `amb-mat-shiny` for polished plastic and lacquer.
 
 ```html
 <div class="ambient amb-surface amb-mat-shiny amb-elevation-2">Shiny Surface</div>

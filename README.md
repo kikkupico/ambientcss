@@ -90,7 +90,7 @@ preset and the mechanism will wear whatever you draw:
 <AmbientRotary
   value={gain} onChange={setGain}
   travel={240} input="drag"
-  parts={{ base: <KnobBody flush />, actuator: <MyPointer /> }}
+  parts={{ base: <PluginCap className="amb-dome" />, actuator: <MyPointer /> }}
 />
 ```
 
@@ -106,7 +106,7 @@ own root, so a part can be pure CSS. See
 | Package | Path | Description |
 |---|---|---|
 | [`@ambientcss/css`](./packages/ambient-css) | [`packages/ambient-css`](./packages/ambient-css) | Pure CSS lighting framework — zero dependencies, works with any framework or plain HTML |
-| [`@ambientcss/components`](./packages/ambient-components) | [`packages/ambient-components`](./packages/ambient-components) | Tactile React component library — composable control mechanisms plus grounded hardware presets |
+| [`@ambientcss/components`](./packages/ambient-components) | [`packages/ambient-components`](./packages/ambient-components) | Tactile React component library — composable control mechanisms, ready-made controls and kits to restyle them |
 | `@ambientcss/traced` _(experimental, unpublished)_ | [`packages/ambient-traced`](./packages/ambient-traced) | WebGPU path tracer that renders an Ambient CSS scene underneath the live DOM |
 | [`ambient3d`](./ambient3d) | [`ambient3d`](./ambient3d) | Parametric Blender 3D component kit & ground-truth raytracing calibration engine |
 | `docs` | [`apps/docs`](./apps/docs) | Interactive Docusaurus documentation website & live code playground |

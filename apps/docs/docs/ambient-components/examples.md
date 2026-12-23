@@ -56,11 +56,12 @@ export function ThemeToggleShell() {
 
   return (
     <AmbientProvider
-      theme={
-        warm
-          ? { lightHue: 28, lightSaturation: 18, lumeHue: 36, keyLight: 0.9, fillLight: 0.7 }
-          : { lightHue: 220, lightSaturation: 14, lumeHue: 190, keyLight: 0.9, fillLight: 0.72 }
-      }
+      style={{ padding: 40 }}
+      theme={{
+        lightDistance: 0.3,
+        lightHue: warm ? 28 : 220,
+        lightSaturation: warm ? 18 : 14
+      }}
     >
       <AmbientPanel>
         <AmbientSwitch label="Warm Mode" value={warm} onChange={setWarm} />

@@ -14,6 +14,7 @@ If terms like key light and fill light are new, read [Guide > Concept](/guide/co
 | `--amb-light-y` | Vertical light direction | `-1` to `1` |
 | `--amb-key-light-intensity` | Main shaping light intensity | `0` to `1` |
 | `--amb-fill-light-intensity` | Secondary fill light intensity | `0` to `1` |
+| `--amb-light-distance` | Lamp distance, in a [scene](./scene.mdx) | `0` near to `1` far |
 | `--amb-light-hue` | Light hue in HSL | `0` to `360` |
 | `--amb-light-saturation` | Light saturation | `%` value |
 | `--amb-highlight-color` | Interactive highlight color | CSS color |

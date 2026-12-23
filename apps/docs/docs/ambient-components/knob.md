@@ -2,111 +2,46 @@
 title: AmbientKnob
 ---
 
-import { KnobPreview, KnobKnurlingPreview, KnobMarkersPreview, KnobIndicatorPreview, GroundedKnobDemo } from "@site/src/components/ComponentPreviews";
-import { RenderComparison } from "@site/src/components/RenderComparison";
+import { KnobPreview, KnobMaterialsPreview, KnobMarkersPreview, KnobIndicatorPreview } from "@site/src/components/ComponentPreviews";
 
 `AmbientKnob` is a rotary control that maps pointer movement to a numeric
-value. It is a preset: `AmbientRotary` supplies the kinematics, and the knob
-parts supply the look. Swap either.
+value. It is a preset: `AmbientRotary` supplies the movement, and the parts supply
+the look. Swap either.
 
 ## Interactive preview
 
 <KnobPreview />
 
-## Grounded counterpart
+The cap is slightly domed and doesn't turn. Only the pointer does, so the light on
+the knob stays where the lamp puts it.
 
-The knob is modeled on its 3D referent (`ambient3d/components/knob.py`): a
-knob-scale body (thickness 2 — the referent's 9mm height) resting on the
-panel — a smooth chamfered cap, a knurled rim around it, and an indicator
-dot. The rim and the indicator rotate with the value, ribs and all; the cap
-does not, because its chamfer is lit from a fixed direction.
-
-Both are machined the way a turned-and-knurled hardware knob is: the ribs
-stop short of the top, a bevel carries them out to the full radius, and a
-smooth chamfer and the flat cap sit above and inside it. `knob.py` takes that
-as `knurl_rim` / `cap_chamfer`, and the two rib sections are the same formula
-rather than two shapes fitted to each other — the clip path samples the
-referent's `wall_r`.
-
-<RenderComparison slug="knob" dir="components"><GroundedKnobDemo /></RenderComparison>
-
-## Shape
-
-The knob is described by three independent props rather than one variant
-name: whether the body is ribbed, what is printed on the panel around it,
-and what the face points with. They compose freely — every combination is a
-knob someone has built.
-
-### `knurling`
-
-`true` (default) rings the cap with a 48-rib knurl: the cap sits back by the
-band's width and the ribs stand proud of it, clipped to a toothed annulus so
-they break the outline and rotate with the value. `false` gives a smooth
-turned body — the cap takes the full width and becomes the whole knob.
-
-Both variants chamfer the cap's edge, the treatment `knob.py` cuts on every
-knob regardless of rib count. A rim of ribs is a grip, not an edge
-treatment: it says the knob turns, not where its top face stops.
-
-`material` applies to both elements a knurled knob paints with, so
-`material="shiny"` is the machined-metal wheel with or without the ribs.
-
-### `knurlColor`
-
-The grip ring's own colour — the one thing the ring may hold apart from the
-cap, because a dark grip round a pale cap is a real piece of hardware. Any CSS
-colour, read as an **albedo** rather than as paint: a dark knurl still takes
-the scene's exposure, the lamp's cast and the rim's own contact shading, and
-still goes dark when the lights do.
-
-```tsx
-<AmbientKnob material="brushed-round" knurlColor="#1b1b1e" />
-```
-
-It is set on the ring itself, so it wins over the albedo a micro-relief
-material would otherwise put there — the finish keeps its grain and gives up
-only its tone. The cap has no matching prop: the cap's colour is the control's
-colour, set the ordinary way with `--amb-albedo`.
-
-`AmbientRotary` still has no `material` prop and this preset does: how many
-elements a material has to reach is a fact about *this* knob's construction,
-and a mechanism cannot know it once the parts are yours.
-
-<KnobKnurlingPreview />
-
-<RenderComparison slug="knob-smooth" dir="components"><GroundedKnobDemo knurling={false} indicator="rectangle" /></RenderComparison>
+## Look
 
 ### `markers`
 
-Printed scale dots on the panel around the knob, on the same arc the value
-sweeps — so a dot always sits where its value points, at any `travel`. They do not
-rotate, because they are panel graphics rather than part of the control, and
-they take `--amb-label` (the legend ink) rather than the accent colour.
+A scale printed around the knob, along the arc the value sweeps.
 
-- **`none`** (default) — bare panel.
-- **`ends`** — the two dots the travel starts and stops at. They sit at 0.94
-  of the radius, so only their outer edge clears the knob's own footprint and
-  no clearance is reserved.
-- **`full`** — 13 dots evenly spaced across the sweep. The ring reaches past the knob, so the
-  component reserves that clearance — on all four sides, not just the three
-  the arc needs, so the knob stays concentric with the box it occupies rather
-  than shifting down off the point you positioned it on. The label clears the
-  ring too, so it sits further from a knob with a full ring than from a bare
-  one.
+- **`none`** (default): bare panel.
+- **`ends`**: a tick where the travel starts and one where it stops.
+- **`full`**: 21 fine ticks, longer at the ends and the middle. The knob reserves
+  room for them on all sides, so it stays centred in its box.
 
 <KnobMarkersPreview />
 
-<RenderComparison slug="knob-markers" dir="components"><GroundedKnobDemo knurling={false} markers="full" indicator="rectangle" /></RenderComparison>
-
 ### `indicator`
 
-- **`circle`** (default) — the grounded referent's offset dot.
-- **`rectangle`** — a short radial bar out near the rim, running 0.50 to
-  0.84 of the radius.
+- **`rectangle`** (default): a line near the rim.
+- **`circle`**: a dot.
 
 <KnobIndicatorPreview />
 
-<RenderComparison slug="knob-line" dir="components"><GroundedKnobDemo indicator="rectangle" /></RenderComparison>
+### `material`
+
+The finish of the cap's face. Its edge stays bright-cut.
+
+<KnobMaterialsPreview />
+
+Colour one knob with `--amb-albedo`. Its pointer turns light or dark to match.
 
 ## Props
 
@@ -117,10 +52,8 @@ they take `--amb-label` (the legend ink) rather than the accent colour.
 | `max` | `number` | `100` |
 | `step` | `number` | `1` |
 | `label` | `string` | - |
-| `knurling` | `boolean` | `true` |
-| `knurlColor` | `string` (any CSS colour) | - |
 | `markers` | `"none" \| "ends" \| "full"` | `"none"` |
-| `indicator` | `"rectangle" \| "circle"` | `"circle"` |
+| `indicator` | `"rectangle" \| "circle"` | `"rectangle"` |
 | `material` | `"matte" \| "shiny" \| "glass" \| "brushed" \| "brushed-round" \| "blasted"` | - |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` |
 | `travel` | `number \| { start, sweep }` | `270` |
@@ -131,6 +64,9 @@ they take `--amb-label` (the legend ink) rather than the accent colour.
 | `wrap` | `boolean` | `false` |
 | `defaultValue` | `number` | `min` |
 | `onChange` | `(nextValue: number) => void` | - |
+
+There are also `knurling` and `knurlColor`, for [kits](./kits) that draw a ribbed
+grip. The default knob has none, so they do nothing there.
 
 Also accepts standard `HTMLAttributes<HTMLDivElement>` (except native `onChange`).
 
@@ -143,9 +79,8 @@ is a sweep centred on 12 o'clock, so `270` (the default) is the usual
 8-to-4 pot and `travel={240}` is a narrower one. For an off-centre sweep,
 pass `{ start, sweep }`.
 
-Markers read the same sweep, so a dot always lands where its value points
-whatever you set here — `ScaleRing` takes the angles off the control rather
-than restating them.
+Markers read the same sweep, so a tick always lands where its value points
+whatever you set here.
 
 ### `input`
 
@@ -186,7 +121,7 @@ the parts are ordinary markup, and yours stand on exactly the same footing
 as the built-ins.
 
 ```tsx
-import { AmbientRotary, KnobBody, ScaleRing, useControlState } from "@ambientcss/components";
+import { AmbientRotary, PluginCap, PluginTicks, useControlState } from "@ambientcss/components";
 
 function Wedge() {
   const { percent } = useControlState();
@@ -196,11 +131,11 @@ function Wedge() {
 <AmbientRotary
   value={gain}
   onChange={setGain}
-  className="amb-knob"
+  className="amb-plugin-knob amb-plugin-knob-ticked"
   label="Drive"
   parts={{
-    panel: <ScaleRing count={7} />,
-    base: <KnobBody flush material="shiny" />,
+    panel: <PluginTicks count={7} />,
+    base: <PluginCap className="amb-dome" material="shiny" />,
     actuator: <Wedge />,
   }}
 />
@@ -219,9 +154,6 @@ A part needs no state plumbing to react to the value: the control publishes
 `--ambx-percent`, `--ambx-angle`, `--ambx-size` and the rest on its own
 root, so a part can be pure CSS. `useControlState()` is the same data as
 JS, for parts that have to count something.
-
-Want the body to stay still while a printed pointer sweeps? Put everything
-in `base`, leave `actuator` empty, and read `--ambx-angle` yourself.
 
 ## Example
 

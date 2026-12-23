@@ -53,8 +53,9 @@ point, not a dependency.
 
 ## What ships
 
-- **`groundedKit`** — the Blender-grounded hardware look. The default, used
-  whenever no kit is set.
+- **`pluginKit`** — the default, used whenever no kit is set. Caps with a
+  bright-cut edge over dark openings, and one accent colour. It takes the panel's
+  paint.
 - **`consoleKit`** — a mixer-desk identity: cuboid bar knobs seated in a
   circular groove, pill toggles that light up with the panel accent, and key
   banks whose selection reads as a depressed key rather than a lit one.
@@ -87,7 +88,7 @@ The fields:
 | `variants` | the named versions each family draws, default first — see [below](#more-than-one-version-of-a-control) |
 
 **A kit may be partial.** `consoleKit` dresses knobs, switches and key banks
-and lets faders and buttons fall through to `groundedKit`. That is what a
+and lets faders and buttons fall through to `pluginKit`. That is what a
 real third-party kit looks like: it is not obliged to have an opinion about
 everything.
 
@@ -99,8 +100,8 @@ its own colour from `--ambx-percent`; no React state reaches it and the
 mechanism does not know it exists.
 
 **`className` replaces, it does not join.** The root class is part of the
-look: `.amb-knob` carries the grounded knob's own token table, and a kit
-that replaces the parts has no use for it.
+look: `.amb-plugin-knob` carries the default knob's own sizes, and a kit
+that replaces the parts has no use for them.
 
 ## More than one version of a control
 
@@ -140,7 +141,7 @@ export const deskKit: ControlKit = {
 ```
 
 The first name is the default: a control with no `variant`, or one the kit
-does not have, gets it. A family the kit leaves to `groundedKit` ignores
+does not have, gets it. A family the kit leaves to `pluginKit` ignores
 `variant` entirely, the same way it ignores any other kit's look props.
 
 In the [Kit Builder](/kit-builder), **Add version** above a control's layers
@@ -172,7 +173,7 @@ reachable from the form:
 | Hold the light | emits the two-element light-capture trick the console bar uses |
 
 **Start from** seeds the list rather than locking it — for one control, or
-for the whole kit at once from the toolbar: *Grounded*, *Console*, or
+for the whole kit at once from the toolbar: *Plugin*, *Console*, or
 *Console, from shapes* — the console knob and toggle rebuilt entirely out of
 shapes, with the reference's own numbers, so you can take one apart to see how
 it is made. A shipped look is a starting point in that
@@ -192,9 +193,9 @@ kit does not.
 
 ## Look props are kit vocabulary
 
-`AmbientKnob` takes `knurling`, `markers` and `indicator`. Those are the
-*grounded* kit's words — the console knob has no knurl; it has a bar, a
-housing and a centre mark.
+`AmbientKnob` takes `knurling`, `markers` and `indicator`. Kits decide
+which of them mean anything: the default knob has no ribs, so it ignores
+`knurling`, and the console knob has a bar and a centre mark instead.
 
 Look props pass through, and a kit reads the ones it understands. This is
 what a CSS theme already does: a stylesheet that never implemented a class
@@ -231,8 +232,7 @@ All three families were measured off photographs of the real hardware.
 
 **The knob** is a cuboid bar standing on a flat face, housed in a circular
 groove cut into the panel — the same construction the button uses, and the
-same numbers: the housing takes the button's seat depth, its clearance gap
-and its near-black floor. Inside that ring everything is the panel's own
+same idea: a clearance gap and a near-black floor. Inside that ring everything is the panel's own
 surface colour: the face has no body at all, and the bar is that same
 material again, so nothing there is told apart by tone. The dark ring, the
 bar's chamfered edges and the shadow it drops on the face are the whole

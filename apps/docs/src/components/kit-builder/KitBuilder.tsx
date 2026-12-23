@@ -887,7 +887,7 @@ export default function KitBuilder() {
                   {undressed ? (
                     <Note tone="warn">
                       This kit doesn't dress {FAMILY_LABELS[family].toLowerCase()}, so the stage shows the library's
-                      grounded look. Turn on <em>Dress it</em> to use the layers above.
+                      default look. Turn on <em>Dress it</em> to use the layers above.
                     </Note>
                   ) : null}
                   {multi ? (

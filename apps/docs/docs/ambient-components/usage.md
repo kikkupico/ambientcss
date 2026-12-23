@@ -3,6 +3,7 @@ title: Usage
 ---
 
 ```tsx
+import type { CSSProperties } from "react";
 import "@ambientcss/css/ambient.css";
 import "@ambientcss/components/styles.css";
 
@@ -20,15 +21,14 @@ export function Example() {
   return (
     <AmbientProvider
       theme={{
-        lightX: -1,
+        lightX: 0,
         lightY: -1,
-        keyLight: 0.9,
-        fillLight: 0.72,
-        lightHue: 220,
-        lightSaturation: 14,
-        highlightColor: "#7dd3fc",
-        lumeHue: 190
+        lightDistance: 0,
+        keyLight: 0.95,
+        fillLight: 0.2,
+        lightSaturation: 0
       }}
+      style={{ "--amb-albedo": "#3f434f", "--ambx-accent": "#ff7a2f" } as CSSProperties}
     >
       <AmbientPanel>
         <AmbientButton>Play</AmbientButton>

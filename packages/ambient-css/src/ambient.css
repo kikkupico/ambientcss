@@ -584,6 +584,9 @@
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_spot))
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_spot))
   );
+  /* Named, not inline: CSS tools move a declaration holding rgb(from ...) into a
+     later @supports, where it would beat the surface classes. */
+  --_spot-edge: rgb(from var(--_spot-color) r g b / 0);
   /* From the centre to the spot, per unit of lamp offset. */
   --_spot-out: calc(
     70.7% * sin(atan(var(--_lamp-off)) / 2) / max(0.001, var(--_lamp-off))
@@ -594,7 +597,7 @@
       calc(50% + var(--amb-light-x) * var(--_spot-out))
       calc(50% + var(--amb-light-y) * var(--_spot-out)),
     var(--_spot-color) 78%,
-    rgb(from var(--_spot-color) r g b / 0) 100%
+    var(--_spot-edge) 100%
   );
 }
 
@@ -1408,44 +1411,46 @@
   z-index: 9;
   pointer-events: none;
   mix-blend-mode: color-dodge;
-  /* Dodge divides by 1 - this, in encoded values: tone at the end over tone here */
+  /* Centred on the scene, or from its near edge if it is longer than the fade: no
+     part of a scene is behind the lamp. (--_amb-lead: score.py holds it centred.)
+     Dodge divides by 1 - this, in encoded values: tone at the end over tone here */
   background: linear-gradient(calc(atan2(var(--_amb-y), var(--_amb-x)) - 90deg) in srgb,
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * -0.7),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.7, var(--amb-light-span) * -0.2 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * -0.57),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.57, var(--amb-light-span) * -0.07 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * -0.44),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.44, var(--amb-light-span) * 0.06 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * -0.3),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.3, var(--amb-light-span) * 0.2 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * -0.15),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.15, var(--amb-light-span) * 0.35 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * 0.02),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.02, var(--amb-light-span) * 0.52 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * 0.25),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.25, var(--amb-light-span) * 0.75 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * 0.5),
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.5, var(--amb-light-span) * 1 + var(--_amb-lead, 0px)),
     color(from var(--amb-ground) srgb-linear
       calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
       calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) calc(50% + var(--amb-light-span) * 0.8)
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.8, var(--amb-light-span) * 1.3 + var(--_amb-lead, 0px))
   );
 }
 /* Gives its own light: above the lamp's fade. */
@@ -1609,6 +1614,9 @@
 /* A lamp on the part has to rise above the scene's fade. */
 .amb-edge:has(.amb-self-lit), .amb-edge-satin:has(.amb-self-lit), .amb-edge-cut:has(.amb-self-lit) { isolation: auto; }
 .amb-edge:has(.amb-self-lit)::before, .amb-edge-satin:has(.amb-self-lit)::before, .amb-edge-cut:has(.amb-self-lit)::before { z-index: auto; }
+/* The face is then in the same layer as what is on it, so that has to be positioned
+   to come after it. Weightless: any position of its own wins. */
+:where(.amb-edge, .amb-edge-satin, .amb-edge-cut):where(:has(.amb-self-lit)) > :where(*) { position: relative; }
 
 /* ---- The classes above, in a scene --------------------------------------- */
 
@@ -1679,7 +1687,7 @@
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_gloss))
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_gloss)));
 }
-:where(.amb-scene) .amb-mat-shiny { background-image: none; }
+:where(.amb-scene) .amb-mat-shiny:where(:not(.amb-surface-convex, .amb-surface-concave, .amb-surface-concave-h)) { background-image: none; }
 :where(.amb-scene) .amb-mat-glass { --amb-light-saturation: var(--_amb-sat); }   /* its veil is all lamp */
 :where(.amb-scene) .amb-mat-blasted { --_grain-alpha: .25; }
 :where(.amb-scene) .amb-mat-brushed,

@@ -108,6 +108,28 @@ The actuator moves by `transform`, so one rule animates it. `animate`
 defaults to `auto`: follow the pointer 1:1 while dragging, ease otherwise.
 `follow`, `ease` and `snap` pin it.
 
+## Lighting your parts
+
+A part gets its light from the [scene classes](/ambient-css/scene). A cap can be one
+element:
+
+```tsx
+<span className="amb-raised amb-dome amb-edge-cut my-cap" />
+```
+
+```css
+.my-cap {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  --amb-radius: 999;
+  --amb-height: 12;
+}
+```
+
+Put the cap in `base` if it is round, and turn only the pointer. A cap in the
+`actuator` frame turns its own highlights and shadow with it.
+
 ## Rules for parts
 
 - **A part must not contain a focusable element or an interactive role.**

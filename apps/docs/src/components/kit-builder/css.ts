@@ -273,7 +273,7 @@ export function rootDeclarations(cfg: KitConfig, family: FamilyName): string[] {
     const { trackW, trackH, thumbW, thumbH, inset } = cfg.latch.root;
     /* A latch IS its own track, so the track's box is the control's box and
        these have to reach the root. Widths off the width, heights off the
-       height — the grounded pill is wide and the console thumb is round, and
+       height — the switch pill is wide and the console thumb is round, and
        one factor cannot say both.
 
        Off by default, and that is not laziness: `.amb-switch` and

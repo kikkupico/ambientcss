@@ -45,7 +45,13 @@ export type PartName =
   | "ToggleTrack"
   | "ToggleThumb"
   | "KeyLens"
-  | "KeyCap";
+  | "KeyCap"
+  | "PluginCap"
+  | "PluginPointer"
+  | "PluginTicks"
+  | "PluginSlot"
+  | "PluginSwitchSlot"
+  | "PluginKey";
 
 /** A part's own options, as the builder needs to render a form for them. */
 export type PartOption =

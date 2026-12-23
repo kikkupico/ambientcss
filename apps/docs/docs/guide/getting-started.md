@@ -22,6 +22,7 @@ pnpm add @ambientcss/css
 ## Basic React setup
 
 ```tsx
+import type { CSSProperties } from "react";
 import "@ambientcss/css/ambient.css";
 import "@ambientcss/components/styles.css";
 
@@ -31,15 +32,14 @@ export function Example() {
   return (
     <AmbientProvider
       theme={{
-        lightX: -1,
+        lightX: 0,
         lightY: -1,
-        keyLight: 0.9,
-        fillLight: 0.72,
-        lightHue: 220,
-        lightSaturation: 14,
-        highlightColor: "#7dd3fc",
-        lumeHue: 190
+        lightDistance: 0,
+        keyLight: 0.95,
+        fillLight: 0.2,
+        lightSaturation: 0
       }}
+      style={{ "--amb-albedo": "#3f434f", "--ambx-accent": "#ff7a2f" } as CSSProperties}
     >
       <AmbientButton>Play</AmbientButton>
       <AmbientKnob value={40} onChange={(next) => console.log(next)} />
@@ -47,3 +47,20 @@ export function Example() {
   );
 }
 ```
+
+`AmbientProvider` is the panel: one lamp lights everything inside it, and
+`--amb-albedo` is its colour. The controls take that colour, so there is no
+separate dark theme. Try `#dfe1e6` for a pale panel.
+
+## Basic CSS setup
+
+```html
+<div class="amb-scene" style="padding: 40px; --amb-albedo: #3f434f; --amb-light-distance: 0">
+  <button class="amb-raised amb-edge-cut"
+          style="--amb-height: 6; --amb-radius: 10; border: 0; border-radius: 10px; padding: 12px 20px; color: var(--amb-label)">
+    Play
+  </button>
+</div>
+```
+
+See [Scenes](/ambient-css/scene) for the classes.

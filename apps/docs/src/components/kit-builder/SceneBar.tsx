@@ -19,7 +19,7 @@ import { Note } from "./Fields";
 
 type Lighting = Pick<
   KitConfig["theme"],
-  "lightX" | "lightY" | "keyLight" | "fillLight" | "lightHue" | "lightSaturation" | "lumeHue"
+  "lightX" | "lightY" | "keyLight" | "fillLight" | "lightHue" | "lightSaturation" | "lightDistance" | "lumeHue"
 >;
 
 const LIGHT_KEYS: (keyof Lighting)[] = [
@@ -29,6 +29,7 @@ const LIGHT_KEYS: (keyof Lighting)[] = [
   "fillLight",
   "lightHue",
   "lightSaturation",
+  "lightDistance",
   "lumeHue"
 ];
 
@@ -41,7 +42,7 @@ export const SCENE_PRESETS: ScenePreset[] = [
     label: "Day",
     icon: "sun",
     lamp: "#f59e0b",
-    light: { lightX: -1, lightY: -1, keyLight: 0.9, fillLight: 0.72, lightHue: 220, lightSaturation: 14, lumeHue: 190 }
+    light: { lightX: -1, lightY: -1, keyLight: 0.9, fillLight: 0.72, lightHue: 220, lightSaturation: 14, lightDistance: 1, lumeHue: 190 }
   },
   {
     id: "dusk",
@@ -50,14 +51,14 @@ export const SCENE_PRESETS: ScenePreset[] = [
     lamp: "#fb7185",
     /* A low sun from the side: long shadows, a warm cast, the fill gone
        amber with it. */
-    light: { lightX: -1, lightY: -0.3, keyLight: 0.66, fillLight: 0.42, lightHue: 18, lightSaturation: 42, lumeHue: 24 }
+    light: { lightX: -1, lightY: -0.3, keyLight: 0.66, fillLight: 0.42, lightHue: 18, lightSaturation: 42, lightDistance: 0.3, lumeHue: 24 }
   },
   {
     id: "night",
     label: "Night",
     icon: "moon",
     lamp: "#6366f1",
-    light: { lightX: 0.7, lightY: -0.7, keyLight: 0.125, fillLight: 0, lightHue: 250, lightSaturation: 30, lumeHue: 16 }
+    light: { lightX: 0.7, lightY: -0.7, keyLight: 0.125, fillLight: 0, lightHue: 250, lightSaturation: 30, lightDistance: 0.5, lumeHue: 16 }
   },
   {
     id: "studio",
@@ -65,14 +66,14 @@ export const SCENE_PRESETS: ScenePreset[] = [
     icon: "spot",
     lamp: "#e5e7eb",
     /* Straight overhead and neutral: no light direction to hide behind. */
-    light: { lightX: 0, lightY: -1, keyLight: 0.7, fillLight: 0.56, lightHue: 215, lightSaturation: 6, lumeHue: 200 }
+    light: { lightX: 0, lightY: -1, keyLight: 0.7, fillLight: 0.56, lightHue: 215, lightSaturation: 6, lightDistance: 0, lumeHue: 200 }
   },
   {
     id: "scifi",
     label: "Sci-fi",
     icon: "sparkle",
     lamp: "#22d3d3",
-    light: { lightX: 0, lightY: -0.9, keyLight: 0.2, fillLight: 0.05, lightHue: 190, lightSaturation: 50, lumeHue: 180 }
+    light: { lightX: 0, lightY: -0.9, keyLight: 0.2, fillLight: 0.05, lightHue: 190, lightSaturation: 50, lightDistance: 0.3, lumeHue: 180 }
   }
 ];
 

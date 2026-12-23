@@ -33,7 +33,8 @@ export type AmbientKnobProps = Omit<AmbientRotaryProps, "parts" | "size"> & {
   variant?: string | undefined;
   /** Look options in another kit's vocabulary.
    *
-   *  The five props above are the *grounded* kit's words. A kit that dresses
+   *  The five props above are the library's own words; a kit reads the ones it
+   *  has a use for (the default has no `knurling`). A kit that dresses
    *  knobs differently has its own, and they arrive here rather than as
    *  loose props so the common path stays typed and a misspelt `knurling`
    *  is still a compile error. Kits usually ship a preset of their own that
@@ -43,7 +44,7 @@ export type AmbientKnobProps = Omit<AmbientRotaryProps, "parts" | "size"> & {
 
 /**
  * The rotary preset: `AmbientRotary` wearing whatever the active kit says a
- * knob looks like, and the grounded hardware knob when no kit is set.
+ * knob looks like, and `pluginKit`'s knob when no kit is set.
  */
 export function AmbientKnob({
   material,

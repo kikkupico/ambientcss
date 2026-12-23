@@ -23,6 +23,12 @@ import {
   KnobBody,
   KnurledFace,
   ScaleRing,
+  PluginCap,
+  PluginKey,
+  PluginPointer,
+  PluginSlot,
+  PluginSwitchSlot,
+  PluginTicks,
   SliderThumb,
   SwitchPill,
   SwitchTrack,
@@ -119,7 +125,7 @@ export const PARTS: Record<PartName, PartSpec> = {
   },
   IndicatorDot: {
     label: "Indicator dot",
-    note: "the grounded referent's offset dot",
+    note: "an offset dot, printed on the cap",
     frame: "actuator",
     options: [],
     build: () => ({ node: <IndicatorDot />, code: "<IndicatorDot />", imports: ["IndicatorDot"] })
@@ -288,6 +294,84 @@ export const PARTS: Record<PartName, PartSpec> = {
     frame: "actuator",
     options: [],
     build: () => ({ node: <KeyCap />, code: "<KeyCap />", imports: ["KeyCap"] })
+  },
+  /* The default kit's parts. One cap dresses four families; what differs is
+     a class, and a button's cap is the one that carries the caller's legend. */
+  PluginCap: {
+    label: "Cap",
+    note: "a raised cap with a bright-cut edge, in the panel's own paint",
+    frame: "actuator",
+    options: [MATERIAL_OPTION],
+    build: (props, ctx, family) => {
+      const mat = material(props.material);
+      const shape = family === "rotary" ? "amb-dome" : family === "travel" ? "amb-plugin-thumb" : undefined;
+      const open = `<PluginCap${attr("className", shape)}${attr("material", mat)}`;
+      const legend = family === "press";
+      return {
+        node: (
+          <PluginCap className={shape} material={mat}>
+            {legend ? <span className="amb-plugin-text">{ctx.children}</span> : null}
+          </PluginCap>
+        ),
+        code: legend
+          ? `${open}><span className="amb-plugin-text">{look.children as ReactNode}</span></PluginCap>`
+          : `${open} />`,
+        imports: ["PluginCap"]
+      };
+    }
+  },
+  PluginPointer: {
+    label: "Pointer",
+    note: "a line near the rim of the knob, or a dot",
+    frame: "actuator",
+    options: [{ key: "dot", kind: "boolean", label: "Dot" }],
+    build: (props) => {
+      const dot = bool(props, "dot", false);
+      return {
+        node: <PluginPointer dot={dot} />,
+        code: `<PluginPointer${dot ? " dot" : ""} />`,
+        imports: ["PluginPointer"]
+      };
+    }
+  },
+  PluginTicks: {
+    label: "Tick scale",
+    note: "a fine scale round the knob, longer at the ends and the middle",
+    frame: "panel",
+    options: [{ key: "count", kind: "number", label: "Ticks", min: 2, max: 41, step: 1 }],
+    build: (props) => {
+      const count = num(props, "count", 21);
+      return {
+        node: <PluginTicks count={count} />,
+        code: `<PluginTicks count={${count}} />`,
+        imports: ["PluginTicks"]
+      };
+    }
+  },
+  PluginSlot: {
+    label: "Slot",
+    note: "the narrow dark opening a fader or slider runs in",
+    frame: "base",
+    options: [],
+    build: () => ({ node: <PluginSlot />, code: "<PluginSlot />", imports: ["PluginSlot"] })
+  },
+  PluginSwitchSlot: {
+    label: "Switch slot",
+    note: "the switch's opening, with an accent strip that lights when it is on",
+    frame: "base",
+    options: [],
+    build: () => ({
+      node: <PluginSwitchSlot />,
+      code: "<PluginSwitchSlot />",
+      imports: ["PluginSwitchSlot"]
+    })
+  },
+  PluginKey: {
+    label: "Key",
+    note: "one key of a bank: its cap, its name and a light under the name",
+    frame: "actuator",
+    options: [],
+    build: () => ({ node: <PluginKey />, code: "<PluginKey />", imports: ["PluginKey"] })
   }
 };
 
@@ -296,6 +380,9 @@ export const PARTS: Record<PartName, PartSpec> = {
  *  mistake rather than a choice. */
 export const FAMILY_PARTS: Record<string, PartName[]> = {
   rotary: [
+    "PluginCap",
+    "PluginPointer",
+    "PluginTicks",
     "KnobBody",
     "KnurledFace",
     "IndicatorDot",
@@ -305,10 +392,10 @@ export const FAMILY_PARTS: Record<string, PartName[]> = {
     "ConsoleBar",
     "ConsoleMarks"
   ],
-  travel: ["TravelTrack", "FaderCap", "SliderThumb"],
-  press: ["ButtonCap"],
-  latch: ["SwitchTrack", "SwitchPill", "ToggleTrack", "ToggleThumb"],
-  bank: ["KeyLens", "KeyCap", "ConsoleKey", "ButtonCap"]
+  travel: ["PluginSlot", "PluginCap", "TravelTrack", "FaderCap", "SliderThumb"],
+  press: ["PluginCap", "ButtonCap"],
+  latch: ["PluginSwitchSlot", "PluginCap", "SwitchTrack", "SwitchPill", "ToggleTrack", "ToggleThumb"],
+  bank: ["PluginKey", "KeyLens", "KeyCap", "ConsoleKey", "ButtonCap"]
 };
 
 /* ── Shapes ───────────────────────────────────────────────────────────── */
@@ -369,9 +456,9 @@ export function elementPiece(
 export function partDefaults(part: PartName): PartProps {
   const props: PartProps = {};
   for (const option of PARTS[part].options) {
-    if (option.kind === "boolean") props[option.key] = option.key === "flush" ? false : true;
+    if (option.kind === "boolean") props[option.key] = option.key !== "flush" && option.key !== "dot";
     if (option.kind === "material") props[option.key] = "default" as MaterialChoice;
-    if (option.kind === "number") props[option.key] = option.key === "count" ? 13 : option.min;
+    if (option.kind === "number") props[option.key] = option.key === "count" ? (part === "PluginTicks" ? 21 : 13) : option.min;
     if (option.kind === "choice") props[option.key] = option.values[0]!;
   }
   return props;

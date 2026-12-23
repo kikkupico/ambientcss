@@ -2,9 +2,13 @@
  *
  *  Every family in this builder is composed — a list of parts and shapes you
  *  can open. A seed is where that list starts, and the two library seeds are
- *  the shipped kits expressed as element lists: pick `grounded parts` and you
- *  are holding the pieces of the knob this library draws by default, with
- *  nothing hidden behind a preset.
+ *  the shipped kits expressed as element lists: pick `plugin` and you are
+ *  holding the pieces of the knob this library draws by default, with nothing
+ *  hidden behind a preset.
+ *
+ *  `grounded` is the hardware look that was the default before v4. It is no
+ *  longer offered, but its parts are still in the library, the samples use
+ *  them, and links shared back then still name it.
  *
  *  `console-shapes` is the interesting one — the console knob and toggle
  *  drawn ENTIRELY from generic shapes, with the reference's own numbers. It
@@ -23,10 +27,11 @@ import type {
   ShapeElement
 } from "./model";
 
-export type SeedName = "grounded" | "console" | "console-shapes" | "radio" | "empty";
+export type SeedName = "plugin" | "grounded" | "console" | "console-shapes" | "radio" | "empty";
 
 export const SEED_LABELS: Record<SeedName, string> = {
-  grounded: "Grounded",
+  plugin: "Plugin",
+  grounded: "Classic",
   console: "Console",
   "console-shapes": "Console, from shapes",
   radio: "Radio buttons",
@@ -152,6 +157,19 @@ function consoleToggleShapes(): KitElement[] {
 export function seedElements(family: string, seed: SeedName): KitElement[] {
   if (seed === "empty") return [];
 
+  if (seed === "plugin") {
+    if (family === "rotary")
+      return [
+        part("panel", "PluginTicks", { count: 21 }),
+        part("base", "PluginCap"),
+        part("actuator", "PluginPointer", { dot: false })
+      ];
+    if (family === "travel") return [part("base", "PluginSlot"), part("actuator", "PluginCap")];
+    if (family === "press") return [part("actuator", "PluginCap")];
+    if (family === "latch") return [part("base", "PluginSwitchSlot"), part("actuator", "PluginCap")];
+    return [part("actuator", "PluginKey")];
+  }
+
   if (family === "rotary") {
     if (seed === "console-shapes") return consoleKnobShapes();
     if (seed === "console")
@@ -160,7 +178,7 @@ export function seedElements(family: string, seed: SeedName): KitElement[] {
         part("base", "ConsoleWell"),
         part("actuator", "ConsoleBar")
       ];
-    /* The materials are the grounded knob's own: a library part carries no
+    /* The materials are the classic knob's own: a library part carries no
        default finish of its own, so a seed that left them unset would be a
        different knob from the one this kit is drawn from. */
     return [
@@ -199,8 +217,7 @@ export function seedElements(family: string, seed: SeedName): KitElement[] {
 
   /* Rams-style radio bank: a plain matte cap off, a glossy one wearing the
      bank's lamp colour on — a different cast, not the same cap repainted,
-     which is the one case a key needs `bankState` at all. Reproduces
-     `bankRadio()` in the library's own grounded kit. */
+     which is the one case a key needs `bankState` at all. */
   if (family === "bank" && seed === "console") return [part("actuator", "ConsoleKey")];
 
   if (family === "bank" && seed === "radio") {
@@ -218,16 +235,16 @@ export function seedElements(family: string, seed: SeedName): KitElement[] {
  *  different castings rather than the same key restyled; a knob has three. */
 export function seedsFor(family: string): SeedName[] {
   if (family === "rotary" || family === "latch")
-    return ["grounded", "console", "console-shapes", "empty"];
-  if (family === "bank") return ["grounded", "console", "radio", "empty"];
-  return ["grounded", "empty"];
+    return ["plugin", "console", "console-shapes", "empty"];
+  if (family === "bank") return ["plugin", "console", "radio", "empty"];
+  return ["plugin", "empty"];
 }
 
 /** The library classes the control root wears, per seed.
  *
  *  `className` replaces rather than joins, so this string is the whole of
  *  what the root inherits from the library — and it is doing real work:
- *  `.amb-knob` carries the grounded knob's token table, `.amb-console-knob`
+ *  `.amb-knob` carries the classic knob's token table, `.amb-console-knob`
  *  carries the console one, `.amb-knob-markers-full` reserves the margin the
  *  scale ring overhangs into, and `.amb-button-round` is what makes a button
  *  round. It is a field rather than something inferred, because a builder
@@ -247,6 +264,16 @@ export function seedRootClass(family: string, seed: SeedName): SeedClasses {
      so. The "Root class" field is still free text, so a look is one click
      away; it just is not assumed. */
   if (seed === "empty") return { rootClass: "", rootClassH: "" };
+  if (seed === "plugin") {
+    const root = {
+      rotary: "amb-plugin-knob amb-plugin-knob-ticked",
+      travel: "amb-plugin-travel",
+      press: "amb-plugin-button amb-plugin-button-pill",
+      latch: "amb-plugin-switch",
+      bank: "amb-plugin-bank amb-plugin-tray amb-sunk"
+    }[family] ?? "";
+    return { rootClass: root, rootClassH: family === "travel" ? root : "" };
+  }
   if (family === "rotary") {
     if (seed === "console")
       return {
@@ -268,7 +295,7 @@ export function seedRootClass(family: string, seed: SeedName): SeedClasses {
   if (family === "bank" && seed === "radio") return { rootClass: "amb-select-radio", rootClassH: "" };
   if (family === "bank" && seed === "console")
     return { rootClass: "amb-console-bank amb-groove", rootClassH: "" };
-  /* The rail, the lamp floor and the glow are three classes; the grounded
+  /* The rail, the lamp floor and the glow are three classes; the classic
      key wears all three. A bank drawn from shapes keeps only the rail. */
   return { rootClass: "amb-select amb-select-lamp amb-select-glow amb-groove", rootClassH: "" };
 }
