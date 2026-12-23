@@ -591,7 +591,7 @@ fn lampFade(r: f32) -> f32 {
   return x * x;
 }
 
-struct Surf { pos: vec3f, n: vec3f, t: vec3f, id: u32, rim: bool }
+struct Surf { pos: vec3f, n: vec3f, t: vec3f, id: u32, rim: bool, edge: bool }
 
 fn surface(id: u32, p: vec2f) -> Surf {
   let P = prims[id];
@@ -601,6 +601,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
   var z = P.zt;
   var nl = vec2f(0.0);
   var rim = false;
+  var edge = false;
   if (P.knurl > 0.0) {
     e = knurlSdf(P, q);
     let into = clamp((length(q) - P.inner) / max(P.half.x - P.inner, 0.1), 0.0, 1.0);
@@ -612,6 +613,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
     let d = -e.z;
     let w = P.bevel;
     if (d < w && w > 0.0) {
+      edge = true;
       rim = (P.flags & RIM) != 0u;
       if ((P.flags & FILLET) != 0u) {
         let x = clamp(1.0 - d / w, 0.0, 0.999);
@@ -636,7 +638,7 @@ fn surface(id: u32, p: vec2f) -> Surf {
     nl -= g / 0.025 * P.grain;
   }
   let n = normalize(vec3f(toWorld(P, nl), 1.0));
-  return Surf(vec3f(p, z), n, vec3f(toWorld(P, tang), 0.0), id, rim);
+  return Surf(vec3f(p, z), n, vec3f(toWorld(P, tang), 0.0), id, rim, edge);
 }
 
 /* A ray heading down past the element lands on whatever is drawn there. */
@@ -886,6 +888,17 @@ fn pick(p: vec2f, below: u32) -> u32 {
   return 0u;
 }
 
+/* A rim mirrors a lamp many times brighter than the screen can show. Averaged
+   as it is, a sliver of it fills the whole pixel and the edge turns to stairs,
+   so each sample of an edge is brought into the screen's range BEFORE the
+   average. Faces are left alone: there it would only darken the noise. */
+fn tame(c: vec3f) -> vec3f {
+  let m = max(c.r, max(c.g, c.b));
+  if (m <= 1.0) { return c; }
+  let room = max(F.headroom - 1.0, 1.0);
+  return c * ((1.0 + room * (m - 1.0) / (room + m - 1.0)) / m);
+}
+
 fn radiance(p0: vec2f) -> vec3f {
   var p = p0;
   var thr = vec3f(1.0);
@@ -898,7 +911,10 @@ fn radiance(p0: vec2f) -> vec3f {
     let id = lists[tl.start + slot - 1u];
     let P = prims[id];
     let S = surface(id, p);
-    if ((P.flags & GLASS) == 0u) { return out + thr * shade(S, V); }
+    if ((P.flags & GLASS) == 0u) {
+      let c = shade(S, V);
+      return out + thr * select(c, tame(c), S.edge);
+    }
 
     // Frosted slab: the transfer the rig measured through its own rough
     // glass (derived/notes/glass.md): a veil, the backdrop dimmed and
