@@ -28,7 +28,9 @@ export const FLAG = {
   /** Casts, but is not itself drawn (an .ambient box with no paint). */
   unseen: 16,
   /** Its round-over is bare metal. */
-  rim: 32
+  rim: 32,
+  /** Print: shows its own colour whatever the light. */
+  ink: 64
 } as const;
 
 const common = /* wgsl */ `
@@ -104,6 +106,7 @@ const FILLET = 4u;
 const SPUN = 8u;
 const UNSEEN = 16u;
 const RIM = 32u;
+const INK = 64u;
 /* --amb-albedo is a metal's painted tone; aluminium's .49 stands for the .91
    it really reflects (ambient3d/traced_materials.py). */
 const METAL = 0.91 / 0.49;
@@ -942,13 +945,14 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   }
   if ((tl.emitCount & EMIT_RESET) != 0u) { hist.a = min(hist.a, f32(3u * F.spp)); }
 
-  // Guides for the denoiser: unjittered normal and identity.
+  // Guides, unjittered: normal and identity for the denoiser, and whether
+  // this is print, for the display.
   seed = 1u; dim = 0u; sampleIndex = 0u;
   let g = pick(centre, tl.count);
   if (g > 0u) {
     let id = lists[tl.start + g - 1u];
     let s = surface(id, centre);
-    textureStore(guideOut, px, vec4f(s.n.xy, f32(id & 1023u), s.pos.z));
+    textureStore(guideOut, px, vec4f(s.n.xy, f32(id & 1023u), select(0.0, 1.0, (prims[id].flags & INK) != 0u)));
   } else {
     textureStore(guideOut, px, vec4f(0.0, 0.0, -1.0, 0.0));
   }
@@ -1073,6 +1077,7 @@ ${common}
 @group(0) @binding(1) var src: texture_2d<f32>;
 @group(0) @binding(2) var bloom: texture_2d<f32>;
 @group(0) @binding(3) var samp: sampler;
+@group(0) @binding(4) var guide: texture_2d<f32>;
 
 @vertex
 fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
@@ -1087,7 +1092,10 @@ fn encode(c: vec3f) -> vec3f {
 fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
   var c = textureLoad(src, vec2i(pos.xy), 0).rgb;
   c += textureSampleLevel(bloom, samp, pos.xy / F.size, 0.0).rgb * F.bloom;
-  let knee = select(1.0, 0.86, F.headroom <= 1.0);
+  // Print has no highlights to make room for: the shoulder would only turn a
+  // white page grey.
+  let print = textureLoad(guide, vec2i(pos.xy), 0).w > 0.5;
+  let knee = select(1.0, 0.86, F.headroom <= 1.0 && !print);
   let room = max(F.headroom - knee, 0.14);
   // By peak, not per channel, so a bright green lamp stays green; then let
   // the very brightest burn a little towards white, as film and eyes do.
@@ -1097,6 +1105,7 @@ fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
     c = mix(c * (t / m), vec3f(t), 0.3 * (1.0 - exp(-(m - t) * 0.2)));
   }
   c = encode(c);
+  if (print) { return vec4f(c, 1.0); } // flat: nothing to dither
   let n = fract(52.9829189 * fract(dot(pos.xy, vec2f(0.06711056, 0.00583715))));
   return vec4f(c + (n - 0.5) / 255.0, 1.0);
 }
