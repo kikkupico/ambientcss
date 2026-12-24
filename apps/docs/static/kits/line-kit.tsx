@@ -1,9 +1,19 @@
+/* Line: a kit for @ambientcss/components. MIT.
+
+   Keep this file next to line-kit.css, then:
+
+     import { AmbientKitProvider } from "@ambientcss/components";
+     import { lineKit } from "./line-kit";
+
+     <AmbientKitProvider kit={lineKit}>…your controls…</AmbientKitProvider>
+
+   Outlines in the panel's label colour, filled in where something is on. No light
+   at all, so it is a short example of all five kinds of control. */
+
+import type { ReactNode } from "react";
 import type { ControlKit } from "@ambientcss/components";
 import { useBankKey } from "@ambientcss/components";
-import "./line.css";
-
-/* The docs' example kit, with all five kinds of control: outlines in the
-   panel's label colour, filled in where something is on. No light at all. */
+import "./line-kit.css";
 
 function LineKey() {
   const { option } = useBankKey();
@@ -30,7 +40,7 @@ export const lineKit: ControlKit = {
   }),
   press: (look) => ({
     className: "line-button",
-    parts: { actuator: <span className="line-cap">{look.children as React.ReactNode}</span> },
+    parts: { actuator: <span className="line-cap">{look.children as ReactNode}</span> },
   }),
   latch: () => ({
     className: "line-switch",

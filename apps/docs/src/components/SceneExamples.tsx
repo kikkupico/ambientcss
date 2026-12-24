@@ -9,7 +9,6 @@ const box = (w: number, h: number, r: number, vars: Record<string, number> = {})
     width: w,
     height: h,
     borderRadius: r,
-    "--amb-radius": r,
     ...Object.fromEntries(Object.entries(vars).map(([k, v]) => [`--amb-${k}`, v]))
   }) as CSSProperties;
 
@@ -25,17 +24,17 @@ function Sample({ name, children }: { name: string; children?: React.ReactNode }
 function Shapes() {
   return (
     <div className="docs-demo-row">
-      <Sample name="amb-raised">
-        <div className="amb-raised amb-edge" style={box(72, 72, 12, { height: 8 })} />
+      <Sample name="--amb-thickness: 8">
+        <div className="ambient amb-surface amb-fillet" style={box(72, 72, 12, { thickness: 8 })} />
       </Sample>
-      <Sample name="amb-sunk">
-        <div className="amb-sunk" style={box(72, 72, 12, { depth: 6 })} />
+      <Sample name="--amb-thickness: -6">
+        <div className="ambient amb-surface" style={box(72, 72, 12, { thickness: -6 })} />
       </Sample>
-      <Sample name="amb-dome">
-        <div className="amb-raised amb-dome amb-edge" style={box(72, 72, 36, { height: 12, curve: 0.25 })} />
+      <Sample name="amb-surface-convex">
+        <div className="ambient amb-surface-convex amb-fillet" style={box(72, 72, 36, { thickness: 12, curve: 0.25 })} />
       </Sample>
-      <Sample name="amb-dish">
-        <div className="amb-raised amb-dish amb-edge" style={box(72, 72, 36, { height: 12, curve: 0.25 })} />
+      <Sample name="amb-surface-concave">
+        <div className="ambient amb-surface-concave amb-fillet" style={box(72, 72, 36, { thickness: 12, curve: 0.25 })} />
       </Sample>
     </div>
   );
@@ -53,9 +52,9 @@ export function SceneHeights() {
   return (
     <DocsScene>
       <div className="docs-demo-row">
-        {[1, 4, 8, 14, 20].map((height) => (
-          <Sample key={height} name={String(height)}>
-            <div className="amb-raised amb-edge" style={box(56, 56, 28, { height })} />
+        {[-8, 1, 4, 8, 14, 20].map((thickness) => (
+          <Sample key={thickness} name={String(thickness)}>
+            <div className="ambient amb-surface amb-fillet" style={box(56, 56, 28, { thickness })} />
           </Sample>
         ))}
       </div>
@@ -67,13 +66,13 @@ export function SceneEdges() {
   return (
     <DocsScene>
       <div className="docs-demo-row">
-        {["amb-edge", "amb-edge-satin", "amb-edge-cut"].map((edge) => (
+        {["amb-fillet", "amb-fillet amb-edge-satin", "amb-fillet amb-edge-cut"].map((edge) => (
           <Sample key={edge} name={edge}>
-            <div className={`amb-raised ${edge}`} style={box(96, 60, 12, { height: 6, "edge-width": 1.5 })} />
+            <div className={`ambient amb-surface ${edge}`} style={box(96, 60, 12, { thickness: 6, "fillet-width": 1.5 })} />
           </Sample>
         ))}
         <Sample name="--amb-gap: 2">
-          <div className="amb-raised amb-edge-cut" style={box(96, 60, 12, { height: 2.5, gap: 2 })} />
+          <div className="ambient amb-surface amb-fillet amb-edge-cut" style={box(96, 60, 12, { thickness: 2.5, gap: 2 })} />
         </Sample>
       </div>
     </DocsScene>

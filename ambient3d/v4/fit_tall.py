@@ -28,7 +28,7 @@ def ray(x,y,d,t):
     vx,vy=f*-lamp[0]+q*-lamp[1], f*-lamp[1]+q*lamp[0]; n=np.hypot(vx,vy)
     return f"--_amb-x:{-vx/n:.4f};--_amb-y:{-vy/n:.4f};--_amb-cot:{n:.4f};"
 def cast(b,s,T,q,g,T0,e,w):
-    ink=lambda f:f"rgb(0 0 0 / calc(1 - pow(1 - ({T0} + {T-T0:.3f}*var(--_d)) * var(--_amb-se), .4167 * {(1-w*f)/(1-w*.5):.4f} / clamp(1, {q} * 7 * var(--amb-width) / (var(--amb-height) * var(--_amb-cot)), 7))))"
+    ink=lambda f:f"rgb(0 0 0 / calc(1 - pow(1 - ({T0} + {T-T0:.3f}*var(--_d)) * var(--_amb-se), .4167 * {(1-w*f)/(1-w*.5):.4f} / clamp(1, {q} * 7 * var(--amb-width) / (var(--amb-thickness) * var(--_amb-cot)), 7))))"
     c=[f"calc(var(--_amb-x)*var(--_amb-cot)*var(--_h)*-{f*e:.4f}) calc(var(--_amb-y)*var(--_amb-cot)*var(--_h)*-{f*e:.4f}) calc(var(--_h)*{f}*var(--_bl)*{b} + .5px) calc(var(--_h)*{f}*var(--_sp)*{s}) {ink(f)}" for f in fr]
     c+=["0 0 calc(var(--_h)*1.15 + .2px) calc(var(--_h)*.23) rgb(0 0 0 / calc(1 - pow(1 - (1 - var(--_amb-share))*.19,.4167)))","0 0 calc(var(--_h)*4.46 + 2.4px) calc(var(--_h)*.5) rgb(0 0 0 / calc(1 - pow(1 - (1 - var(--_amb-share))*.06,.4167)))"]
     G="min(var(--_h), %s * var(--amb-width) * 1px)"%g
@@ -48,11 +48,11 @@ def score(params):
     pages=[]
     for c,(l,d,t,k,f) in enumerate(CASES):
         a=np.radians(t)
-        pages.append(f"""<!DOCTYPE html><style>{open(ROOT+'/packages/ambient-css/src/ambient.css').read()}</style><style>body{{margin:0}}</style><style id=c></style><div class="amb-scene" style="width:600px;height:448px;--_amb-lead:9999px;--amb-light-saturation:0%;--amb-light-distance:{d/2};--amb-key-light-intensity:{k*REF[d]/.6396};--amb-fill-light-intensity:{f/.5773};--amb-light-x:{-np.sin(a)};--amb-light-y:{-np.cos(a)};--amb-light-span:448px;--amb-albedo:color(srgb-linear .8 .8 .8)">"""+"".join(f'<div class="amb-raised amb-edge amb-tall" style="position:absolute;left:{x-D/2}px;top:{y-D/2}px;width:{D}px;height:{D}px;border-radius:50%;--amb-radius:{D/2};--amb-height:{h};--amb-width:{D};--amb-edge-width:1.2;{ray(x,y,d,t)}"></div>' for x,y,D,h in TALL)+"</div>")
-    css=[f".amb-tall.amb-tall{{--_cast:{cast(*p)}}}" if p and p!="wide" else (".amb-tall.amb-tall{--amb-bounce:1}" if not p else "") for p in params]
+        pages.append(f"""<!DOCTYPE html><style>{open(ROOT+'/packages/ambient-css/src/ambient.css').read()}</style><style>body{{margin:0}}</style><style id=c></style><div class="amb-scene" style="width:600px;height:448px;--_amb-lead:9999px;--amb-light-saturation:0%;--amb-light-distance:{d/2};--amb-key-light-intensity:{k*REF[d]/.6396};--amb-fill-light-intensity:{f/.5773};--amb-light-x:{-np.sin(a)};--amb-light-y:{-np.cos(a)};--amb-light-span:448px;--amb-albedo:color(srgb-linear .8 .8 .8)">"""+"".join(f'<div class="ambient amb-surface amb-fillet amb-tall" style="position:absolute;left:{x-D/2}px;top:{y-D/2}px;width:{D}px;height:{D}px;border-radius:50%;--amb-thickness:{h};--amb-width:{D};--amb-fillet-width:1.2;{ray(x,y,d,t)}"></div>' for x,y,D,h in TALL)+"</div>")
+    css=[f".amb-tall.amb-tall{{box-shadow:{cast(*p)}}}" if p and p!="wide" else (".amb-tall.amb-tall{--amb-bounce:1}" if not p else "") for p in params]
     json.dump(dict(pages=pages,css=css,wide=[p=="wide" for p in params]),open(S+"/tf.json","w"))
     open(S+"/shoot.cjs","w").write(f"""const fs=require("fs");const {{chromium}}=require("module").createRequire("{ROOT}/apps/demo/package.json")("playwright");(async()=>{{const j=JSON.parse(fs.readFileSync("{S}/tf.json"));const b=await chromium.launch({{channel:"chrome"}});
-await Promise.all(j.pages.map(async(h,c)=>{{const p=await b.newPage({{viewport:{{width:600,height:448}}}});await p.setContent(h);for(let i=0;i<j.css.length;i++){{await p.evaluate(([t,w])=>{{document.getElementById("c").textContent=t;document.querySelectorAll(".amb-edge").forEach(e=>e.classList.toggle("amb-tall",!w))}},[j.css[i],j.wide[i]]);await p.screenshot({{path:`{S}/f-${{i}}-${{c}}.png`}})}}}}));await b.close()}})()""")
+await Promise.all(j.pages.map(async(h,c)=>{{const p=await b.newPage({{viewport:{{width:600,height:448}}}});await p.setContent(h);for(let i=0;i<j.css.length;i++){{await p.evaluate(([t,w])=>{{document.getElementById("c").textContent=t;document.querySelectorAll(".amb-fillet").forEach(e=>e.classList.toggle("amb-tall",!w))}},[j.css[i],j.wide[i]]);await p.screenshot({{path:`{S}/f-${{i}}-${{c}}.png`}})}}}}));await b.close()}})()""")
     subprocess.run(["node", S + "/shoot.cjs"], check=True)
     out=[]
     for i in range(len(params)):

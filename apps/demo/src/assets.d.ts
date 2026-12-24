@@ -8,6 +8,12 @@ declare module "*.mp4" {
 
 declare module "*.css";
 
+/* A file's text. */
+declare module "*?raw" {
+  const text: string;
+  export default text;
+}
+
 declare module "*.jpg" {
   const src: string;
   export default src;

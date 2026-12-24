@@ -16,7 +16,7 @@ surface any colour.
 
 ```html
 <div class="amb-scene" style="padding: 40px; --amb-albedo: #3f434f; --amb-light-distance: 0">
-  <div class="amb-raised amb-edge" style="--amb-height: 6">A raised plate</div>
+  <div class="ambient amb-surface amb-fillet" style="--amb-thickness: 6">A raised plate</div>
 </div>
 ```
 

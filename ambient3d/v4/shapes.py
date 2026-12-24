@@ -3,7 +3,7 @@
     blender -b -P v4/shapes.py -- <sheet> <out dir> [--paint dark|pale] [--samples 64]
 
 Every sheet is shot once per light: the lamp alone at each distance and turn,
-and the room alone. Light adds, so any key/fill mix is a sum of these. Files
+and the room alone, then the lamp halfway up to overhead and overhead. Light adds, so any key/fill mix is a sum of these. Files
 are raw light, <sheet>-<paint>-<light>.npy, and `empty` is the bare panel that
 turns a shot into "share of the light left".
 """
@@ -16,12 +16,14 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import bpy
 import skeuo_kit as kit
-from v4.stage import Cuts, body, disc, finish, shoot, studio
+from v4.stage import Cuts, body, disc, finish, lacquer, shoot, studio, window
 
 TOP = 40.0
 PAINT = {"dark": (0.045,) * 3, "pale": (0.80,) * 3}
 LIGHTS = [(f"key{d}-{t}", dict(key=1.0, fill=0.0, distance=d / 2, turn=t)) for d in (0, 1, 2) for t in (0, 45, 90)] \
-    + [("fill", dict(key=0.0, fill=1.0))]
+    + [("fill", dict(key=0.0, fill=1.0))] \
+    + [(f"key{d}-{t}-lean{round(lean * 100)}", dict(key=1.0, fill=0.0, distance=d / 2, turn=t, lean=lean))
+       for d in (0, 1, 2) for lean, t in ((0, 0), (.5, 0), (.5, 45))]
 
 # Heights: round and square, centre x, y, size, height
 CASTERS = [(70, 70, 48, 2), (190, 70, 48, 4), (310, 70, 48, 8), (440, 70, 48, 16),
@@ -53,6 +55,16 @@ TALL = [(60, 90, 32, 31), (170, 90, 25, 31), (280, 90, 32, 20), (390, 90, 52, 21
 def tall(m):
     for x, y, d, h in TALL:
         body("Round", disc(x, y, d / 2), d, TOP - 1, TOP + h, [m], 1.2)
+
+
+# Floating (--amb-elevation): centre x, y, size, thickness, underside
+FLOATS = [(80, 80, 60, 4.5, 8), (230, 80, 60, 4.5, 16), (400, 80, 60, 4.5, 24), (530, 80, 60, 1, 8),
+          (100, 270, 110, 4.5, 8), (290, 270, 110, 4.5, 24), (480, 270, 110, 1, 16)]
+
+
+def floats(m):
+    for x, y, d, t, up in FLOATS:
+        body("Sheet", (x - d / 2, y - d / 2, x + d / 2, y + d / 2), 8, TOP + up, TOP + up + t, [m], .4)
 
 
 # Openings: centre x, y, width, height, corner radius, depth, lip, cap (gap, proud) or None
@@ -105,6 +117,17 @@ def finishes(m):
         o.location = c
 
 
+# Gloss, lit by nothing but its window: centre x, y, size, round, slope at the rim across and down (+ dome, - dish)
+GLOSS = [(80, 90, 104, 0, 0, 0), (215, 90, 104, 1, 0, 0), (350, 90, 104, 1, .2, .2), (485, 90, 104, 0, .4, .4), (60, 230, 48, 0, 0, 0),
+         (215, 230, 104, 1, -.2, -.2), (350, 230, 104, 0, -.4, -.4), (485, 230, 104, 0, -.3, 0), (90, 360, 130, 1, 0, 0), (300, 365, 130, 1, .1, .1), (500, 365, 130, 1, -.1, -.1)]
+
+
+def gloss(m):
+    for x, y, d, rnd, cx, cy in GLOSS:
+        box = disc(x, y, d / 2) if rnd else (x - d / 2, y - d / 2, x + d / 2, y + d / 2)
+        body("Gloss", box, d if rnd else 8, TOP - 1, TOP + 5, [lacquer(x, y, d / 2, (cx, cy))], 1)
+
+
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("sheet")
@@ -116,9 +139,15 @@ if __name__ == "__main__":
     for name, light in LIGHTS:
         if name.endswith("-90") and a.sheet != "finishes":
             continue
+        if a.sheet == "gloss" and name != "key0-0":   # it is lit by its window, not by these
+            continue
         if a.only and a.only not in name:
             continue
         kit.reset_scene()
         globals()[a.sheet](panel(a.paint))
-        studio(**light)
-        shoot(os.path.join(a.out, f"{a.sheet}-{a.paint}-{name}.npy"), a.samples)
+        if a.sheet == "gloss":
+            studio(key=0, fill=0)
+            window()
+        else:
+            studio(**light)
+        shoot(os.path.join(a.out, "gloss.npy" if a.sheet == "gloss" else f"{a.sheet}-{a.paint}-{name}.npy"), a.samples)

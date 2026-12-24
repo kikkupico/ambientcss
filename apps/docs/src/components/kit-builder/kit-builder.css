@@ -1963,3 +1963,81 @@
     animation: none;
   }
 }
+
+/* ── Ready-made kits ──────────────────────────────────────────────────── */
+
+.kb-ready .kb-dialog-head {
+  padding-bottom: 16px;
+}
+
+.kb-ready-list {
+  display: grid;
+  gap: 28px;
+  min-height: 0;
+  padding: 4px 20px 24px;
+  overflow-y: auto;
+}
+
+.kb-ready-kit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 20px;
+  align-items: center;
+}
+
+.kb-ready-stage {
+  display: grid;
+  grid-template: "knob fader slider slider" 1fr "bank fader button switch" auto / 1.7fr 1fr 1fr 1fr;
+  place-items: center;
+  gap: 24px 16px;
+  padding: 28px 20px;
+  border-radius: 14px;
+}
+
+.kb-ready-stage button {
+  font-family: inherit;
+}
+
+.kb-ready-control[data-control="knob"] { grid-area: knob; }
+.kb-ready-control[data-control="fader"] { grid-area: fader; }
+.kb-ready-control[data-control="slider"] { grid-area: slider; }
+.kb-ready-control[data-control="button"] { grid-area: button; }
+.kb-ready-control[data-control="switch"] { grid-area: switch; }
+.kb-ready-control[data-control="bank"] { grid-area: bank; }
+
+.kb-ready:focus-visible {
+  outline: none;
+}
+
+.kb-ready-about h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+}
+
+.kb-ready-about p {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--kb-muted);
+}
+
+.kb-ready-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .kb-ready-list {
+    padding-inline: 14px;
+  }
+
+  .kb-ready-kit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .kb-ready-stage {
+    grid-template: "knob fader" "slider fader" "button switch" "bank bank" / 1.6fr 1fr;
+  }
+}

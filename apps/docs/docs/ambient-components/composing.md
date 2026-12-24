@@ -39,7 +39,7 @@ touch and that moves — a rotor, a thumb, a cap and a pill are all actuators
   className="amb-plugin-knob amb-plugin-knob-ticked"
   parts={{
     panel: <PluginTicks />,
-    base: <PluginCap className="amb-dome" />,
+    base: <PluginCap className="amb-surface-convex" />,
     actuator: <MyPointer />,
   }}
 />
@@ -114,7 +114,7 @@ A part gets its light from the [scene classes](/ambient-css/scene). A cap can be
 element:
 
 ```tsx
-<span className="amb-raised amb-dome amb-edge-cut my-cap" />
+<span className="ambient amb-surface-convex amb-fillet amb-edge-cut my-cap" />
 ```
 
 ```css
@@ -122,8 +122,7 @@ element:
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  --amb-radius: 999;
-  --amb-height: 12;
+  --amb-thickness: 12;
 }
 ```
 

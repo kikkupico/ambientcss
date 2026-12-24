@@ -85,7 +85,7 @@ export function seedRootClass(family: string, seed: SeedName): SeedClasses {
       travel: "amb-plugin-travel",
       press: "amb-plugin-button amb-plugin-button-pill",
       latch: "amb-plugin-switch",
-      bank: "amb-plugin-bank amb-plugin-tray amb-sunk"
+      bank: "amb-plugin-bank amb-plugin-tray ambient amb-surface"
     }[family] ?? "";
   return { rootClass: root, rootClassH: family === "travel" ? root : "" };
 }

@@ -1,30 +1,30 @@
 {
   "css": {
-    "raw": 75291,
-    "gzip": 9156
+    "raw": 91298,
+    "gzip": 9831
   },
   "styles": {
-    "raw": 13487,
-    "gzip": 2768
+    "raw": 13509,
+    "gzip": 2780
   },
   "field": {
-    "raw": 7573,
-    "gzip": 1905
+    "raw": 7600,
+    "gzip": 1893
   },
   "components": {
-    "raw": 25313,
-    "gzip": 8243
+    "raw": 25561,
+    "gzip": 8247
   },
   "knob": {
-    "raw": 12097,
-    "gzip": 4611
+    "raw": 12160,
+    "gzip": 4621
   },
   "traced": {
-    "raw": 68118,
-    "gzip": 26062
+    "raw": 67887,
+    "gzip": 26082
   },
   "tracedCss": {
-    "raw": 9855,
-    "gzip": 2737
+    "raw": 8793,
+    "gzip": 2595
   }
 }

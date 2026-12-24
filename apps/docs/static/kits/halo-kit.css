@@ -1,0 +1,146 @@
+/* Halo kit. Load it after @ambientcss/components/styles.css.
+   Sizes, heights and paint only: the light is @ambientcss/css's. The glow round
+   a lamp has the 6.2px reach of that stylesheet's .amb-glow.
+   --_n is a control's size as a plain number of px, for heights. */
+
+.halo-knob, .halo-travel, .halo-switch, .halo-bank, .halo-button {
+  --_n: tan(atan2(var(--ambx-size), 1px));
+  --_light: var(--halo-accent, var(--ambx-accent));
+  --_unlit: color-mix(in srgb, var(--_light) 16%, #17181b);
+}
+.halo-rubber { position: absolute; inset: 0; border-radius: 50%; --amb-albedo: color(srgb-linear .028 .028 .031); }
+/* Piano black: darker than the rubber, and it mirrors the room */
+.halo-gloss.halo-gloss { --amb-albedo: color(srgb-linear .012 .012 .014); }
+.halo-well, .halo-slot, .halo-trough, .halo-opening.halo-opening { --amb-albedo: color(srgb-linear .005 .005 .006); --amb-bounce: 0; }
+
+/* ---- Knob --------------------------------------------------------------- */
+
+/* The LEDs are as far out as the knob's own box; the well shows round them */
+.halo-knob { border-radius: 50%; margin: calc(var(--ambx-size) * .06); }
+.halo-well { position: absolute; inset: -6%; border-radius: 50%; --amb-thickness: -4; }
+.halo-glow.halo-glow { position: absolute; inset: 0; filter: drop-shadow(0 0 3px var(--_light)); pointer-events: none; }
+.halo-ring {
+  --_from: var(--ambx-travel-start);
+  --_lit: calc(var(--ambx-angle) - var(--ambx-travel-start));
+  /* 31 lamps, a step of 1/30 of the travel apart, each half a step wide */
+  --_step: calc(var(--ambx-travel-sweep) / 30);
+  position: absolute;
+  inset: 0;
+  mask: radial-gradient(closest-side, #0000 84%, #000 86% 97%, #0000 99%);
+}
+.halo-lamps {
+  position: absolute;
+  inset: 0;
+  mask: repeating-conic-gradient(from calc(var(--ambx-travel-start) - var(--_step) / 4), #000 0 calc(var(--_step) / 2), #0000 0 var(--_step));
+}
+.halo-lamps-off { background: conic-gradient(from calc(var(--ambx-travel-start) - var(--_step) / 2), var(--_unlit) calc(var(--ambx-travel-sweep) + var(--_step)), #0000 0); }
+.halo-lamps-on { background: conic-gradient(from calc(var(--_from) - var(--_step) / 2), var(--_light) calc(var(--_lit) + var(--_step)), #0000 0); }
+.halo-knob-pan .halo-ring { --_from: min(0deg, var(--ambx-angle)); --_lit: max(var(--ambx-angle), -1 * var(--ambx-angle)); }
+
+.halo-body { inset: 13%; --amb-width: calc(.74 * var(--_n)); --amb-bounce: 0; --amb-thickness: calc(.26 * var(--_n)); --amb-fillet-width: calc(.03 * var(--_n)); }
+.halo-cap { inset: 23%; --amb-thickness: calc(.05 * var(--_n)); --amb-fillet-width: calc(.022 * var(--_n)); --amb-curve: .16; --amb-bounce: 0; }
+/* Flutes moulded into the side one holds */
+.halo-grip {
+  position: absolute;
+  inset: 13.5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(0 0 0 / .7) 0 4deg, rgb(255 255 255 / .05) 6deg 13deg, rgb(0 0 0 / .7) 15deg);
+  mask: radial-gradient(closest-side, #0000 77%, #000 79% 99%, #0000);
+}
+/* A light too, so it is above the scene's fade */
+.halo-knob > .ambx-frame-actuator { z-index: 10; pointer-events: none; }
+.halo-pointer { position: absolute; left: calc(50% - var(--ambx-size) * .02); top: 16%; width: calc(var(--ambx-size) * .04); height: 20%; border-radius: 9px; background: var(--_light); box-shadow: 0 0 6.2px color-mix(in srgb, var(--_light) 70%, transparent); }
+
+/* ---- Fader and slider --------------------------------------------------- */
+
+.ambx-travel.halo-travel { --ambx-travel-track: calc(var(--ambx-size) * .5); }
+.ambx-travel-vertical.halo-travel { --ambx-travel-thumb-w: calc(var(--ambx-size) * 1.3); --ambx-travel-thumb-h: calc(var(--ambx-size) * .95); }
+.ambx-travel-horizontal.halo-travel { --ambx-travel-thumb-w: calc(var(--ambx-size) * .95); --ambx-travel-thumb-h: calc(var(--ambx-size) * 1.3); }
+.halo-slot { position: absolute; inset: calc(var(--ambx-size) * -.55) 0; border-radius: 5px; --amb-thickness: -5; }
+.ambx-travel-horizontal .halo-slot { inset: 0 calc(var(--ambx-size) * -.55); }
+.halo-meter.halo-meter {
+  --_way: 0deg;
+  position: absolute;
+  inset: calc(var(--ambx-size) * .55) 30%;
+  background: linear-gradient(var(--_way), var(--_colour) calc(100% * var(--_to)), #0000 0);
+  mask: repeating-linear-gradient(var(--_way), #000 0 2px, #0000 0 4px);
+}
+.ambx-travel-horizontal .halo-meter.halo-meter { --_way: 90deg; inset: 30% calc(var(--ambx-size) * .55); }
+.halo-meter-off { --_to: 1; --_colour: var(--_unlit); }
+.halo-meter-on { --_to: var(--ambx-percent); --_colour: var(--_light); }
+/* Above the meter's light, which would shine through it */
+.halo-travel > .ambx-frame-actuator { z-index: 11; }
+.halo-thumb { border-radius: 5px; --amb-thickness: calc(.4 * var(--_n)); --amb-fillet-width: 1.5; --amb-bounce: 0; }
+.halo-ridges {
+  --_way: 180deg;
+  position: absolute;
+  inset: 3px;
+  background: repeating-linear-gradient(var(--_way), rgb(0 0 0 / .6) 0 1px, rgb(255 255 255 / .07) 0 2px, #0000 0 3.5px);
+  mask: linear-gradient(var(--_way), #000 30%, #0000 0 70%, #000 0);
+}
+.halo-thumb-light { position: absolute; inset: calc(50% - 1px) 4px; border-radius: 2px; background: var(--_light); box-shadow: 0 0 6.2px color-mix(in srgb, var(--_light) 70%, transparent); }
+.ambx-travel-horizontal .halo-ridges, .halo-switch .halo-ridges { --_way: 90deg; }
+.ambx-travel-horizontal .halo-thumb-light { inset: 4px calc(50% - 1px); }
+.halo-travel + .ambx-label.ambx-label { margin-top: calc(var(--ambx-grid) * 4); }
+
+/* ---- Keys --------------------------------------------------------------- */
+
+.halo-opening.halo-opening { --amb-thickness: -5; padding: 3px; border-radius: 9px; }
+.halo-pad { position: relative; display: grid; width: 100%; height: 100%; }
+.halo-pad > * { grid-area: 1 / 1; }
+.halo-rubber.halo-key {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  --amb-thickness: 4;
+  --amb-fillet-width: 1.4;
+  --amb-bounce: 0;
+}
+.halo-text { font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--amb-label); }
+/* The same key, lit: always there, so that switching it moves nothing between layers */
+.halo-text.halo-text-on { place-self: center; color: color-mix(in oklab, var(--_light), white 25%); text-shadow: 0 0 6.2px var(--_light); }
+.halo-leak.halo-leak { position: absolute; inset: -2px; border: 2px solid var(--_light); border-radius: 8px; box-shadow: 0 0 6.2px var(--_light), inset 0 0 6.2px color-mix(in srgb, var(--_light) 60%, transparent); pointer-events: none; }
+.halo-leak.halo-leak, .halo-text.halo-text-on { opacity: 0; transition: opacity 90ms; }
+:is(.halo-button[aria-pressed="true"], .halo-button:active:not(:disabled), .ambx-key[data-on]) :is(.halo-leak.halo-leak, .halo-text.halo-text-on) { opacity: 1; }
+:is(.halo-button:active:not(:disabled), .halo-button[aria-pressed="true"], .ambx-key[data-on]) .halo-rubber.halo-key { --amb-thickness: 1.5; }
+
+.halo-button {
+  border: 0;
+  cursor: pointer;
+  display: inline-grid;
+  min-width: calc(var(--ambx-grid) * 17);
+  min-height: calc(var(--ambx-grid) * 9);
+  font-family: inherit;
+  font-size: calc(var(--ambx-grid) * 2.25);
+}
+.halo-button .halo-key { padding: 0 calc(var(--ambx-grid) * 2.5); }
+.ambx-press-sm.halo-button { min-width: calc(var(--ambx-grid) * 14); min-height: calc(var(--ambx-grid) * 7.5); font-size: calc(var(--ambx-grid) * 2); }
+.ambx-press-lg.halo-button { min-width: calc(var(--ambx-grid) * 21); min-height: calc(var(--ambx-grid) * 11); font-size: calc(var(--ambx-grid) * 2.75); }
+:is(.halo-button-round, .halo-button-square).halo-button { min-width: calc(var(--ambx-grid) * 12); aspect-ratio: 1; }
+.ambx-press-sm:is(.halo-button-round, .halo-button-square) { min-width: calc(var(--ambx-grid) * 10); }
+.ambx-press-lg:is(.halo-button-round, .halo-button-square) { min-width: calc(var(--ambx-grid) * 15); }
+:is(.halo-button-round, .halo-button-square) .halo-key { padding: 0; }
+.halo-button-round.halo-opening, .halo-button-round :is(.halo-rubber.halo-key, .halo-leak.halo-leak) { border-radius: 50%; }
+
+.halo-bank { display: inline-flex; flex-direction: column; gap: calc(var(--ambx-size) * .16); }
+.halo-bank.ambx-bank-horizontal { flex-direction: row; }
+.halo-bank .ambx-key { display: grid; font-family: inherit; font-size: calc(var(--ambx-select-label-size) * .85); }
+.halo-bank .halo-key { padding: 0 6px; }
+:is(.halo-button, .halo-bank .ambx-key):disabled { cursor: not-allowed; opacity: .45; }
+.halo-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 9px; }
+
+/* ---- Switch ------------------------------------------------------------- */
+
+.ambx-latch.halo-switch {
+  border-radius: 7px;
+  --ambx-latch-thumb-w: calc(var(--ambx-switch-w) * .48);
+  --ambx-latch-thumb-h: calc(var(--ambx-switch-h) - 6px);
+  --ambx-latch-inset: 3px;
+}
+.halo-trough { position: absolute; inset: 0; border-radius: 7px; --amb-thickness: -5; }
+/* The end that the sled leaves open when it is on */
+.halo-trough-light.halo-trough-light { position: absolute; left: 14%; top: 28%; bottom: 28%; width: 3px; border-radius: 2px; background: var(--_light); box-shadow: 0 0 6.2px var(--_light), 6px 0 0 var(--_light); opacity: var(--ambx-percent); }
+.halo-sled { border-radius: 5px; --amb-thickness: 6; --amb-fillet-width: 1.4; --amb-bounce: 0; }
+.halo-sled .halo-ridges { mask: linear-gradient(90deg, #0000 22%, #000 0 78%, #0000 0); }

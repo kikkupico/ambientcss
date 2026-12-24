@@ -71,6 +71,42 @@ import "@ambientcss/components/field.css";
 You can also write your own, or start from the default in the
 [Kit Builder](/kit-builder).
 
+## Kits to download
+
+These are not in the package. Each is two files, a module and its stylesheet, that you
+put in your app and change as you like:
+
+- **Receiver**, a 1970s hi-fi: spun aluminium, engraved scales, bat toggles and pilot
+  lamps. Its knob comes as `dial` (the default) or `selector`.
+- **Halo**, a stage controller: black rubber and gloss, with LEDs that show every value. Its
+  knob comes as `level` (the default) or `pan`, which lights from the middle.
+- **Line**, outlines only: a short one to start your own from.
+
+Try and download them under **Ready-made kits** in the [Kit Builder](/kit-builder), or
+get one from a terminal:
+
+```bash
+curl -O https://kikkupico.github.io/ambientcss/kits/receiver-kit.tsx \
+     -O https://kikkupico.github.io/ambientcss/kits/receiver-kit.css
+```
+
+```tsx
+import { AmbientKitProvider, AmbientKnob } from "@ambientcss/components";
+import "@ambientcss/components/styles.css";
+import { receiverKit } from "./receiver-kit";
+
+<AmbientKitProvider kit={receiverKit}>
+  <AmbientKnob label="Volume" />
+  <AmbientKnob label="Input" variant="selector" />
+</AmbientKitProvider>
+```
+
+For the others, replace `receiver` with `halo` or `line`. The lamps take `--ambx-accent`.
+Receiver's scales and pointers are luminous: with the lamp below about `0.5` they glow in
+`--amb-lume`, whose hue is `lumeHue` on `AmbientProvider`.
+Like `fieldKit`, Receiver's metal has a colour of its own, so lower the light as well as the
+panel's paint for a dark panel.
+
 ## Writing one
 
 The [Kit Builder](/kit-builder) will write this file for you; what follows is
@@ -203,9 +239,9 @@ covers:
 | Field | What it writes |
 | --- | --- |
 | Placement | `inset` (**Fill**), a centred `width`/`height`, an **Edge** anchor — including *outside* the control's box, which is what a panel graphic needs — or **Wrap content** (in flow), the one a button's cap has to use |
-| Structure | **Raised** is `.ambient` (a body that cuts edges and casts), **Recessed** is `.amb-groove`, **Flat** is neither. Never both: each paints the whole lighting model into `box-shadow` |
+| Structure | **Raised** is `.ambient` (a body with edges and a shadow), **Recessed** is `.ambient` with a negative thickness, **Flat** is neither |
 | Surface, edge, material | `amb-surface*`, `amb-chamfer`/`amb-fillet`, `amb-mat-*` |
-| Thickness, elevation | `--amb-thickness`, `--amb-elevation`, as fractions |
+| Thickness, elevation | `--amb-thickness`, `--amb-elevation`, in px |
 | Colour | an albedo the light then acts on, a flat paint, the scene's recess floor, the accent, **lit by value** (mixes the accent in from `--ambx-percent`, with no React anywhere near it), or ink |
 | Hold the light | keeps the highlights still on a part that turns, by turning the light the other way |
 

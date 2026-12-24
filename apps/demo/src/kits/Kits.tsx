@@ -16,28 +16,52 @@ import { Head } from "../Head";
 import { Scene } from "../Scene";
 import { lowerLight } from "../rooms";
 import type { Room } from "../rooms";
-import { lineKit } from "./line";
+import { saveAs, zip } from "../../../docs/src/lib/zip";
+/* Not in the package: the docs site serves these files, to copy into an app. */
+import { haloKit } from "../../../docs/static/kits/halo-kit";
+import haloCode from "../../../docs/static/kits/halo-kit.tsx?raw";
+import haloStyles from "../../../docs/static/kits/halo-kit.css?raw";
+import { lineKit } from "../../../docs/static/kits/line-kit";
+import lineCode from "../../../docs/static/kits/line-kit.tsx?raw";
+import lineStyles from "../../../docs/static/kits/line-kit.css?raw";
+import { receiverKit } from "../../../docs/static/kits/receiver-kit";
+import receiverCode from "../../../docs/static/kits/receiver-kit.tsx?raw";
+import receiverStyles from "../../../docs/static/kits/receiver-kit.css?raw";
 import "./kits.css";
 
 const START = { gain: 62, tone: 36, level: 64, mix: 45, bank: "B", loop: true, playing: false };
 type Values = typeof START;
 
 const DOCS = "https://kikkupico.github.io/ambientcss/ambient-components/";
-const KITS: [name: string, kit: ControlKit, included: boolean, about: ReactNode][] = [
-  ["Plugin", pluginKit, true, "The default look, in the panel's own paint."],
-  ["Field", fieldKit, true, "Small hardware, in colours of its own."],
-  [
-    "Line",
-    lineKit,
-    false,
-    <>
-      Shows how far you can customise the same components.{" "}
-      <a href={`${DOCS}kits/#writing-one`} target="_blank" rel="noopener noreferrer">
-        Write your own
-      </a>
-    </>,
-  ],
+
+type Entry = { name: string; kit: ControlKit; about: ReactNode; files?: [code: string, styles: string] };
+const KITS: Entry[] = [
+  { name: "Plugin", kit: pluginKit, about: "The default look, in the panel's own paint." },
+  { name: "Field", kit: fieldKit, about: "Small hardware, in colours of its own." },
+  {
+    name: "Receiver",
+    kit: receiverKit,
+    about: "A 1970s hi-fi: spun aluminium, engraved scales and bat toggles.",
+    files: [receiverCode, receiverStyles],
+  },
+  {
+    name: "Halo",
+    kit: haloKit,
+    about: "A stage controller: black rubber and gloss, with LEDs that show every value.",
+    files: [haloCode, haloStyles],
+  },
+  {
+    name: "Line",
+    kit: lineKit,
+    about: "Outlines only. A short one to start your own from.",
+    files: [lineCode, lineStyles],
+  },
 ];
+
+function download(name: string, [code, styles]: [string, string]) {
+  const file = `${name.toLowerCase()}-kit`;
+  saveAs(`${file}.zip`, zip([{ name: `${file}.tsx`, contents: code }, { name: `${file}.css`, contents: styles }]));
+}
 
 /** The same controls for every kit. Only `field` has words for a part's colour. */
 function Panel({ kit, values, set }: { kit: ControlKit; values: Values; set: (next: Partial<Values>) => void }) {
@@ -78,17 +102,25 @@ export function Kits({ room }: { room: Room }) {
       <Head title="Ready-made components">
         Knobs, faders, sliders, switches, buttons and key banks for React, made with the same
         classes. The console at the top uses them. Each kit gives them a different look, and they
-        work the same in all of them. Turn something and the others follow.
+        work the same in all of them. Two come with the package. The others are two files each, to
+        put in your app and change as you like.
       </Head>
       <div className="kits">
-        {KITS.map(([name, kit, included, about]) => (
+        {KITS.map(({ name, kit, about, files }) => (
           <div key={name}>
             <Scene room={lit} className="kit-panel">
               <Panel kit={kit} values={values} set={set} />
             </Scene>
-            <h3>
-              {name} <small>{included ? "Included" : "Example, not included"}</small>
-            </h3>
+            <div className="kit-name">
+              <h3>{name}</h3>
+              {files ? (
+                <button type="button" className="kit-get" aria-label={`Download the ${name} kit`} onClick={() => download(name, files)}>
+                  Download
+                </button>
+              ) : (
+                <small>Included</small>
+              )}
+            </div>
             <p>{about}</p>
           </div>
         ))}

@@ -353,7 +353,7 @@
         "cyl_profile"
       ],
       "docs": {
-        "publish": true,
+        "publish": false,
         "slug": "mat-shiny"
       }
     },

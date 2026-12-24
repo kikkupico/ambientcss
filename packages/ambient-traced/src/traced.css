@@ -25,22 +25,14 @@
 @property --ambt-sat { syntax: "<percentage>"; inherits: false; initial-value: 15%; }
 @property --ambt-lit { syntax: "<color>"; inherits: false; initial-value: #ddd; }
 @property --ambt-face { syntax: "<color>"; inherits: false; initial-value: #ddd; }
-@property --ambt-thickness { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --ambt-chamfer { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --ambt-fillet { syntax: "<number>"; inherits: false; initial-value: 0; }
 
-/* The scene light and the parts made for it (.amb-scene, .amb-raised ...). */
+/* The scene light, and the edges of parts. */
 @property --ambt-distance { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ambt-span { syntax: "<length>"; inherits: false; initial-value: 448px; }
 @property --ambt-lead { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --ambt-ground { syntax: "<color>"; inherits: false; initial-value: #ddd; }
 @property --ambt-paint { syntax: "<color>"; inherits: false; initial-value: #ddd; }
 @property --ambt-shade { syntax: "<number>"; inherits: false; initial-value: 1; }
-@property --ambt-height { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --ambt-depth { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --ambt-gap { syntax: "<number>"; inherits: false; initial-value: 0; }
-@property --ambt-gap-depth { syntax: "<number>"; inherits: false; initial-value: 9; }
-@property --ambt-curve { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ambt-edge-width { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --ambt-edge { syntax: "<color>"; inherits: false; initial-value: #ddd; }
 
@@ -77,12 +69,7 @@
   --ambt-ground: var(--amb-ground);
   --ambt-paint: var(--_paint);
   --ambt-shade: var(--amb-shade);
-  --ambt-height: var(--amb-height);
-  --ambt-depth: var(--amb-depth);
-  --ambt-gap: var(--amb-gap);
-  --ambt-gap-depth: var(--amb-gap-depth);
-  --ambt-curve: var(--amb-curve);
-  --ambt-edge-width: var(--amb-edge-width);
+  --ambt-edge-width: calc(var(--amb-chamfer) * var(--amb-chamfer-width, 1) + var(--amb-fillet) * var(--amb-fillet-width, 1));
   --ambt-edge: var(--amb-edge-color);
   --ambt-lx: var(--amb-light-x);
   --ambt-ly: var(--amb-light-y);
@@ -103,9 +90,6 @@
     in srgb, var(--_ambt-face),
     hsl(from var(--_ambt-face) var(--amb-light-hue) calc(100 - s) l) var(--amb-light-saturation)
   );
-  --ambt-thickness: var(--amb-thickness);
-  --ambt-chamfer: calc(var(--amb-chamfer) * var(--amb-chamfer-width));
-  --ambt-fillet: calc(var(--amb-fillet) * var(--amb-fillet-width));
 }
 
 /* The canvas lives at the bottom of the root's own stacking context. */
@@ -159,9 +143,9 @@
   --ambt-grain: calc(0.32 * var(--amb-grain-amount));
 }
 
-:where([data-amb-traced]) .amb-surface-concave { --ambt-dish-y: calc(0.2 * var(--amb-curve-scale)); }
-:where([data-amb-traced]) .amb-surface-concave-h { --ambt-dish-x: calc(0.2 * var(--amb-curve-scale)); }
-:where([data-amb-traced]) .amb-surface-convex { --ambt-dish-y: calc(-0.2 * var(--amb-curve-scale)); }
+:where([data-amb-traced]) .amb-surface-concave { --ambt-dish-x: var(--amb-curve); --ambt-dish-y: var(--amb-curve); }
+:where([data-amb-traced]) .amb-surface-concave-h { --ambt-dish-x: var(--amb-curve); }
+:where([data-amb-traced]) .amb-surface-convex { --ambt-dish-x: calc(var(--amb-curve) * -1); --ambt-dish-y: calc(var(--amb-curve) * -1); }
 
 :where([data-amb-traced]) .amb-led:not(.amb-led-off) { --ambt-emit: 5; }
 
@@ -189,11 +173,9 @@
   }
 }
 
-/* The finishes paint their relief, and edged parts their face, in pseudo-elements;
-   a scene paints the lamp's fade over everything in it. All of it is traced. */
+/* The finishes paint their relief in pseudo-elements; a scene paints the lamp's fade over everything in it. All of it is traced. */
 [data-amb-traced="on"] [data-ambt]:is(.amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::before,
 [data-amb-traced="on"] [data-ambt]:is(.amb-mat-glass, .amb-mat-brushed, .amb-mat-brushed-round, .amb-mat-blasted)::after,
-[data-amb-traced="on"] [data-ambt]:is(.amb-edge, .amb-edge-satin, .amb-edge-cut)::before,
 [data-amb-traced="on"] .amb-scene::after,
 .amb-scene[data-amb-traced="on"]::after,
 .amb-scene:has([data-amb-traced="on"])::after {

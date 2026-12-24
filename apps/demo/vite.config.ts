@@ -7,5 +7,7 @@ export default defineConfig(({ command }) => ({
   base: "/",
   resolve: {
     conditions: ["development"],
+    /* The kits to download live in the docs, which have a React of their own. */
+    dedupe: ["react", "react-dom", "@ambientcss/components"],
   },
 }));

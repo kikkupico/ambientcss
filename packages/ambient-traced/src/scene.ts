@@ -11,17 +11,16 @@ import { studioLight } from "./studio";
 import type { SceneLight } from "./studio";
 
 /** The ambient3d rig: mm per level, and the key softbox. */
-const MM_THICKNESS = 4.5;
-const MM_ELEVATION = 8;
+/** What a sheet with no thickness has, once it floats and so casts. */
 const MM_SHEET = 0.15;
+/** How far a knurled ring stands up. */
+const KNURLED = 7.65;
 const LAMP_DISTANCE = 800;
 const LAMP_RADIUS = 280;
 
 export const TILE = 32;
 const SKIP = "[data-amb-traced], [data-amb-traced-skip], .ambt-stage, svg, script, style, template";
 
-/** The parts made for a scene. They are lit by its studio wherever they are. */
-const PARTS = ["amb-raised", "amb-sunk", "amb-dish", "amb-dome", "amb-edge", "amb-edge-satin", "amb-edge-cut"];
 /** How the rig makes paint, and its two bare edges (ambient3d/v4/shapes.py). */
 const PAINT_ROUGH = 0.46;
 const EDGE_ROUGH = { satin: 0.32, cut: 0.22 };
@@ -37,16 +36,14 @@ type Look = {
   angle: number;
   layer: number;
   clips: boolean;
-  ambient: boolean;
-  groove: boolean;
   glass: boolean;
   color: readonly [number, number, number];
   alpha: number;
   emit: readonly [number, number, number];
+  /** Px, as every length here: sunk if negative. */
   thickness: number;
   elevation: number;
-  chamfer: number;
-  fillet: number;
+  fillet: boolean;
   radius: number;
   radiusPct: boolean;
   width: number;
@@ -65,11 +62,10 @@ type Look = {
   scatter: number;
   knurl: number;
   light: number[];
-  /** A part or a scene: heights in px, not in levels. */
+  /** What a part or a scene does to the ground it is on. */
   part: "raised" | "sunk" | "flat" | null;
   /** Lit by the v4 studio, which needs these. */
   studio: Omit<SceneLight, "box"> | null;
-  rise: number;
   gap: number;
   gapDepth: number;
   edge: number;
@@ -210,18 +206,17 @@ export class Scene {
     const p = (n: string) => num(s.getPropertyValue(n));
     const cls = el.classList;
     const ambient = cls.contains("ambient");
-    const groove = cls.contains("amb-groove") && !ambient;
     const glass = cls.contains("amb-mat-glass");
     const knurl = p("--ambt-knurl");
     const pinned = s.position === "fixed" || s.position === "sticky";
 
     const has = (c: string) => cls.contains(c);
     const scene = has("amb-scene");
-    const madeForScene = PARTS.some(has);
-    const studio = scene || inScene || madeForScene;
+    // fit/ traces the older rig's shots, under that rig's own lamp.
+    const studio = scene || ((inScene || ambient) && !this.root.hasAttribute("data-ambt-rig"));
     const zoom = (el as Element & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
 
-    let known = ambient || groove || glass || knurl > 0 || scene || madeForScene;
+    let known = ambient || glass || knurl > 0 || scene;
     if (!known) for (const c of cls) if (c.startsWith("amb-surface") || c.startsWith("amb-mat-")) known = true;
 
     let bg = parseColor(s.backgroundColor);
@@ -232,7 +227,8 @@ export class Scene {
     }
     // Painted by the library's own law: undo the material, which is traced.
     const lit = parseColor(s.getPropertyValue("--ambt-lit"));
-    if (bg[3] > 0.99 && Math.hypot(bg[0] - lit[0], bg[1] - lit[1], bg[2] - lit[2]) < 0.004) {
+    const off = Math.hypot(bg[0] - lit[0], bg[1] - lit[1], bg[2] - lit[2]);
+    if (bg[3] > 0.99 && off < 0.004) {
       bg = parseColor(s.getPropertyValue("--ambt-face"));
     }
     const plain = bg[3] > 0.01 && s.backgroundImage === "none";
@@ -250,22 +246,25 @@ export class Scene {
         const c = parseColor(s.getPropertyValue(name));
         return [c[0] * by, c[1] * by, c[2] * by];
       };
-      const bare = has("amb-edge") || has("amb-edge-satin") || has("amb-edge-cut");
       emit = [0, 0, 0];
       if (scene) rho = tone("--ambt-ground");
-      else if (madeForScene) rho = plain && !bare ? [bg[0], bg[1], bg[2]] : tone("--ambt-paint");
+      else if (ambient && plain && off > 0.001) rho = [bg[0], bg[1], bg[2]];   // a colour of its own
       else if (known) rho = tone("--ambt-paint", p("--ambt-shade"));
       else {
         rho = [0, 0, 0];
         emit = [bg[0], bg[1], bg[2]];
         ink = !selfLit;
       }
-      if (madeForScene || scene) bg = [bg[0], bg[1], bg[2], 1];
+      if (ambient || scene) bg = [bg[0], bg[1], bg[2], 1];
     }
     const painted = studio && !glass && !ink && p("--ambt-spec") <= 0 && p("--ambt-metal") <= 0 && rho[0] + rho[1] + rho[2] > 0;
-    const curve = has("amb-dish") ? p("--ambt-curve") : has("amb-dome") ? -p("--ambt-curve") : 0;
     const rimmed = has("amb-edge-satin") || has("amb-edge-cut");
     const rim = parseColor(s.getPropertyValue("--ambt-edge"));
+
+    const thickness = ambient ? p("--amb-thickness") * zoom : 0;
+    const elevation = ambient ? Math.max(0, p("--amb-elevation")) * zoom : 0;
+    const gap = ambient && thickness >= 0 ? Math.max(0, p("--amb-gap")) * zoom : 0;
+    const part = scene ? "flat" : thickness < 0 ? "sunk" : thickness > 0 || elevation > 0 || gap > 0 ? "raised" : null;
 
     let angle = s.rotate && s.rotate !== "none" ? (num(s.rotate) * Math.PI) / 180 : 0;
     const m = /^matrix\(([^,]+),([^,]+)/.exec(s.transform);
@@ -280,18 +279,14 @@ export class Scene {
       angle,
       layer: Math.max(0, Math.min(z, 1000)),
       clips: s.overflowX !== "visible" || s.overflowY !== "visible",
-      ambient,
-      groove,
       glass,
       color: rho,
       lit: bg[1],
       alpha: bg[3],
       emit,
-      // --amb-thickness inherits; only a body or a cut gives it meaning.
-      thickness: (ambient || groove ? Math.max(0, p("--ambt-thickness")) : 0) * zoom,
-      elevation: (ambient ? Math.max(0, p("--amb-elevation")) : 0) * zoom,
-      chamfer: p("--ambt-chamfer"),
-      fillet: p("--ambt-fillet"),
+      thickness,
+      elevation,
+      fillet: p("--amb-fillet") > 0,
       radius: num(radius) * (radius.includes("%") ? 1 : zoom),
       radiusPct: radius.includes("%"),
       width: num(s.width),
@@ -301,21 +296,20 @@ export class Scene {
       spec: painted ? 1 : Math.max(0, p("--ambt-spec")),
       aniso: Math.min(0.95, Math.max(0, p("--ambt-aniso"))),
       spun: p("--ambt-spun") > 0,
-      crown: studio ? 0 : p("--ambt-crown"),   // a scene shows a flat face flat
+      crown: p("--ambt-crown"),
       grain: Math.max(0, p("--ambt-grain")),
-      dishX: curve || p("--ambt-dish-x"),
-      dishY: curve || p("--ambt-dish-y"),
+      dishX: p("--ambt-dish-x"),
+      dishY: p("--ambt-dish-y"),
       scatter: p("--ambt-scatter"),
       knurl,
       light: [p("--ambt-lx"), p("--ambt-ly"), key, fill, p("--ambt-hue"), p("--ambt-sat") / 100],
-      part: scene ? "flat" : has("amb-raised") ? "raised" : has("amb-sunk") ? "sunk" : madeForScene ? "flat" : null,
+      part,
       studio: studio
         ? { x: p("--ambt-lx"), y: p("--ambt-ly"), key, fill, distance: p("--ambt-distance"), span: num(s.getPropertyValue("--ambt-span")) * zoom, lead: num(s.getPropertyValue("--ambt-lead")) * zoom }
         : null,
-      rise: Math.max(0, has("amb-sunk") ? p("--ambt-depth") : p("--ambt-height")) * zoom,
-      gap: has("amb-raised") ? Math.max(0, p("--ambt-gap")) * zoom : 0,
-      gapDepth: p("--ambt-gap-depth") * zoom,
-      edge: rimmed || has("amb-edge") ? Math.max(0, p("--ambt-edge-width")) * zoom : 0,
+      gap,
+      gapDepth: p("--amb-gap-depth") * zoom,
+      edge: thickness > 0 || gap > 0 ? Math.max(0, p("--ambt-edge-width")) * zoom : 0,
       rim: rimmed ? [rim[0], rim[1], rim[2]] : null,
       rimRough: has("amb-edge-satin") ? EDGE_ROUGH.satin : EDGE_ROUGH.cut,
       ink,
@@ -349,7 +343,7 @@ export class Scene {
     /** The studio over `box`, or lighting everything alike where there is no scene. */
     const studio = (s: Omit<SceneLight, "box">, box: Box | null) =>
       lightId(`studio ${Object.values(s).map((v) => v.toFixed(4)).join()} ${box ? Object.values(box).map((v) => v.toFixed(1)).join() : ""}`, () => {
-        const l = Math.hypot(s.x, s.y) || 1;
+        const l = Math.max(1, Math.hypot(s.x, s.y));
         return {
           x: s.x / l, y: s.y / l, studio: true, exposure: exposureOf(s.key, s.fill),
           data: (level) => studioLight({ ...s, box }, level)
@@ -403,7 +397,7 @@ export class Scene {
       paper = c ? [c[0], c[1], c[2]] : [1, 1, 1];
       floor = [0, 0, 0];
     }
-    const none = { part: null, rise: 0, gap: 0, edge: 0, rim: null } as const;
+    const none = { part: null, thickness: 0, elevation: 0, gap: 0, edge: 0, rim: null } as const;
     if (ground) {
       items.push({
         el: null, id: null, look: { ...ground, captured: true, layer: 0 },
@@ -414,7 +408,7 @@ export class Scene {
       });
     } else items.push({
       el: null, id: null,
-      look: { ...rootLook, ...none, ink: page, emit: page ? paper : rootLook.emit, captured: true, ambient: false, groove: false, glass: false, color: floor, alpha: 1, thickness: 0, dishX: 0, dishY: 0, knurl: 0, metal: 0, spec: 0, crown: 0, rough: 1, grain: 0, aniso: 0, spun: false, chamfer: 0, fillet: 0 },
+      look: { ...rootLook, ...none, ink: page, emit: page ? paper : rootLook.emit, captured: true, glass: false, color: floor, alpha: 1, dishX: 0, dishY: 0, knurl: 0, metal: 0, spec: 0, crown: 0, rough: 1, grain: 0, aniso: 0, spun: false },
       box: { l: -1e4, t: -1e4, r: origin.width + 1e4, b: origin.height + 1e4 },
       cx: origin.width / 2, cy: origin.height / 2,
       hw: origin.width / 2 + 1e4, hh: origin.height / 2 + 1e4,
@@ -464,7 +458,7 @@ export class Scene {
             if (!id) this.gaps.set(el, (id = {}));
             items.push({
               ...item, el: null, id,
-              look: { ...look, ...none, part: "sunk", rise: look.gapDepth, dishX: 0, dishY: 0, grain: 0 },
+              look: { ...look, ...none, part: "sunk", thickness: -look.gapDepth, dishX: 0, dishY: 0, grain: 0 },
               box: { l: box.l - g, t: box.t - g, r: box.r + g, b: box.b + g },
               hw: item.hw + g, hh: item.hh + g, r: item.r + g
             });
@@ -489,7 +483,7 @@ export class Scene {
       const lamp = this.lightTable[it.light]!;
       const area = it.hw * it.hh;
       if (it.look.part === "flat" && it.el && this.scenes.has(it.el)) lamp.area = area / 4;
-      else if (it.look.part === "raised" && lamp.area > 0 && area > lamp.area) {
+      else if (it.look.part === "raised" && !it.look.glass && lamp.area > 0 && area > lamp.area) {
         lamp.area = area;
         lamp.level = it.zt;
       }
@@ -579,13 +573,7 @@ export class Scene {
       const o = n * PRIM_FLOATS;
       const k = it.look;
       const t = body > 0.05 ? body : 0;
-      const fillet = k.fillet > 0 || k.chamfer <= 0;
-      // The rig's edge_mm: 1mm of chamfer or 2mm of fillet per width level,
-      // never wider than the body is thick.
-      const cut = k.fillet > 0 ? 2 * Math.min(k.fillet, k.thickness) : Math.min(k.chamfer, k.thickness);
-      const bevel = k.part
-        ? Math.min(k.edge, t, Math.min(it.hw, it.hh) * 0.98)
-        : Math.max(0, Math.min(cut * k.zoom, t - 0.5, Math.min(it.hw, it.hh) * 0.98));
+      const bevel = Math.max(0, Math.min(k.edge, t, Math.min(it.hw, it.hh) * 0.98));
       const pane = k.glass ? glassTransfer(k.alpha, k.lit, k.light[2]!, k.light[3]!) : undefined;
       f.set([
         it.cx, it.cy, it.hw, it.hh,
@@ -602,7 +590,7 @@ export class Scene {
         ...(k.rim ?? k.color), 0,
         ...(lamp.studio ? [reach.l, reach.t, reach.r, reach.b] : [-1e9, -1e9, 1e9, 1e9])
       ], o);
-      u[o + 10] = it.flags | (fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0) | (k.rim ? FLAG.rim : 0) | (k.ink ? FLAG.ink : 0);
+      u[o + 10] = it.flags | (k.fillet ? FLAG.fillet : 0) | (k.spun ? FLAG.spun : 0) | (k.rim ? FLAG.rim : 0) | (k.ink ? FLAG.ink : 0);
       u[o + 11] = it.light;
 
       const emits = !k.ink && Math.max(...k.emit) > 0.02 && (it.flags & FLAG.unseen) === 0;
@@ -681,52 +669,30 @@ export function stack<T extends Stackable>(items: T[]): T[] {
     const s = items[it.support];
     const base = s ? s.zt : 0;
     if (k.glass) it.flags |= FLAG.glass;
-    if (k.part) {
-      const sunk = s ? (s.flags & FLAG.groove) !== 0 : false;
-      if (k.part === "sunk") {
-        if (!it.el && sunk) {
-          // A gap round something already in an opening is that opening.
-          it.flags |= FLAG.unseen;
-          it.zb = it.zt = base;
-          return;
-        }
-        it.flags |= FLAG.groove;
-        it.zb = base;
-        it.zt = base - k.rise;
-        // The gap round a cap is lined with what it is cut in.
-        if (!it.el && s) {
-          it.look = { ...k, color: s.look.color };
-          it.wall = s.look.color;
-        }
+    const sunk = s ? (s.flags & FLAG.groove) !== 0 : false;
+    if (k.part === "sunk") {
+      if (!it.el && sunk) {
+        // A gap round something already in an opening is that opening.
+        it.flags |= FLAG.unseen;
+        it.zb = it.zt = base;
         return;
       }
-      // Heights are over the panel, for a cap in an opening too; its foot is on
-      // the opening's floor.
-      it.zb = base;
-      it.zt = k.part === "raised" ? (sunk ? s!.zb : base) + k.rise : base;
-      return;
-    }
-    if (k.groove) {
       it.flags |= FLAG.groove;
       it.zb = base;
-      it.zt = base - k.thickness * MM_THICKNESS;
-      it.wall = s ? s.look.color : k.color;
+      it.zt = base + k.thickness;
+      // The gap round a cap is lined with what it is cut in.
+      if (!it.el && s) {
+        it.look = { ...k, color: s.look.color };
+        it.wall = s.look.color;
+      }
       return;
     }
-    const thick = k.knurl > 0 ? 1.7 : k.thickness;
     if (!k.glass && k.alpha < 0.01) it.flags |= FLAG.unseen;
-    // A finish layered over the very box it finishes (.ambx-cap-face) is the
-    // same slab wearing a different material, not a second slab on top.
-    if (s && it.support > 0 && k.ambient && s.look.ambient && s.zt > s.zb && within(s.box, it.box, 0.75) && s.el?.contains(it.el)) {
-      it.zb = s.zb;
-      it.zt = s.zt;
-      s.zt = s.zb;
-      s.flags |= FLAG.unseen;
-      return;
-    }
-    it.zb = base + k.elevation * MM_ELEVATION;
-    // A sheet has no thickness to speak of, but once raised it does cast.
-    it.zt = it.zb + Math.max(thick * MM_THICKNESS, k.ambient && k.elevation > 0 ? MM_SHEET : 0);
+    // Heights are over the panel, for a cap in an opening too; its foot is on the
+    // opening's floor, unless it floats.
+    const level = k.part === "raised" && sunk ? s!.zb : base;
+    it.zb = k.elevation > 0 ? level + k.elevation : base;
+    it.zt = k.part === "raised" ? level + k.elevation + Math.max(k.thickness, MM_SHEET) : base + (k.knurl > 0 ? KNURLED : 0);
   });
   return items;
 }

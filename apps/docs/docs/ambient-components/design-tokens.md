@@ -70,7 +70,7 @@ for why.
 
 Most parts keep the same height at every size, so their shadows stay the same length.
 Knobs are the exception: their caps stand 10, 13 and 16px high at `sm`, `md` and `lg`.
-Set `--amb-height` on a part to change it.
+Set `--amb-thickness` on a part to change it.
 
 ## Spacing
 

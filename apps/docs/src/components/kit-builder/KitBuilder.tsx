@@ -46,6 +46,7 @@ import { CONTROLS, Canvas, ControlPreview, KitStyles, Rack, Thumb, isolate } fro
 import type { ControlDef, ControlId, PreviewState, RackVersion } from "./Stage";
 import { ExportDialog, Icon, useCopy } from "./ExportDialog";
 import type { ExportFile } from "./ExportDialog";
+import { ReadyKitsDialog } from "./ReadyKits";
 import { useHistory } from "./useHistory";
 import { SEED_LABELS, SEEDS } from "./seeds";
 import type { SeedName } from "./seeds";
@@ -148,10 +149,13 @@ export default function KitBuilder() {
   const [preview, setPreview] = useState<PreviewState>({ value: 62, on: true, bank: "2" });
   const [adding, setAdding] = useState(false);
   const [exporting, setExporting] = useState(false);
+  /* `#kits` opens them, so that a link can point there. */
+  const [readyOpen, setReadyOpen] = useState(() => window.location.hash === "#kits");
   const [sceneOpen, setSceneOpen] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [copied, copy] = useCopy();
+  const closeReady = useCallback(() => setReadyOpen(false), []);
   const toastTimer = useRef<number | undefined>(undefined);
 
   const notify = useCallback((message: string, undo = false) => {
@@ -509,6 +513,10 @@ export default function KitBuilder() {
               ))}
             </select>
           </label>
+          <button type="button" className="kb-btn" onClick={() => setReadyOpen(true)}>
+            <Icon name="grid" />
+            Ready-made kits
+          </button>
           <div className="kb-btn-group">
             <button
               type="button"
@@ -911,6 +919,8 @@ export default function KitBuilder() {
 
       {sceneOpen ? <SceneDialog config={config} patch={patchScene} onClose={() => setSceneOpen(false)} /> : null}
 
+
+      {readyOpen ? <ReadyKitsDialog config={config} onClose={closeReady} /> : null}
 
       {exporting ? (
         <ExportDialog files={files} shareUrl={shareUrl} hiddenCount={hiddenCount} onClose={() => setExporting(false)} />

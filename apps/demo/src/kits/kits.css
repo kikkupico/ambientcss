@@ -1,13 +1,19 @@
-.kits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
-.page .kits h3 { margin: 22px 0 0; font: 400 14px "Michroma", sans-serif; }
-.kits h3 small { margin-left: 6px; font: 400 13px "Geist", system-ui, sans-serif; color: var(--quiet); }
-.kits p a { color: var(--ink); text-underline-offset: 3px; }
+/* The two that are included, then three to download */
+.kits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 48px 24px; }
+.kits > * { grid-column: span 2; }
+.kits > :nth-child(-n + 2) { grid-column: span 3; }
+.kit-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 22px; }
+.page .kits h3 { font: 400 14px "Michroma", sans-serif; }
+.kits small, .kit-get { font: 400 13px "Geist", system-ui, sans-serif; color: var(--quiet); }
+.kit-get { padding: 6px 14px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--ink); cursor: pointer; }
+.kit-get:hover { border-color: var(--ink); }
+.kit-get:focus-visible { outline: 2px solid var(--ambx-accent); outline-offset: 3px; }
 .page .kits p { margin: 6px 0 0; font-size: 15px; }
 .scene.kit-panel {
   --amb-light-span: 640px;
   display: grid;
-  grid-template-rows: 100px 170px 72px 60px;
-  gap: 24px;
+  grid-template-rows: 116px 170px 72px 60px;
+  gap: 28px;
   place-items: center;
   padding: 44px 20px 36px;
 }
@@ -16,4 +22,4 @@
 .kit-row { display: flex; justify-content: space-evenly; align-items: center; width: 100%; }
 .kit-keys { display: grid; justify-items: center; gap: 32px; }
 
-@media (max-width: 720px) { .kits { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .kits { grid-template-columns: minmax(0, 1fr); } .kits > *, .kits > :nth-child(-n + 2) { grid-column: auto; } }

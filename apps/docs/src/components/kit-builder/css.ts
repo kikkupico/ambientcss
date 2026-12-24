@@ -166,7 +166,8 @@ function fill(shape: ShapeElement): string[] {
 function paint(shape: ShapeElement): string[] {
   const { paint: p } = shape;
   const out: string[] = [];
-  if (p.thickness !== null) out.push(`--amb-thickness: ${n(p.thickness)}`);
+  if (p.structure === "groove") out.push(`--amb-thickness: ${n(-(p.thickness ?? 4.5))}`);
+  else if (p.thickness !== null) out.push(`--amb-thickness: ${n(p.thickness)}`);
   if (p.elevation !== null) out.push(`--amb-elevation: ${n(p.elevation)}`);
   out.push(...fill(shape));
   if (p.ring > 0) {
@@ -195,13 +196,12 @@ function text(shape: ShapeElement): string[] {
 export function shapeAmbientClasses(shape: ShapeElement): string[] {
   const { paint: p } = shape;
   const out: string[] = [];
-  if (p.structure === "body") out.push("ambient");
-  if (p.structure === "groove") out.push("amb-groove");
-  if (p.surface === "flat") out.push("amb-surface");
+  if (p.structure !== "plain") out.push("ambient");
+  /* A recess always has a floor to see. */
+  if (p.surface === "flat" || (p.surface === "none" && p.structure === "groove")) out.push("amb-surface");
   if (p.surface === "concave") out.push("amb-surface-concave");
   if (p.surface === "convex") out.push("amb-surface-convex");
-  /* An edge treatment is a cut into material: it needs a body to cut into,
-     and on a groove it would fight the recess for the same property. */
+  /* An edge treatment is a cut into material: it needs a body to cut into. */
   if (p.structure === "body" && p.edge !== "none") out.push(`amb-${p.edge}`);
   if (p.material !== "default") out.push(`amb-mat-${p.material}`);
   return out;

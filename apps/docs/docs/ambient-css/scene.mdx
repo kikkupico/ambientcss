@@ -11,7 +11,7 @@ glint where they face it.
 
 ```html
 <div class="amb-scene" style="--amb-light-x: -0.5; --amb-light-y: -1">
-  <div class="amb-raised amb-edge" style="--amb-height: 8">Card</div>
+  <div class="ambient amb-surface amb-fillet" style="--amb-thickness: 8">Card</div>
 </div>
 ```
 
@@ -27,7 +27,7 @@ Set these on the scene.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
-| `--amb-light-x`, `--amb-light-y` | Where the lamp is. `0, -1` is straight above. | `-1`, `-1` |
+| `--amb-light-x`, `--amb-light-y` | Which side of the panel the lamp is on: `0, -1` is past the top edge. Nearer the middle it stands higher, and `0, 0` is straight overhead. | `-1`, `-1` |
 | `--amb-light-distance` | `0` is a near lamp: a strong fade and tight, dramatic shadows. `1` is a far one: even light and longer shadows. | `1` |
 | `--amb-key-light-intensity` | How bright the lamp is, `0` to `1` | `0.9` |
 | `--amb-fill-light-intensity` | How bright the room is, `0` to `1`. Less room light means darker shadows. | `0.7` |
@@ -63,15 +63,18 @@ Two looks from the same classes:
 
 <SceneShapes />
 
-| Class | What it is | Set |
-| --- | --- | --- |
-| `amb-raised` | Stands off the panel and casts a shadow | `--amb-height`, in px |
-| `amb-tall` | Added to `amb-raised`: a part taller than about half its width, like a stem | `--amb-width`, in px |
-| `amb-sunk` | An opening cut into the panel | `--amb-depth`, in px |
-| `amb-dome`, `amb-dish` | A curved face, out or in | `--amb-curve`, the slope at the rim, about `0.1` to `0.4` |
+A part is an element with `ambient`, a surface class, and its sizes:
 
-Heights and depths are plain numbers. They are physical, so a part twice as high
-casts a shadow twice as long:
+| Set | What it does |
+| --- | --- |
+| `--amb-thickness` | How far the part stands off the panel. **Negative** sinks it into the panel by that much. |
+| `--amb-elevation` | How far it floats above the panel |
+| `--amb-curve` | With `amb-surface-convex` or `amb-surface-concave`: the slope at the rim, about `0.1` to `0.4` |
+| `--amb-width` | With `amb-tall`, for a part taller than about half its width, like a stem: how wide it is |
+
+Sizes are plain numbers of px, and belong to the element you set them on: parts
+inside it start flat again. They are physical, so a part twice as thick casts a
+shadow twice as long:
 
 <SceneHeights />
 
@@ -81,26 +84,20 @@ casts a shadow twice as long:
 
 | Class | Edge |
 | --- | --- |
-| `amb-edge` | Rounded over, in the part's own paint |
-| `amb-edge-satin` | Bare satin metal |
-| `amb-edge-cut` | Bright-cut metal, which catches the lamp sharply |
+| `amb-fillet` | Rounded over, in the part's own paint |
+| `amb-chamfer` | Cut flat, at an angle |
+| `amb-edge-satin` | Added to either: bare satin metal |
+| `amb-edge-cut` | Added to either: bright-cut metal, which catches the lamp sharply |
 
-- `--amb-edge-width` is how wide the edge is, in px.
+- `--amb-fillet-width` and `--amb-chamfer-width` are how wide the edge is, in px.
 - `--amb-edge-color` is the metal's colour.
-- `--amb-radius` must repeat the element's `border-radius` as a plain number, so
-  the edge follows the corner: `border-radius: 12px; --amb-radius: 12`.
 - `--amb-gap` puts a dark gap around a part that sits in an opening, like a key in
-  its frame.
-
-An edge uses the element's `::before`.
+  its frame, in px.
 
 ## Things that glow
 
 Add `amb-self-lit` to a lamp, a level or a lit label. It gives its own light, so
 the scene's fade doesn't change it.
-
-If a part with an edge holds something self-lit, wrap any loose text beside it in an
-element. Bare text would end up behind the part's face.
 
 ## Parts on something else
 
@@ -120,19 +117,18 @@ as they would be near the lamp, and there is no fade.
   Use `amb-scope`, or a raised plate.
 - **A scene clips what overflows it**, menus and tooltips included. Render those
   outside it.
-- The [older classes](./classes.md) (`ambient`, `amb-surface`, materials and the
-  rest) work inside a scene and take its light. Outside one they look as they
-  always have.
+- The same [classes](./classes.md) work outside a scene. Each part is then lit as it
+  would be near the lamp, with no fade.
 
 ## Where the numbers come from
 
-Each rule is fitted to Blender renders of plain shapes: raised discs from 1 to
-22 mm, openings, domes and edges, under three lamp distances, two directions and
-two paints. A script draws the same shapes with these classes and compares them.
+Each rule is fitted to Blender renders of plain shapes: raised discs from 2 to
+32 mm, floating plates, openings, domes and edges, under three lamp distances, two directions,
+three heights and two paints. A script draws the same shapes with these classes and compares them.
 The typical difference is about 1 level in 255 on dark paint and 1 to 3 on pale.
 
 It is weakest in a few places. Deep openings come out a little light in dark
 paint, and very tall parts cast slightly soft shadows. Brushed metal is off by
-20 to 30% when the lamp is at an angle to its grain, and glass has not been
+up to a quarter when the lamp is at an angle to its grain, and glass has not been
 fitted to scenes yet. The scripts are in
 [`ambient3d/v4`](https://github.com/kikkupico/ambientcss/tree/master/ambient3d/v4).

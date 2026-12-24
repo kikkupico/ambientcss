@@ -199,12 +199,79 @@ def lamp(distance):
     return dict(reach=mix(1.0, 2.6), size=(mix(1100, 520), mix(200, 430)))
 
 
-def studio(key=0.68, fill=0.20, turn=28.0, distance=1.0, tint=(1.0, 0.99, 0.975), strips=1.0):
+def overhead(distance, lean):
+    """The softbox lifted towards straight above the frame, on an arc about its
+    centre: `lean` 1 is where `lamp` has it, 0 is overhead, and a shadow is `lean`
+    times as long. Overhead no side is the lamp's, so the box becomes a square of
+    its own area and the strips, which stand on the lamp's axis, go out."""
+    reach, (a, b) = (lamp(distance)[k] for k in ("reach", "size"))
+    y, z = 390 * reach, 215 * reach - 40
+    side, up = math.sqrt(a * b), math.hypot(y, z) / math.hypot(lean * y / z, 1)
+    mix = lambda q: side + (q - side) * lean
+    return dict(loc=(0, up * lean * y / z, up + 40), target=(0, 60 / reach * lean, 40), size=(mix(a), mix(b)))
+
+
+CROWN = 6.0     # degrees a gloss part's face leans at its rim, whatever its size
+WINDOW = 65.0   # degrees the window stands round from the top, anticlockwise
+
+
+def lacquer(cx, cy, half, curve=(0, 0), rough=.05):
+    """A clear gloss over black, crowned: its normals lean CROWN degrees at `half`
+    mm from the centre, along each axis, while the part stays flat. `curve` is the
+    slope there of a dome (+), which adds to that, or of a dish (-), which takes
+    its place."""
+    m = finish("Lacquer", (0, 0, 0), 1, spec=0)
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value, b.inputs["Coat IOR"].default_value = 1, rough, 1.5
+    geo, off, up, unit = (nt.nodes.new(k) for k in ("ShaderNodeNewGeometry",) + ("ShaderNodeVectorMath",) * 3)
+    off.operation, up.operation, unit.operation = "MULTIPLY_ADD", "ADD", "NORMALIZE"
+    own = math.tan(math.radians(CROWN))
+    k, l = ((own + c if c >= 0 else min(c, -own)) / half for c in curve)
+    x, y = at(cx, cy)
+    off.inputs[1].default_value, off.inputs[2].default_value = (k, l, 0), (-x * k, -y * l, 0)
+    up.inputs[1].default_value = (0, 0, 1)
+    for a, z in ((geo.outputs["Position"], off), (off.outputs[0], up), (up.outputs[0], unit)):
+        nt.links.new(a, z.inputs[0])
+    nt.links.new(unit.outputs[0], b.inputs["Coat Normal"])
+    return m
+
+
+# The window gloss mirrors, across its width: how far out it is seen on a crowned face
+# (1 is the rim on the window's side) and how bright, 1 being a sheet of white paper there
+PANES = [(-.36, 0), (-.36, 1.05), (-.12, 1.05), (-.12, 0), (.04, 0), (.04, 2.7), (1.4, .4), (2.4, 0)]
+
+
+def window():
+    """What gloss mirrors: a softbox as product photographers hang it, lit from
+    behind so that it is hot at its near edge and fades outwards, with a bar across
+    it that leaves a thin strip. It is part of the room and stays put, wherever the
+    lamp goes. Only gloss sees it, so it lights nothing. A crowned face shows
+    2 * CROWN degrees of room each way, so its size doesn't matter, and the box is so
+    far off that every part sees it alike."""
+    z = 1e5
+    y = lambda q: math.tan(math.radians(2 * CROWN) * q) * z
+    last = PANES[-1][1]
+    for (a, p), (b, q) in zip(PANES, PANES[1:] + [(4, last)]):
+        n = max(1, round((b - a) / .05)) if p != q else 1
+        for i in range(n if b > a and p + q else 0):
+            u0, u1, e = a + (b - a) * i / n, a + (b - a) * (i + 1) / n, p + (q - p) * (i + .5) / n
+            me = bpy.data.meshes.new("Pane")
+            me.from_pydata([(-2e5, y(u0), z), (2e5, y(u0), z), (2e5, y(u1), z), (-2e5, y(u1), z)], [], [(0, 1, 2, 3)])
+            me.materials.append(ink("Pane", (1, 1, 1), e))
+            o = bpy.data.objects.new("Pane", me)
+            bpy.context.collection.objects.link(o)
+            o.rotation_euler = (0, 0, math.radians(WINDOW))
+            for ray in ("camera", "diffuse", "transmission", "volume_scatter", "shadow"):
+                setattr(o, f"visible_{ray}", False)
+
+
+def studio(key=0.68, fill=0.20, turn=28.0, distance=1.0, tint=(1.0, 0.99, 0.975), strips=1.0, lean=1.0):
     """The studio light: a softbox past the frame's lamp side (`distance`, see
     `lamp`), a strip beyond it and one opposite, which only edges notice, and
     the room. `turn` swings the lamps, degrees CCW from the top."""
-    reach, size = (lamp(distance)[k] for k in ("reach", "size"))
-    lamps = [area("Softbox", (0, 390 * reach, 215 * reach), (0, 60 / reach, 40), size, 3.1e6 * key * reach ** 2, tint),
+    reach, box, strips = lamp(distance)["reach"], overhead(distance, lean), strips * lean
+    lamps = [area("Softbox", box["loc"], box["target"], box["size"], 3.1e6 * key * reach ** 2, tint),
              area("TopStrip", (0, 900, 130), (0, 0, 45), (1600, 60), 0.45e6 * key * strips, tint),
              area("LowStrip", (0, -900, 95), (0, 0, 45), (1600, 50), 5.0e6 * key * strips, tint)]
     for o in lamps:
