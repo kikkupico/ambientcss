@@ -1354,17 +1354,17 @@
 /* Gives its own light: above the lamp's fade. */
 .amb-self-lit { position: relative; z-index: 10; }
 
-/* ---- The classes above, in a scene --------------------------------------- */
+/* ---- The classes above, in a scene or a scope --------------------------------------- */
 
 /* They work from two light levels, so a scene hands its contents the levels that
    give the same light on a face (.6396 and .5496, see --amb-exposure) and every
    finish and tone follows. :where keeps these as weak as what they replace. */
-:where(.amb-scene) > * {
+:where(.amb-scene) > *, :where(.amb-scope) > :where(:not(.amb-scene, .amb-scope)) {
   --amb-light-saturation: 0%;   /* it is in the paint, below */
   --amb-key-light-intensity: calc(var(--_amb-kd) / .6396);
   --amb-fill-light-intensity: calc(var(--_amb-fd) / .5496);
 }
-:where(.amb-scene) * {
+:where(.amb-scene, .amb-scope) * {
   --_paint: color-mix(in srgb-linear, var(--amb-albedo), color-mix(in srgb-linear, var(--amb-albedo), color(from var(--amb-albedo) srgb-linear
     calc(r * max(0, 1 + 2 * cos(var(--amb-light-hue) * 1deg)))
     calc(g * max(0, 1 + 2 * cos((var(--amb-light-hue) - 120) * 1deg)))
@@ -1376,7 +1376,7 @@
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_sheen)));
 }
 /* Print reads against the paint it is on, whatever the light. */
-:where(.amb-scene) * {
+:where(.amb-scene, .amb-scope) *, .ambient {
   --amb-label: oklch(from var(--amb-albedo) calc(.3 + .62 * max(0, min(1, (.6 - l) * 100))) .012 h);
 }
 :where(.amb-scene) .amb-led, :where(.amb-scene) .amb-self-lit { z-index: 10; }

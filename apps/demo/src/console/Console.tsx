@@ -46,7 +46,7 @@ export function Console({
 
   return (
     <AmbientPanel className="console">
-      <div className="console-screen ambient amb-surface" aria-hidden>
+      <div className="console-screen ambient amb-surface amb-mat-shiny" aria-hidden>
         <span className="console-readout amb-self-lit">Pattern {"ABCD"[Number(patch.bank) - 1]}</span>
         <span className="console-readout console-readout-right amb-self-lit">{patch.tempo}</span>
         {spectrum(patch, time, playhead !== null).map((level, i) => (

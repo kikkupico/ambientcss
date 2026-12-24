@@ -90,6 +90,17 @@ def label(t, z, material, fonts):
     o.location = (left - lo.x * o.scale.x, low - lo.y * o.scale.y, z + .06)
 
 
+def sheet(s, z):
+    """A gloss face on the floor of an opening. It curves alike both ways, as the CSS
+    has it: 6 degrees at the rim, measured across towards the window."""
+    a = math.radians(stage.WINDOW)
+    x, y = abs(math.sin(a)), abs(math.cos(a))
+    half = (s["w"] / 2 * x + s["h"] / 2 * y) / (x + y)
+    bm = bmesh.new()
+    skin(bm, [(rrect(box_of(s), s["radius"]), z + q, 0) for q in (-.2, .012)])
+    return mesh_object("Gloss", bm, [stage.lacquer(*s["at"], half, color=s["paint"])])
+
+
 def build(d):
     p = Paints()
     black = p.get(BLACK)
@@ -100,11 +111,13 @@ def build(d):
     metal = lambda s: p.get((.62, .63, .66), metal=True) if s["cut"] else p.get(s["paint"])
     top = DESK + device["height"]
     shell = body("Device", box_of(device), device["radius"], DESK, top, [p.get(device["paint"]), metal(device), black], device["edge"], rim=1)
-    cuts = Cuts(shell, top)
+    cuts, glossy = Cuts(shell, top), []
     for s in parts:
         z = DESK + s["z"]
         if s["kind"] == "sunk":
             cuts.add(box_of(s), s["radius"], -s["height"], lining=2)
+            if s["shiny"]:
+                glossy.append(sheet(s, top + s["height"]))
             continue
         floor = z - .5
         if s["gap"]:
@@ -114,6 +127,8 @@ def build(d):
         round_ = abs(s["w"] - s["h"]) < .1 and s["radius"] >= s["w"] / 2 - .1
         body("Cap", box_of(s), s["radius"] if not round_ else s["w"], floor, z + s["height"], [p.get(s["paint"]), metal(s)], s["edge"], dish=s["sink"], rim=1)
     cuts.apply()
+    if glossy:
+        stage.window(d["theme"]["keyLight"], glossy)
 
     for m in d["marks"]:
         z = DESK + m["z"]
