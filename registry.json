@@ -1,0 +1,138 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "ambientcss",
+  "homepage": "https://ambientcss.com",
+  "items": [
+    {
+      "name": "ambient",
+      "type": "registry:item",
+      "title": "Ambient CSS",
+      "description": "One lamp for the whole app: the stylesheet, a light and dark setup, and nothing else.",
+      "dependencies": [
+        "@ambientcss/css"
+      ],
+      "css": {
+        "@import \"@ambientcss/css/ambient.css\" layer(components)": {},
+        ":root": {
+          "--amb-albedo": "#e6e8ec",
+          "--amb-light-x": "-0.4",
+          "--amb-light-y": "-1",
+          "--amb-light-distance": "1",
+          "--amb-key-light-intensity": "0.9",
+          "--amb-fill-light-intensity": "0.85",
+          "--amb-light-saturation": "0%"
+        },
+        ".dark": {
+          "--amb-albedo": "#33363d",
+          "--amb-key-light-intensity": "0.8",
+          "--amb-fill-light-intensity": "0.4"
+        }
+      },
+      "docs": "Put class=\"amb-scope\" on <body> and class=\"amb-scene\" on the page's main container. To light your components: npx skills add kikkupico/ambientcss"
+    },
+    {
+      "name": "receiver-kit",
+      "type": "registry:component",
+      "title": "Receiver kit",
+      "description": "A 1970s hi-fi: spun aluminium, engraved scales, bat toggles and pilot lamps.",
+      "dependencies": [
+        "@ambientcss/css",
+        "@ambientcss/components"
+      ],
+      "registryDependencies": [
+        "kikkupico/ambientcss/ambient"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/static/kits/receiver-kit.tsx",
+          "type": "registry:component",
+          "target": "@components/receiver-kit.tsx"
+        },
+        {
+          "path": "apps/docs/static/kits/receiver-kit.css",
+          "type": "registry:file",
+          "target": "@components/receiver-kit.css"
+        }
+      ],
+      "docs": "Import \"@ambientcss/components/styles.css\", then wrap your controls: <AmbientKitProvider kit={receiverKit}>. Controls: https://kikkupico.github.io/ambientcss/ambient-components/kits/"
+    },
+    {
+      "name": "halo-kit",
+      "type": "registry:component",
+      "title": "Halo kit",
+      "description": "A stage controller: black rubber and gloss, with LEDs that show every value.",
+      "dependencies": [
+        "@ambientcss/css",
+        "@ambientcss/components"
+      ],
+      "registryDependencies": [
+        "kikkupico/ambientcss/ambient"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/static/kits/halo-kit.tsx",
+          "type": "registry:component",
+          "target": "@components/halo-kit.tsx"
+        },
+        {
+          "path": "apps/docs/static/kits/halo-kit.css",
+          "type": "registry:file",
+          "target": "@components/halo-kit.css"
+        }
+      ],
+      "docs": "Import \"@ambientcss/components/styles.css\", then wrap your controls: <AmbientKitProvider kit={haloKit}>. Controls: https://kikkupico.github.io/ambientcss/ambient-components/kits/"
+    },
+    {
+      "name": "arcade-kit",
+      "type": "registry:component",
+      "title": "Arcade kit",
+      "description": "An arcade cabinet's control panel: glossy domed buttons, a steel spinner, a ball-top lever and lit keys.",
+      "dependencies": [
+        "@ambientcss/css",
+        "@ambientcss/components"
+      ],
+      "registryDependencies": [
+        "kikkupico/ambientcss/ambient"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/static/kits/arcade-kit.tsx",
+          "type": "registry:component",
+          "target": "@components/arcade-kit.tsx"
+        },
+        {
+          "path": "apps/docs/static/kits/arcade-kit.css",
+          "type": "registry:file",
+          "target": "@components/arcade-kit.css"
+        }
+      ],
+      "docs": "Import \"@ambientcss/components/styles.css\", then wrap your controls: <AmbientKitProvider kit={arcadeKit}>. Controls: https://kikkupico.github.io/ambientcss/ambient-components/kits/"
+    },
+    {
+      "name": "line-kit",
+      "type": "registry:component",
+      "title": "Line kit",
+      "description": "Outlines only: a short kit to start your own from.",
+      "dependencies": [
+        "@ambientcss/css",
+        "@ambientcss/components"
+      ],
+      "registryDependencies": [
+        "kikkupico/ambientcss/ambient"
+      ],
+      "files": [
+        {
+          "path": "apps/docs/static/kits/line-kit.tsx",
+          "type": "registry:component",
+          "target": "@components/line-kit.tsx"
+        },
+        {
+          "path": "apps/docs/static/kits/line-kit.css",
+          "type": "registry:file",
+          "target": "@components/line-kit.css"
+        }
+      ],
+      "docs": "Import \"@ambientcss/components/styles.css\", then wrap your controls: <AmbientKitProvider kit={lineKit}>. Controls: https://kikkupico.github.io/ambientcss/ambient-components/kits/"
+    }
+  ]
+}

@@ -2,6 +2,8 @@ node_modules
 .pnpm-store
 
 packages/*/dist
+# copied from /skills by each package's build
+packages/*/skills
 
 .DS_Store
 .env

@@ -1,16 +1,29 @@
 {
   "name": "@ambientcss/components",
   "version": "4.2.1",
-  "description": "React skeuomorphic components powered by Ambient CSS",
+  "description": "React knobs, faders, sliders, switches and buttons that look like real hardware, with kits to restyle them: arcade, hi-fi, stage controller. Accessible, lit by Ambient CSS.",
   "keywords": [
     "react",
+    "react-component",
     "components",
-    "css",
-    "lighting",
-    "skeuomorphic",
-    "hardware-ui",
     "knob",
-    "design-system"
+    "rotary-knob",
+    "dial",
+    "fader",
+    "slider",
+    "switch",
+    "toggle",
+    "audio",
+    "audio-ui",
+    "synth",
+    "web-audio",
+    "skeuomorphic",
+    "retro",
+    "arcade",
+    "hardware-ui",
+    "design-system",
+    "shadcn",
+    "agent-skills"
   ],
   "license": "MIT",
   "repository": {
@@ -18,7 +31,7 @@
     "url": "git+https://github.com/kikkupico/ambientcss.git",
     "directory": "packages/ambient-components"
   },
-  "homepage": "https://kikkupico.github.io/ambientcss/",
+  "homepage": "https://ambientcss.com",
   "bugs": {
     "url": "https://github.com/kikkupico/ambientcss/issues"
   },
@@ -57,11 +70,12 @@
   "files": [
     "dist",
     "src",
+    "skills",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "tsup && node ../../scripts/build-css.mjs src/styles.css dist/styles.css && node ../../scripts/build-css.mjs src/field.css dist/field.css",
+    "build": "tsup && node ../../scripts/build-css.mjs src/styles.css dist/styles.css && node ../../scripts/build-css.mjs src/field.css dist/field.css && node ../../scripts/copy-skill.mjs ambient-kits",
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

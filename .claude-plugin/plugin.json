@@ -1,0 +1,12 @@
+{
+  "name": "ambientcss",
+  "description": "Physically based light for your UI: one lamp, real heights, and control kits that look like hardware.",
+  "author": {
+    "name": "kikkupico",
+    "url": "https://github.com/kikkupico"
+  },
+  "homepage": "https://ambientcss.com",
+  "repository": "https://github.com/kikkupico/ambientcss",
+  "license": "MIT",
+  "skills": "./skills/"
+}
