@@ -9,9 +9,8 @@
   height: 404px;
   padding: 0;
   border-radius: 22px;
-  --amb-radius: 22;
-  --amb-height: 16;
-  --amb-edge-width: 1.4;
+  --amb-thickness: 16;
+  --amb-fillet-width: 1.4;
   --amb-albedo: var(--console-paint);
   color: var(--amb-label);
   font-size: 9px;
@@ -35,7 +34,7 @@
   height: 104px;
   border-radius: 10px;
   overflow: hidden;
-  --amb-depth: 3;
+  --amb-thickness: -3;
   --amb-bounce: 0;
   --amb-albedo: color(srgb-linear 0.004 0.0043 0.0055);
 }
@@ -83,12 +82,11 @@
   width: 140px;
   height: 140px;
   border-radius: 50%;
-  --amb-radius: 70;
-  --amb-height: 5;
+  --amb-thickness: 5;
   --amb-curve: 0.12;
 }
 .console-cutoff.console-cutoff { position: absolute; left: 39px; top: 35px; --ambx-size: 106px; }
-.console-cutoff.console-cutoff .amb-plugin-cap { --amb-height: 20; --amb-edge-width: 1.4; --amb-curve: 0.12; }
+.console-cutoff.console-cutoff .amb-plugin-cap { --amb-thickness: 20; --amb-fillet-width: 1.4; --amb-curve: 0.12; }
 /* The pointer is a light: over the scene's fade. */
 .console-cutoff .ambx-frame-actuator { z-index: 10; }
 .console-cutoff .amb-plugin-pointer { background: var(--ambx-accent); top: 9%; height: 26%; }
@@ -114,7 +112,7 @@
   justify-content: space-between;
   align-items: flex-start;
 }
-.console-play.console-play .amb-plugin-cap { --amb-albedo: var(--console-signal); --amb-height: 4; color: var(--amb-label); }
+.console-play.console-play .amb-plugin-cap { --amb-albedo: var(--console-signal); --amb-thickness: 4; color: var(--amb-label); }
 .console-play .amb-plugin-text { display: grid; }
 
 .console-steps {

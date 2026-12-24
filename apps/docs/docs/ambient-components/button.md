@@ -97,7 +97,7 @@ yours, give the mechanism your own cap — see
 | Element | Classes |
 | --- | --- |
 | root | `ambx-control ambx-press ambx-press-md amb-plugin-button amb-plugin-button-pill` |
-| cap | `amb-plugin-cap amb-raised amb-edge-cut` |
+| cap | `amb-plugin-cap ambient amb-surface amb-fillet amb-edge-cut` |
 | label | `amb-plugin-text` |
 
 `ambx-press-md` follows `size`, and `amb-plugin-button-pill` follows `shape`. If you

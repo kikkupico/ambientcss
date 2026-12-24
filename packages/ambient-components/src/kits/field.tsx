@@ -20,8 +20,8 @@ function rotary(look: KitLook): KitDress {
         base: <FieldCap color="panel" className="amb-field-tube amb-tall" material={material(look)} />,
         actuator: (
           <FieldTurn color={c}>
-            <span className="amb-field-bore amb-sunk" />
-            <span className="amb-field-slit amb-sunk" />
+            <span className="amb-field-bore ambient amb-surface" />
+            <span className="amb-field-slit ambient amb-surface" />
           </FieldTurn>
         )
       }
@@ -36,12 +36,12 @@ function rotary(look: KitLook): KitDress {
         base: (
           <>
             <FieldCap color={c} className="amb-field-body amb-tall" />
-            <FieldCap color={c} className="amb-field-top amb-dish" material={material(look)} />
+            <FieldCap color={c} className="amb-field-top amb-surface-concave" material={material(look)} />
           </>
         ),
         actuator: (
           <FieldTurn color={c}>
-            <span className="amb-field-dimple amb-sunk" />
+            <span className="amb-field-dimple ambient amb-surface" />
           </FieldTurn>
         )
       }
@@ -52,13 +52,13 @@ function rotary(look: KitLook): KitDress {
     parts: {
       /* Round parts stay put and only the pointer turns: light that turned with
          them would be wrong. */
-      base: <FieldCap color={c} className="amb-field-skirt amb-dish" />,
+      base: <FieldCap color={c} className="amb-field-skirt amb-surface-concave" />,
       actuator: (
         <FieldTurn color={c}>
-          <span className="amb-field-pointer amb-raised amb-edge" />
+          <span className="amb-field-pointer ambient amb-surface amb-fillet" />
         </FieldTurn>
       ),
-      fixture: <FieldCap color={c} className="amb-field-stem amb-dish amb-tall" material={material(look)} />
+      fixture: <FieldCap color={c} className="amb-field-stem amb-surface-concave amb-tall" material={material(look)} />
     }
   };
 }
@@ -68,8 +68,8 @@ function travel(look: KitLook): KitDress {
     className: "amb-field-travel",
     parts: {
       panel: <span className="amb-field-index" />,
-      base: <span className="amb-field-slot amb-sunk" />,
-      actuator: <FieldCap color={color(look, "grey")} className="amb-field-thumb amb-dish amb-tall" material={material(look)} />
+      base: <span className="amb-field-slot ambient amb-surface" />,
+      actuator: <FieldCap color={color(look, "grey")} className="amb-field-thumb amb-surface-concave amb-tall" material={material(look)} />
     }
   };
 }
@@ -77,12 +77,12 @@ function travel(look: KitLook): KitDress {
 function press(look: KitLook): KitDress {
   const round = look.shape === "round";
   return {
-    className: cn("amb-field-button amb-field-opening amb-sunk", `amb-field-button-${(look.shape as string | undefined) ?? "pill"}`),
+    className: cn("amb-field-button amb-field-opening ambient amb-surface", `amb-field-button-${(look.shape as string | undefined) ?? "pill"}`),
     parts: {
       actuator: (
         <FieldCap
           color={color(look, round ? "panel" : "black")}
-          className={cn("amb-field-key", round && "amb-dish")}
+          className={cn("amb-field-key", round && "amb-surface-concave")}
           material={material(look)}
         >
           <span className="amb-field-text">{look.children as React.ReactNode}</span>
@@ -96,7 +96,7 @@ function latch(look: KitLook): KitDress {
   return {
     className: "amb-field-switch",
     parts: {
-      base: <span className="amb-field-trough amb-sunk" />,
+      base: <span className="amb-field-trough ambient amb-surface" />,
       actuator: <FieldCap color={color(look, "white")} className="amb-field-sled" />
     }
   };

@@ -55,6 +55,16 @@ def tall(m):
         body("Round", disc(x, y, d / 2), d, TOP - 1, TOP + h, [m], 1.2)
 
 
+# Floating (--amb-elevation): centre x, y, size, thickness, underside
+FLOATS = [(80, 80, 60, 4.5, 8), (230, 80, 60, 4.5, 16), (400, 80, 60, 4.5, 24), (530, 80, 60, 1, 8),
+          (100, 270, 110, 4.5, 8), (290, 270, 110, 4.5, 24), (480, 270, 110, 1, 16)]
+
+
+def floats(m):
+    for x, y, d, t, up in FLOATS:
+        body("Sheet", (x - d / 2, y - d / 2, x + d / 2, y + d / 2), 8, TOP + up, TOP + up + t, [m], .4)
+
+
 # Openings: centre x, y, width, height, corner radius, depth, lip, cap (gap, proud) or None
 OPENINGS = [(60, 60, 60, 60, 4, 3, 0, None), (150, 60, 60, 60, 4, 8, 0, None), (240, 60, 60, 60, 4, 20, 0, None),
             (330, 60, 60, 60, 30, 8, 0, None), (420, 60, 60, 60, 4, 8, 1.2, None), (520, 60, 14, 80, 7, 14, 1, None),

@@ -19,12 +19,17 @@ const css = await readFile(
   "utf8",
 );
 
+// The rig counts height in steps, and a recess as its own class.
+const PX = { thickness: 4.5, elevation: 8, fillet_width: 2 };
+const classesOf = (spec) =>
+  spec.css.classes.flatMap((c) => (c === "amb-groove" ? ["ambient", "amb-surface"] : [c])).join(" ");
+
 // python-spelled amb overrides -> inline --amb-* declarations
-function inlineVars(amb) {
+function inlineVars(amb, recess = false) {
   const skip = new Set(["mat", "emit", "surface", "albedo"]); // class-level, not vars
   return Object.entries(amb)
     .filter(([k]) => !skip.has(k))
-    .map(([k, v]) => `--amb-${k.replaceAll("_", "-")}: ${v};`)
+    .map(([k, v]) => `--amb-${k.replaceAll("_", "-")}: ${k in PX ? v * PX[k] * (recess && k === "thickness" ? -1 : 1) : v};`)
     .join(" ");
 }
 
@@ -79,7 +84,7 @@ for (const { rel, amb, spec } of jobs()) {
          own var defaults (edge classes default a thickness), and the
          harness gates the formulas at the *rendered* parameters, which
          must win over those defaults -->
-    <div id="subject" class="${spec.css.classes.join(" ")}" style="${inlineVars(amb)} ${spec.css.style ?? ""}"></div>
+    <div id="subject" class="${classesOf(spec)}" style="${inlineVars(amb, spec.css.classes.includes("amb-groove"))} ${spec.css.style ?? ""}"></div>
   </body></html>`;
   await page.setContent(html, { waitUntil: "load" });
   const out = path.join(here, "out", rel);

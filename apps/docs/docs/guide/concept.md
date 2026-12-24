@@ -65,9 +65,9 @@ Both come from the same classes. Only `--amb-light-distance` changes.
 
 | Question | Classes |
 | --- | --- |
-| Does it stand up or go in? | `amb-raised`, `amb-sunk` |
-| Is its face curved? | `amb-dome`, `amb-dish` |
-| What is its edge like? | `amb-edge`, `amb-edge-satin`, `amb-edge-cut` |
+| Does it stand up or go in? | `ambient` with `--amb-thickness`: positive or negative |
+| Is its face curved? | `amb-surface-convex`, `amb-surface-concave` |
+| What is its edge like? | `amb-chamfer` or `amb-fillet`, plus `amb-edge-satin` or `amb-edge-cut` for bare metal |
 | What is it made of? | `--amb-albedo`, or a [material](/ambient-css/classes#materials) |
 
 You say how high a part is, and the shadow follows: its length from the height, its
@@ -76,16 +76,16 @@ it in.
 
 ### Without a scene
 
-The older classes also work on their own, each element lit as if it were alone:
+The same classes work on their own, each element lit as if it were alone:
 
 ```
 ┌─────────────┬───────────────────────────────────┐
 │ Structure   │ ambient                           │
 │ Surface     │ amb-surface / -concave / -convex  │
 │ Edge        │ amb-chamfer / amb-fillet          │
-│ Depth       │ amb-elevation-0 … amb-elevation-3 │
+│ Depth       │ --amb-thickness, --amb-elevation  │
 └─────────────┴───────────────────────────────────┘
 ```
 
-They read the same light variables, and inside a scene they take its light. See
+They read the same light variables. See
 [Classes](/ambient-css/classes).

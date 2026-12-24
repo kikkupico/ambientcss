@@ -8,6 +8,7 @@ import { mountTraced } from "../src/index";
 const q = new URLSearchParams(location.search);
 const root = document.getElementById("root")!;
 const plate = document.getElementById("plate")!;
+if (!q.has("bare")) root.dataset.ambtRig = "";
 plate.className = q.get("class") ?? "";
 plate.style.cssText += q.get("style") ?? "";
 root.style.cssText += q.get("scene") ?? "";

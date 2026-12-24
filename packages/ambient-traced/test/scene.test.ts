@@ -4,12 +4,12 @@ import { exposureOf, splitColor, stack } from "../src/scene";
 import { FLAG, LIGHT_FLOATS } from "../src/shaders";
 import { studioLight } from "../src/studio";
 
-type Args = { box: [number, number, number, number]; thickness?: number; elevation?: number; ambient?: boolean; groove?: boolean; alpha?: number; knurl?: number; parent?: object };
+type Args = { box: [number, number, number, number]; thickness?: number; elevation?: number; alpha?: number; knurl?: number };
 
-const item = ({ box: [l, t, r, b], thickness = 0, elevation = 0, ambient = false, groove = false, alpha = 1, knurl = 0, parent }: Args) =>
+const item = ({ box: [l, t, r, b], thickness = 0, elevation = 0, alpha = 1, knurl = 0 }: Args) =>
   ({
-    el: { contains: (o: { parent?: object }) => o?.parent !== undefined, parent },
-    look: { thickness, elevation, ambient, groove, glass: false, alpha, knurl, color: [0.5, 0.5, 0.5] },
+    el: {},
+    look: { part: thickness < 0 ? "sunk" : thickness > 0 || elevation > 0 ? "raised" : null, thickness, elevation, glass: false, alpha, knurl, color: [0.5, 0.5, 0.5] },
     box: { l, t, r, b },
     layer: 0, zb: 0, zt: 0, flags: 0, wall: [0, 0, 0], support: 0
   }) as unknown as Parameters<typeof stack>[0][number];
@@ -45,44 +45,29 @@ describe("splitColor", () => {
 
 describe("stack", () => {
   it("floats by elevation and stands by thickness", () => {
-    const [, panel] = stack([page(), item({ box: [0, 0, 100, 100], ambient: true, thickness: 1, elevation: 2 })]);
+    const [, panel] = stack([page(), item({ box: [0, 0, 100, 100], thickness: 4.5, elevation: 16 })]);
     expect([panel!.zb, panel!.zt]).toEqual([16, 20.5]);
   });
-  it("seats a cap on its well's floor", () => {
-    const s = stack([page(), item({ box: [0, 0, 50, 50], groove: true, thickness: 0.27 }), item({ box: [2, 2, 48, 48], ambient: true, thickness: 1 })]);
-    expect(s[1]!.flags & FLAG.groove).toBeTruthy();
-    expect(s[2]!.zb).toBeCloseTo(-1.215);
-  });
   it("carries a thumb wider than its track on the panel, not in the slot", () => {
-    const s = stack([page(), item({ box: [10, 0, 18, 100], groove: true, thickness: 1 }), item({ box: [2, 40, 26, 76], ambient: true, thickness: 1 })]);
+    const s = stack([page(), item({ box: [10, 0, 18, 100], thickness: -4.5 }), item({ box: [2, 40, 26, 76], thickness: 4.5 })]);
     expect(s[2]!.zb).toBe(0);
   });
   it("does not let printed ink rest on the knurl ring around a cap", () => {
     const s = stack([
       page(),
-      item({ box: [5, 5, 95, 95], ambient: true, thickness: 2 }),
+      item({ box: [5, 5, 95, 95], thickness: 9 }),
       item({ box: [0, 0, 100, 100], knurl: 48 }),
       item({ box: [45, 12, 55, 22] })
     ]);
     expect(s[3]!.zb).toBe(9);
   });
-  it("treats a finish covering its own cap as the same slab", () => {
-    const s = stack([page(), item({ box: [0, 0, 40, 40], ambient: true, thickness: 1 }), item({ box: [0, 0, 40, 40], ambient: true, thickness: 1, parent: {} })]);
-    // The mock's contains() inspects the child element it is handed.
-    expect(s[2]!.zt).toBe(4.5);
-    expect(s[1]!.flags & FLAG.unseen).toBeTruthy();
-  });
-  const part = (kind: "raised" | "sunk", rise: number, box: [number, number, number, number], el: object | null = {}) => {
-    const it = item({ box });
-    return Object.assign(it, { el, look: { ...it.look, part: kind, rise } });
-  };
   it("measures a cap in an opening from the panel, and stands it on the floor", () => {
-    const s = stack([page(), part("raised", 16, [0, 0, 200, 200]), part("sunk", 9, [20, 20, 80, 60]), part("raised", 2.5, [22, 22, 40, 58])]);
+    const s = stack([page(), item({ box: [0, 0, 200, 200], thickness: 16 }), item({ box: [20, 20, 80, 60], thickness: -9 }), item({ box: [22, 22, 40, 58], thickness: 2.5 })]);
     expect([s[2]!.zb, s[2]!.zt]).toEqual([16, 7]);
     expect([s[3]!.zb, s[3]!.zt]).toEqual([7, 18.5]);
   });
   it("does not dig a second gap in an opening", () => {
-    const s = stack([page(), part("sunk", 9, [0, 0, 80, 40]), part("sunk", 9, [10, 5, 40, 35], null)]);
+    const s = stack([page(), item({ box: [0, 0, 80, 40], thickness: -9 }), { ...item({ box: [10, 5, 40, 35], thickness: -9 }), el: null }]);
     expect(s[2]!.flags & FLAG.unseen).toBeTruthy();
   });
 });

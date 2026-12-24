@@ -35,7 +35,7 @@ if (await traced.prepare()) traced.enable(); // false: no WebGPU
 
 - Inside `.amb-scene`, the lamps of the v4 Blender studio themselves: the softbox and
   two strips that `.amb-scene` is fitted to, at the scene's own size. Parts
-  (`.amb-raised`, `.amb-sunk`, `.amb-dish`, edges, gaps) are solids of the height they say
+  (`.ambient`: thickness, elevation, curves, edges, gaps) are solids of the height they say
 - Soft shadows from those lamps, or the older rig's outside a scene, cast onto whatever
   is really there, including other controls and groove floors
 - One bounce of indirect light, so colour bleeds between neighbours

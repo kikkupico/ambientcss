@@ -65,14 +65,16 @@ def jobs():
 def css(a, spec, geo):
     w, h = geo["size"]
     dome = spec["builder"] == "cap"
-    cls = ["amb-groove"] if spec["builder"] == "groove" else ["ambient", "amb-surface"]
+    groove = spec["builder"] == "groove"
+    cls = ["ambient", "amb-surface"]
     if a["surface"] != "flat":
         cls.append(f"amb-surface-{a['surface']}")
     cls += [CLS[a["mat"]], "amb-chamfer" if a["chamfer"] else "", "amb-fillet" if a["fillet"] else ""]
-    t = 0 if dome else a["thickness"]
+    # The rig counts in steps: 4.5 mm thick, 8 up, and 1 of chamfer or 2 of fillet
+    t = 0 if dome else a["thickness"] * (-4.5 if groove else 4.5)
     style = (f"left:{128 - w / 2}px;top:{128 - h / 2}px;width:{w}px;height:{h}px;"
-             f"--amb-thickness:{t};--amb-elevation:{a['elevation']};"
-             f"--amb-chamfer-width:{a['chamfer_width']};--amb-fillet-width:{a['fillet_width']};")
+             f"--amb-thickness:{t};--amb-elevation:{a['elevation'] * 8};"
+             f"--amb-chamfer-width:{min(a['chamfer_width'], a['thickness'])};--amb-fillet-width:{min(a['fillet_width'], a['thickness']) * 2};")
     if a["albedo"] is not None:
         style += "--amb-albedo:color(srgb-linear {0} {0} {0});".format(a["albedo"])
     if dome:

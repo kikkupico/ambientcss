@@ -56,8 +56,8 @@ separate dark theme. Try `#dfe1e6` for a pale panel.
 
 ```html
 <div class="amb-scene" style="padding: 40px; --amb-albedo: #3f434f; --amb-light-distance: 0">
-  <button class="amb-raised amb-edge-cut"
-          style="--amb-height: 6; --amb-radius: 10; border: 0; border-radius: 10px; padding: 12px 20px; color: var(--amb-label)">
+  <button class="ambient amb-surface amb-fillet amb-edge-cut"
+          style="--amb-thickness: 6; border: 0; border-radius: 10px; padding: 12px 20px; color: var(--amb-label)">
     Play
   </button>
 </div>

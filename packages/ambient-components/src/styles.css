@@ -517,17 +517,17 @@
   display: grid;
   place-items: center;
   border-radius: 9999px;
-  --amb-radius: 999;
-  --amb-edge-width: .9;
+  --amb-fillet-width: .9;
   color: var(--amb-label);
 }
 /* A finish other than paint is a face of its own, inside the cut edge. */
 .amb-plugin-finish {
   position: absolute;
-  inset: calc(var(--amb-edge-width) * 1px);
+  inset: calc(var(--amb-fillet-width) * 1px);
   border-radius: inherit;
   z-index: -1;
 }
+:where(:has(> .amb-plugin-finish)) { isolation: isolate; }
 /* What an opening shows is too deep to be lit. */
 .amb-plugin-well {
   position: absolute;
@@ -535,7 +535,7 @@
   overflow: hidden;
   border-radius: 9999px;
   --amb-albedo: color(srgb-linear .004 .0043 .0055);
-  --amb-depth: 9;
+  --amb-thickness: -9;
   --amb-bounce: 0;
 }
 .amb-plugin-text,
@@ -547,9 +547,9 @@
 }
 
 /* Knob */
-.amb-plugin-knob .amb-plugin-cap { --amb-height: 13; --amb-curve: .1; --amb-edge-width: 1.1; }
-.ambx-rotary-sm.amb-plugin-knob .amb-plugin-cap { --amb-height: 10; }
-.ambx-rotary-lg.amb-plugin-knob .amb-plugin-cap { --amb-height: 16; }
+.amb-plugin-knob .amb-plugin-cap { --amb-thickness: 13; --amb-curve: .1; --amb-fillet-width: 1.1; }
+.ambx-rotary-sm.amb-plugin-knob .amb-plugin-cap { --amb-thickness: 10; }
+.ambx-rotary-lg.amb-plugin-knob .amb-plugin-cap { --amb-thickness: 16; }
 .amb-plugin-knob { color: var(--amb-label); border-radius: 50%; }
 .amb-plugin-pointer {
   position: absolute;
@@ -585,7 +585,7 @@
   --ambx-travel-thumb-w: calc(var(--ambx-size) * .85);
   --ambx-travel-thumb-h: calc(var(--ambx-size) * 1.2);
 }
-.amb-plugin-thumb { --amb-height: 8; --amb-bounce: 0; --amb-radius: 5; border-radius: 5px; }
+.amb-plugin-thumb { --amb-thickness: 8; --amb-bounce: 0; border-radius: 5px; }
 .amb-plugin-thumb::after {
   content: "";
   position: absolute;
@@ -618,7 +618,7 @@
   padding: 0 calc(var(--ambx-button-cap-pad-x));
   margin: calc(var(--ambx-button-cap-pad-y) * -1 - 2px) calc(var(--ambx-button-cap-pad-x) * -1 - 4px);
   height: calc(100% + var(--ambx-button-cap-pad-y) * 2 + 4px);
-  --amb-height: 2.5;
+  --amb-thickness: 2.5;
   --amb-gap: 2;
 }
 .amb-plugin-button-round, .amb-plugin-button-square {
@@ -630,12 +630,12 @@
 .ambx-press-sm:is(.amb-plugin-button-round, .amb-plugin-button-square) { --ambx-button-size: calc(var(--ambx-grid) * 9); }
 .ambx-press-lg:is(.amb-plugin-button-round, .amb-plugin-button-square) { --ambx-button-size: calc(var(--ambx-grid) * 13); }
 :is(.amb-plugin-button-round, .amb-plugin-button-square) .amb-plugin-cap { margin: 2px; padding: 0; height: auto; }
-.amb-plugin-button-square, .amb-plugin-button-square .amb-plugin-cap { border-radius: 9px; --amb-radius: 9; }
-.amb-plugin-button:active:not(:disabled) .amb-plugin-cap { --amb-height: .6; color: var(--ambx-accent); }
+.amb-plugin-button-square, .amb-plugin-button-square .amb-plugin-cap { border-radius: 9px; }
+.amb-plugin-button:active:not(:disabled) .amb-plugin-cap { --amb-thickness: .6; color: var(--ambx-accent); }
 
 /* Switch */
 .amb-plugin-switch { border-radius: 9999px; }
-.amb-plugin-switch .amb-plugin-cap { --amb-height: 4; --amb-bounce: 0; }
+.amb-plugin-switch .amb-plugin-cap { --amb-thickness: 4; --amb-bounce: 0; }
 .amb-plugin-switch-light {
   position: absolute;
   top: calc(50% - 1px);
@@ -656,13 +656,12 @@
   border-radius: 9px;
 }
 /* The tray is dark, but the keys in it are the panel's paint. */
-.amb-plugin-tray { --amb-depth: 9; --amb-bounce: 0; background: color(srgb-linear .003 .003 .004); }
+.amb-plugin-tray { --amb-thickness: -9; --amb-bounce: 0; background: color(srgb-linear .003 .003 .004); }
 .ambx-bank-horizontal.amb-plugin-bank { flex-direction: row; }
 .amb-plugin-bank .ambx-key { min-height: var(--ambx-select-size); }
 .amb-plugin-key {
   border-radius: 7px;
-  --amb-radius: 7;
-  --amb-height: 2.5;
+  --amb-thickness: 2.5;
   font-size: calc(var(--ambx-select-label-size) * .85);
   color: color-mix(in oklab, var(--amb-label), var(--amb-albedo) 35%);
 }
@@ -676,10 +675,10 @@
   background: var(--amb-led-color, var(--ambx-accent));
   opacity: 0;
 }
-.ambx-key[data-on] .amb-plugin-key { --amb-height: 1; color: var(--amb-label); }
+.ambx-key[data-on] .amb-plugin-key { --amb-thickness: 1; color: var(--amb-label); }
 .ambx-key[data-on] .amb-plugin-key-light { opacity: 1; }
 :is(.amb-plugin-button, .amb-plugin-bank .ambx-key):disabled { cursor: not-allowed; opacity: .45; }
 .amb-plugin-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 7px; }
 
 /* A module: a plate with the same edge, and the ground of what stands on it. */
-.amb-plugin-panel { --amb-height: 4; --amb-radius: 16; --amb-edge-width: 1; --amb-ground: var(--_paint); }
+.amb-plugin-panel { --amb-thickness: 4; --amb-fillet-width: 1; --amb-ground: var(--_paint); }

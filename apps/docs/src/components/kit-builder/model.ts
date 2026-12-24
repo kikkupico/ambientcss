@@ -66,10 +66,8 @@ export type ShapeRadius = "circle" | "pill" | "sharp" | "soft" | "inherit";
 
 /** The three structures an element can have, and they do not combine.
  *
- *  `.ambient` composites the whole lighting model into `box-shadow`, and
- *  `.amb-groove` paints its recess into that same property — an element
- *  wearing both is one silently overwriting the other. A groove is negative
- *  space; a body is material. Nothing is both. */
+ *  Both lit ones are `.ambient`: a body has a positive `--amb-thickness`, a
+ *  groove a negative one. */
 export type ShapeStructure = "plain" | "body" | "groove";
 
 export type ShapeSurface = "none" | "flat" | "concave" | "convex";
@@ -116,7 +114,8 @@ export type ShapePaint = {
   structure: ShapeStructure;
   surface: ShapeSurface;
   edge: ShapeEdge;
-  /** `null` leaves whatever the structure and edge classes default to. */
+  /** Px. `null` leaves whatever the structure and edge classes default to;
+   *  a groove's is its depth. */
   thickness: number | null;
   elevation: number | null;
   material: MaterialChoice;

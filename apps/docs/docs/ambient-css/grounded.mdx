@@ -16,8 +16,8 @@ each effect is verified against; the left side is the live CSS running in
 your browser right now. A comparison harness measures both sides with the
 same extractors and gates every release.
 
-This page covers the classes that light one element at a time. For the fit behind
-`amb-scene`, see [Scenes](./scene.mdx#where-the-numbers-come-from).
+This page covers the light on a flat face and the materials. For the shadows, edges
+and curves of parts, see [Scenes](./scene.mdx#where-the-numbers-come-from).
 
 The fitted models, residuals and R² values live in
 [`ambient3d/derived/notes/`](https://github.com/kikkupico/ambientcss/tree/master/ambient3d/derived/notes)
@@ -34,66 +34,6 @@ lightness. That is why there is one surface class and a `--amb-albedo`
 variable rather than a class per tone.
 
 <RenderComparison slug="surface" classes="amb-surface" />
-
-## Chamfer
-
-`.amb-chamfer` — both band alphas are affine: a 45° face keeps a residual
-band even when key equals fill. Edge treatments imply thickness (material
-to cut into).
-
-<RenderComparison slug="chamfer" classes="ambient amb-chamfer amb-surface" />
-
-## Fillet
-
-`.amb-fillet` — the round-over concentrates its highlight at 1.5px per
-width unit, softer than the chamfer.
-
-<RenderComparison slug="fillet" classes="ambient amb-fillet amb-surface" />
-
-## Elevation
-
-`.amb-elevation-1` on a paper-thin sheet — at rest the sheet sits embedded
-in the surface like a decal (nothing renders); only elevation reveals it,
-through the drop shadow cast by its top silhouette. Blur grows and alpha
-washes out with height as light spills underneath.
-
-<RenderComparison slug="elevation" classes="ambient amb-elevation-1 amb-thickness-0 amb-surface" size={[40, 40]} />
-
-## Thickness
-
-`.amb-thickness-1` at rest — a button-scale slab. Its shadow is the
-silhouette projection *swept* from the body's bottom to its top: a wedge
-that hugs the two shadow-side edges, mitres the corner and fades outward,
-not an offset square. Four stacked box-shadow layers sample the sweep at
-quarter-heights up to the top silhouette (`8px·elevation +
-4.5px·thickness`); their multiplicative overlap *is* the outward fade,
-with each layer's blur erasing the steps. New corner and contact-hug
-metrics gate the shape.
-
-<RenderComparison slug="thickness" classes="ambient amb-thickness-1 amb-surface" size={[40, 40]} />
-
-## Groove
-
-`.amb-groove` — negative space: a recessed slot whose depth reuses the
-thickness vocabulary. The floor is the same material as the ground around
-it under its own exposure, and that exposure runs slightly *hot* (the
-studio's overhead fill reaches in, and the walls bounce light back); the lit-side
-wall casts a crisp shadow band onto the floor, and the far wall catches
-the key and bounces it back as a soft brightening — the physical origin
-of the classic inset highlight. Component tracks compose this with the
-lume material.
-
-<RenderComparison slug="groove" classes="amb-groove" size={[60, 24]} />
-
-## Curved surfaces
-
-Cylindrical dishes and domes: the gradient stops ride the lit surface
-tone — so a dish takes the panel's own `--amb-albedo` and only the shading
-is painted — with the end-stop delta affine in light contrast.
-
-<RenderComparison slug="surface-concave" classes="amb-surface-concave" />
-<RenderComparison slug="surface-concave-h" classes="amb-surface-concave-h" />
-<RenderComparison slug="surface-convex" classes="amb-surface-convex" />
 
 ## Other materials
 

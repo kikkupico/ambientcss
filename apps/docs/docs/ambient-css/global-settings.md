@@ -35,7 +35,7 @@ show under full white illumination.
 ```
 
 Everything downstream follows from it. `amb-surface` paints
-albedo × exposure; `amb-groove` cuts a recess **in that same material**, so
+albedo × exposure; a negative `--amb-thickness` cuts a recess **in that same material**, so
 a groove in a red panel is red; the curved classes paint only the shading
 and ride the panel's colour; and the controls of the components package
 take the same paint. Turn the key light down and the panel darkens
@@ -121,50 +121,17 @@ The actual `--amb-lume` color is computed automatically using `color-mix()` in t
 
 Common values: `17` (orange), `36` (warm amber), `190` (cyan), `270` (purple), `0` (red).
 
-## Curvature (`--amb-curve-delta`)
+## Curvature (`--amb-curve`)
 
-`--amb-curve-delta` is the other derived variable, and the one you are most
-likely to read rather than set. It is how far a curved face departs from its
-flat tone at the ends of the curve — the single measured magnitude that
-`amb-surface-concave`, `amb-surface-concave-h` and `amb-surface-convex` all
-ride, so the three can never drift apart. It is affine in light contrast:
-a dish still shades when the key equals the fill.
-
-It is in **points of lightness and unitless** — multiply by `1%` to use it in
-a color:
+`--amb-curve` is how curved the face of `amb-surface-concave`, `amb-surface-concave-h`
+and `amb-surface-convex` is: its slope at the rim. A 60px dish that is 3px deep has a
+slope of 4 × 3 / 60 = `0.2`, which is the default. Set it on the element itself.
 
 ```css
 .my-dish {
-  background: linear-gradient(
-    hsl(from var(--amb-lit) h s calc(l - var(--amb-curve-delta))) 0%,
-    hsl(from var(--amb-lit) h s calc(l + var(--amb-curve-delta))) 100%
-  );
+  --amb-curve: 0.35;
 }
 ```
-
-(Relative colour syntax substitutes `l` as a **number**, which is why the
-delta carries no `%` of its own. Riding `--amb-lit` is what keeps a dish on
-the panel's own `--amb-albedo`.)
-
-Like `--amb-lume`, it is derived — read it, but **theme it through
-`--amb-curve-scale`** rather than by assigning to it:
-
-```css
-:root {
-  --amb-curve-scale: 1.6; /* deeper dishes and domes everywhere */
-}
-```
-
-`--amb-curve-scale` is an ordinary variable, so it inherits and can be set on
-`:root` or on any subtree. `--amb-curve-delta` itself is declared on *every*
-element, because a custom property has its `var()`s substituted on the element
-that declares it — on `:root` alone it would freeze at the document's light
-and ignore any subtree that scopes its own, whether an `AmbientProvider` or an
-`amb-light-*` class. The side effect is that
-assigning to `--amb-curve-delta` on an ancestor will not reach descendants,
-which is exactly why the knob is a separate variable.
-
-It carries no direction: each class applies its own axis and sign.
 
 ## Bright reference preset
 

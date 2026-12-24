@@ -3,8 +3,7 @@ title: Upgrading to v4
 ---
 
 Version 4 lights a whole panel with one lamp, and gives the components a new
-default look. The props and class names you use still exist, but your app will look
-different.
+default look. Your app will look different.
 
 ## `@ambientcss/components`
 
@@ -44,7 +43,21 @@ A kit that leaves out a family of controls now gets the new default for it.
 
 ## `@ambientcss/css`
 
-Nothing changes until you add `amb-scene`. Inside one, the older classes take the
-scene's light, so expect different shadows and metals there.
+**Sizes are in px.** `--amb-thickness` and `--amb-elevation` used to count steps. Multiply
+an old thickness by 4.5 and an old elevation by 8. The classes, such as
+`amb-elevation-2`, already do this. `--amb-fillet-width: 1` is now 1px.
 
-`--amb-light-distance` is a number from `0` to `1`, and its default is `1`.
+**A size belongs to the element you set it on.** Parts inside it no longer inherit it.
+
+**`amb-groove` is gone.** A recess is a part with a negative thickness:
+
+```html
+<div class="ambient amb-surface" style="--amb-thickness: -4.5"></div>
+```
+
+**Curves have one variable.** `--amb-curve` replaces `--amb-curve-scale` and
+`--amb-curve-delta`.
+
+**Shadows, edges and curves look different**, in and out of a scene. They are fitted to
+a new set of renders.
+

@@ -23,11 +23,16 @@
    --amb-light-saturation  : Saturation of the light color (with % suffix)
    -------------------------------------------------------------------------- */
 
-@property --amb-elevation {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
+/* The shape of a part, in px and without the unit. A number set on a part is that
+   part's own: what is inside it starts flat again. */
+@property --amb-elevation { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --amb-thickness { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --amb-width { syntax: "<number>"; inherits: false; initial-value: 9999; }
+@property --amb-gap { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --amb-gap-depth { syntax: "<number>"; inherits: false; initial-value: 9; }
+@property --amb-curve { syntax: "<number>"; inherits: false; initial-value: .2; }
+@property --amb-chamfer { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --amb-fillet { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 :root {
   --amb-light-x: -1;
@@ -37,12 +42,6 @@
   --amb-light-hue: 234;
   --amb-light-saturation: 15%;
   --amb-light-distance: 1;
-  --amb-chamfer: 0;
-  --amb-fillet: 0;
-  --amb-thickness: 0;
-  --amb-elevation: 0;
-  --amb-chamfer-width: 1;
-  --amb-fillet-width: 1;
   --amb-highlight-color: coral;
   --amb-lume-hue: 17;
   /* MATERIAL COLOUR — the surface's own diffuse reflectance, i.e. the
@@ -67,11 +66,6 @@
      panel. The tones the removed .amb-surface-* variants painted, for
      reference: darkest 0.07, darker 0.38, lighter 1.11, lightest 1.16. */
   --amb-shade: 1;
-  /* Depth of every curved face, as a multiple of the grounded curvature
-     (see --amb-curve-delta below): the input knob, so it inherits like an
-     ordinary variable and can be themed from :root or any subtree. 1 =
-     the measured dish. */
-  --amb-curve-scale: 1;
   --amb-mat-specular: 0;
   --amb-mat-roughness: 1;
   --amb-mat-opacity: 1;
@@ -106,41 +100,11 @@
   );
 }
 
-/* Curvature magnitude — DERIVED output, like --amb-lume and --amb-label:
-   read it, and theme it through --amb-curve-scale above rather than by
-   assigning to it.
-
-   How far a curved face departs from its flat tone at the ends of the
-   curve — the grounded end delta from ambient3d/derived/notes/curved.md,
-   which .amb-surface-concave, -concave-h and -convex all ride. Affine in
-   light contrast rather than proportional: a dish still shades when the
-   key equals the fill, so the intercept is not optional.
-
-   In POINTS OF LIGHTNESS and deliberately UNITLESS — multiply by 1% to use
-   it in a color. Unitless so it can also be DIVIDED, which is what turns it
-   into an overlay alpha over a known base (@ambientcss/components dishes
-   its button cap that way).
-
-   The universal selector is load-bearing, not laziness. A custom property's
+/* The universal selector is load-bearing, not laziness. A custom property's
    var()s are substituted on the element that DECLARES it, so the same
    expression on :root would freeze at the document's light and ignore every
-   subtree that scopes its own — an AmbientProvider, a .amb-light-* class, a
-   calibration harness frame (the compare gate caught exactly this). Declaring
-   per element re-substitutes it against whatever light that element actually
-   inherits.
-
-   The flip side is that a value assigned to --amb-curve-delta on an ancestor
-   cannot reach descendants: this rule re-declares it on each one. That is why
-   the themeable knob is the separate --amb-curve-scale, which is declared on
-   :root only and therefore inherits normally. */
+   subtree that scopes its own — an AmbientProvider, a .amb-light-* class. */
 * {
-  --amb-curve-delta: calc(
-    (
-      (var(--amb-key-light-intensity) - var(--amb-fill-light-intensity))
-        * 3.16 + 3.78
-    ) * var(--amb-curve-scale)
-  );
-
   /* EXPOSURE — the irradiance reaching a face-on surface, in units where 1
      is full white illumination. DERIVED output; theme it through the two
      light intensities.
@@ -199,342 +163,200 @@
 }
 
 /* --------------------------------------------------------------------------
-   EDGE TREATMENTS
+   PARTS: .ambient
+
+   A part's shape is a few numbers on it, all in px:
+
+     --amb-thickness    how far it stands off what it is on. Negative: how deep it
+                        is sunk into it.
+     --amb-elevation    how far it floats above that
+     --amb-gap          a dark gap round a part that sits in an opening
+     --amb-width        its own width, if it is taller than about half of that
+     --amb-curve        slope at the rim of a curved face: 4 * sink / width
+     --amb-chamfer-width, --amb-fillet-width   how wide its edge is
+
+   The light on them comes from the lamp and the room described under SCENE LIGHT,
+   and every number in it is fitted to renders of plain shapes (ambient3d/v4).
    -------------------------------------------------------------------------- */
 
-/* An edge treatment implies physical material to cut, so these classes
-   default the element to thickness 1 (button-scale). The .amb-thickness-*
-   classes are declared after these and therefore win when combined. */
+/* Edges want some body to be cut in, so they bring the least that will do. So does
+   glass: with no walls to light it through it is only a film. Any thickness of the
+   part's own wins, wherever it is set. */
+:where(.amb-chamfer, .amb-fillet, .amb-mat-glass) { --amb-thickness: 4.5; }
+:where(.amb-chamfer-2, .amb-fillet-2) { --amb-thickness: 9; }
+.amb-chamfer, .amb-chamfer-2 { --amb-chamfer: 1; }
+.amb-fillet, .amb-fillet-2 { --amb-fillet: 1; }
+.amb-chamfer-2 { --amb-chamfer-width: 2; }
+.amb-fillet-2 { --amb-fillet-width: 2; }
 
-.amb-chamfer {
-  --amb-chamfer: 1;
-  --amb-thickness: 1;
-}
-
-/* A width-2 cut needs a knob-scale body: level-for-level, edge width N
-   requires thickness >= N (a 4mm round-over on a 4.5mm slab would round
-   off the entire edge). The .ambient rule also caps the effective width
-   at the thickness level, so a width-2 class forced onto a thinner body
-   degrades to the widest cut the material allows instead of lying. */
-.amb-chamfer-2 {
-  --amb-chamfer: 1;
-  --amb-chamfer-width: 2;
-  --amb-thickness: 2;
-}
-
-.amb-fillet {
-  --amb-fillet: 1;
-  --amb-thickness: 1;
-}
-
-.amb-fillet-2 {
-  --amb-fillet: 1;
-  --amb-fillet-width: 2;
-  --amb-thickness: 2;
-}
-
-/* A groove is a recess CUT into material, so like the edge treatments it
-   defaults the thickness (here: recess depth) to 1; the .amb-thickness-*
-   classes are declared after and win when combined. Visual styling lives
-   in the .amb-groove rule further down. */
-.amb-groove {
-  --amb-thickness: 1;
-}
-
-/* Frosted glass is a slab too: its veil is lit through its walls and its
-   edge bands are what the walls do to the light, so the class defaults
-   to thickness 1 the same way (a thickness-0 pane is a film: a faint
-   attenuator with no bands). Declared here for the same cascade reason;
-   the look itself lives in the .amb-mat-glass rule under MATERIALS. */
-.amb-mat-glass {
-  --amb-thickness: 1;
-}
-
-/* --------------------------------------------------------------------------
-   THICKNESS LEVELS
-
-   Physical body height of the element (grounded in the ambient3d rig):
-   0 = paper-thin sheet — imperceptible at rest on a matching surface (no
-   edge bands, no shadow); only elevation reveals it. 1 = button-scale
-   slab (4.5 physical mm). 2 = knob-scale (9 mm). Thickness contributes
-   to the drop shadow like elevation does (the shadow is cast by the top
-   silhouette at h = 8px * elevation + 4.5px * thickness) and gates the
-   edge treatments, which need material to cut into.
-   -------------------------------------------------------------------------- */
-
+/* Steps, for when no exact size is called for */
 .amb-thickness-0 { --amb-thickness: 0; }
-.amb-thickness-1 { --amb-thickness: 1; }
-.amb-thickness-2 { --amb-thickness: 2; }
-
-/* --------------------------------------------------------------------------
-   ELEVATION LEVELS
-   -------------------------------------------------------------------------- */
-
+.amb-thickness-1 { --amb-thickness: 4.5; }
+.amb-thickness-2 { --amb-thickness: 9; }
+.amb-thickness-neg-1 { --amb-thickness: -4.5; }
+.amb-thickness-neg-2 { --amb-thickness: -9; }
 .amb-elevation-0 { --amb-elevation: 0; }
-.amb-elevation-1 { --amb-elevation: 1; }
-.amb-elevation-2 { --amb-elevation: 2; }
-.amb-elevation-3 { --amb-elevation: 3; }
+.amb-elevation-1 { --amb-elevation: 8; }
+.amb-elevation-2 { --amb-elevation: 16; }
+.amb-elevation-3 { --amb-elevation: 24; }
 
-/* --------------------------------------------------------------------------
-   CORE AMBIENT CLASS
+/* As weak as can be: a part that positions itself keeps its own. */
+:where(.ambient) {
+  position: relative;
+  --amb-chamfer-width: 1;
+  --amb-fillet-width: 1;
+}
+:where(:root, .ambient, .amb-surface-concave, .amb-surface-concave-h, .amb-surface-convex) {
+  /* The lamp's colour multiplies the paint, as it does the ground's (--amb-ground) */
+  --_paint: color-mix(in srgb-linear, var(--amb-albedo), color-mix(in srgb-linear, var(--amb-albedo), color(from var(--amb-albedo) srgb-linear
+    calc(r * max(0, 1 + 2 * cos(var(--amb-light-hue) * 1deg)))
+    calc(g * max(0, 1 + 2 * cos((var(--amb-light-hue) - 120) * 1deg)))
+    calc(b * max(0, 1 + 2 * cos((var(--amb-light-hue) + 120) * 1deg)))) var(--_amb-sat)) var(--_amb-sat));
+}
 
-   Applies physically-based lighting via box-shadow:
-   1. Drop shadow - offset by light direction, scaled by elevation + thickness
-   2. Chamfer highlight - inner lit edge (white on light side)
-   3. Chamfer shadow - inner dark edge (black on shadow side)
-   4. Fillet highlight - softer inner edge (light side)
-   5. Fillet shadow - softer inner edge (shadow side)
-   -------------------------------------------------------------------------- */
+/* Standing off, a part casts the lamp's shadow, a streak of copies of itself
+   moved, blurred and grown by the height each stands for (from its underside, if
+   it floats, to its top); then the room's, two blurs in place; then the gap round
+   it, darker the narrower, and in dark paint, where less light finds its way back
+   out; and lowest the light it throws back at the lamp's side, as much as its
+   paint has to throw (taken to be the panel's). Set --amb-bounce to 0 where that
+   falls on something black.
 
+   Sunk, the same part has the lamp-side wall's shadow on its floor, the room shut
+   out round the walls, and the far wall's bounce. */
 .ambient {
-  /* Effective edge widths, capped level-for-level: the cut cannot be wider
-     than the body is thick (negative widths cap symmetrically). */
-  --_amb-chamfer-w: max(-1 * var(--amb-thickness), min(var(--amb-chamfer-width), var(--amb-thickness)));
-  --_amb-fillet-w: max(-1 * var(--amb-thickness), min(var(--amb-fillet-width), var(--amb-thickness)));
-  /* Sweep-shadow helpers: the overall gate (a sheet at rest casts
-     nothing), the body gate (sheets have no body: the sweep collapses to
-     the single top-silhouette layer), and the shared alpha of the three
-     body layers (harness-balanced against the render's contact depth). */
-  --_amb-sh-gate: max(0, min(var(--amb-elevation) + var(--amb-thickness), 1));
-  --_amb-body-gate: max(0, min(var(--amb-thickness), 1));
-  --_amb-sweep-a: calc(
-    var(--_amb-sh-gate) * var(--_amb-body-gate) * var(--_amb-sh-gain, 1) *
-      max(0, 1 - var(--amb-elevation) / 3) *
-      (var(--amb-thickness) * 0.02 + 0.047)
-  );
-  /* --_amb-sh-gain scales every filled shadow layer (default 1). A
-     material that lets light through sets it below 1 and paints what
-     the body's walls do on its own — see .amb-mat-glass. */
-  /* Drop shadow, grounded (ambient3d/derived/notes/shadow.md): the umbra
-     is the silhouette projection SWEPT from the body's bottom (elevation)
-     to its top (elevation + thickness) — at rest a smooth wedge hugging
-     the shadow-side edges with a mitred corner and fading outward;
-     elevated, a detached blurred square. FOUR stacked layers sample the
-     sweep at 1/4, 1/2, 3/4 and the full body height (offset 0.85px/mm of
-     silhouette height, blur 0.60px/mm, R^2 0.99): overlaps composite
-     multiplicatively, so the geometric stack itself produces the graded
-     falloff, with each layer's blur erasing the steps. The FAR layer
-     carries the fitted alpha model (thickness sheds part of it to the
-     body layers); the three body layers share one small harness-balanced
-     alpha and vanish for sheets, which keep the single-layer model.
-     Residual: axis-aligned lights read deeper than diagonal,
-     inexpressible in one alpha. */
-  box-shadow: hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        0%
-        / calc(
-            var(--_amb-sh-gate) * var(--_amb-sh-gain, 1) *
-              (
-                (var(--amb-key-light-intensity) - var(--amb-fill-light-intensity))
-                  * 0.13 + var(--amb-elevation) * -0.077 + 0.368 -
-                  var(--_amb-body-gate) * max(0, 1 - var(--amb-elevation)) * 0.14
-              )
-          )
-      )
-      calc(
-        var(--amb-light-x) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 3.8px) * -1
-      )
-      calc(
-        var(--amb-light-y) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 3.8px) * -1
-      )
-      calc(var(--amb-elevation) * 4.8px + var(--amb-thickness) * 2.7px)
-      0.8px,
-    hsl(var(--amb-light-hue) var(--amb-light-saturation) 0% / var(--_amb-sweep-a))
-      calc(
-        var(--amb-light-x) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 2.85px) * -1
-      )
-      calc(
-        var(--amb-light-y) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 2.85px) * -1
-      )
-      calc(var(--amb-elevation) * 4.8px + var(--amb-thickness) * 2px)
-      calc(var(--amb-thickness) * 0.9px),
-    hsl(var(--amb-light-hue) var(--amb-light-saturation) 0% / var(--_amb-sweep-a))
-      calc(
-        var(--amb-light-x) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 1.9px) * -1
-      )
-      calc(
-        var(--amb-light-y) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 1.9px) * -1
-      )
-      calc(var(--amb-elevation) * 4.8px + var(--amb-thickness) * 1.35px)
-      calc(var(--amb-thickness) * 0.6px),
-    hsl(var(--amb-light-hue) var(--amb-light-saturation) 0% / var(--_amb-sweep-a))
-      calc(
-        var(--amb-light-x) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 0.95px) * -1
-      )
-      calc(
-        var(--amb-light-y) *
-          (var(--amb-elevation) * 6.8px + var(--amb-thickness) * 0.95px) * -1
-      )
-      calc(var(--amb-elevation) * 4.8px + var(--amb-thickness) * 0.7px)
-      calc(var(--amb-thickness) * 0.3px),
-    /* Chamfer bands, grounded (ambient3d/derived/notes/chamfer.md): both
-       alphas are affine and the highlight rides the fill light too — a
-       45deg face keeps a residual band even when key equals fill, which
-       the old proportional formulas zeroed out. hl R^2 0.99, sh R^2 0.98
-       (residual: a faint band on edges perpendicular to an axis-aligned
-       light, inexpressible per-edge in box-shadow). */
-    inset calc(var(--amb-light-x) * var(--_amb-chamfer-w) * -1px)
-      calc(var(--amb-light-y) * var(--_amb-chamfer-w) * -1px) 0px 0px
-      hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        100%
-        / calc(
-            var(--amb-chamfer) * max(0, min(var(--amb-thickness), 1)) *
-              (
-                var(--amb-key-light-intensity) * 1.57 +
-                  var(--amb-fill-light-intensity) * 0.85 - 1.03
-              )
-          )
-      ),
-    inset calc(var(--amb-light-x) * var(--_amb-chamfer-w) * 1px)
-      calc(var(--amb-light-y) * var(--_amb-chamfer-w) * 1px) 0px 0px
-      hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        0%
-        / calc(
-            var(--amb-chamfer) * max(0, min(var(--amb-thickness), 1)) *
-              (
-                (var(--amb-key-light-intensity) - var(--amb-fill-light-intensity))
-                  * 0.19 + 0.24
-              )
-          )
-      ),
-    /* Fillet bands, grounded (ambient3d/derived/notes/fillet.md): same
-       affine structure as the chamfer, softer and slightly wider — the
-       round-over's highlight concentrates at 1.4px per width unit.
-       hl R^2 0.97, sh R^2 0.96; the shadow alpha is compensated for the
-       2px blur's dilution of the painted band. */
-    inset calc(var(--amb-light-x) * var(--_amb-fillet-w) * -1.4px)
-      calc(var(--amb-light-y) * var(--_amb-fillet-w) * -1.4px) 2px 0px
-      hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        100%
-        / calc(
-            var(--amb-fillet) * max(0, min(var(--amb-thickness), 1)) *
-              (
-                var(--amb-key-light-intensity) * 1.44 +
-                  var(--amb-fill-light-intensity) * 0.85 - 0.99
-              )
-          )
-      ),
-    inset calc(var(--amb-light-x) * var(--_amb-fillet-w) * 1.4px)
-      calc(var(--amb-light-y) * var(--_amb-fillet-w) * 1.4px) 2px 0px
-      hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        0%
-        / calc(
-            var(--amb-fillet) * max(0, min(var(--amb-thickness), 1)) *
-              (
-                (var(--amb-key-light-intensity) - var(--amb-fill-light-intensity))
-                  * 0.23 + 0.3
-              )
-          )
-      );
+  --_body: calc(max(0, var(--amb-thickness)) * 1px);
+  --_up: calc(max(0, var(--amb-elevation)) * 1px);
+  --_h: calc(var(--_up) + var(--_body));
+  --_in: calc(max(0, -1 * var(--amb-thickness)) * 1px);
+  --_on: min(1, max(0, var(--amb-elevation)) + max(0, var(--amb-thickness)));
+  --_cut: max(0, min(1, -1 * var(--amb-thickness)));
+  --_bl: calc(1.98 + (.9 * var(--_d) - 2.33) * var(--_d));
+  --_sp: calc(.56 + (.32 * var(--_d) - .66) * var(--_d));
+  --_g: var(--_h);
+  --_streak:
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .3)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .3))
+      calc((var(--_up) + var(--_body) * .3) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * .3) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.18 + .09 * var(--_d)), .4167)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .65)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .65))
+      calc((var(--_up) + var(--_body) * .65) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * .65) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.33 + (.54 - .24 * var(--_d)) * var(--_d)), .4167)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1))
+      calc((var(--_up) + var(--_body) * 1) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * 1) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.36 + .17 * var(--_d)), .4167))));
+  box-shadow:
+    /* the edge: where it faces the lamp, where it faces away, and all of it */
+    inset calc(var(--_amb-x) * var(--_w) * var(--_o) * -1) calc(var(--_amb-y) * var(--_w) * var(--_o) * -1) 0
+      calc(var(--_w) * (1 - var(--_o))) var(--_lit),
+    inset calc(var(--_amb-x) * var(--_w) * var(--_q)) calc(var(--_amb-y) * var(--_w) * var(--_q)) 0
+      calc(var(--_w) * (1 - var(--_q))) var(--_low),
+    inset 0 0 0 var(--_w) var(--_flank),
+    /* standing off */
+    var(--_streak),
+    0 0 calc(var(--_h) * 1.15 + var(--_on) * .2px) calc(var(--_h) * .23)
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .19, .4167)))),
+    0 0 calc(var(--_h) * 4.46 + var(--_on) * 2.4px) calc(var(--_h) * .5)
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .06, .4167)))),
+    0 0 0 calc(var(--amb-gap) * 1px) color(from var(--amb-ground) srgb-linear
+        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * r))
+        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * g))
+        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * b))),
+    calc(var(--_amb-x) * var(--_go)) calc(var(--_amb-y) * var(--_go))
+      calc(var(--_g) * (1.43 + .1 * var(--_d)) + var(--_on) * .5px) calc(var(--_g) * (.18 + (.58 - .44 * var(--_d)) * var(--_d)))
+      color(from var(--amb-ground) srgb-linear
+        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * r))
+        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * g))
+        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / calc(var(--_on) * var(--_amb-sh-gain, 1) * min(1, var(--amb-bounce, 1)))),
+    /* sunk */
+    inset calc(var(--_amb-x) * var(--_of) * -1) calc(var(--_amb-y) * var(--_of) * -1) calc(var(--_in) * .9)
+      rgb(0 0 0 / calc(var(--_cut) * (1 - pow(1 - (var(--_amb-share) * .95 + (1 - var(--_amb-share)) * .28), .4167)))),
+    inset 0 0 calc(var(--_in) * 1.5)
+      rgb(0 0 0 / calc(var(--_cut) * (1 - pow(1 - (1 - var(--_amb-share)) * .3, .4167)))),
+    inset calc(var(--_amb-x) * var(--_in) * .4) calc(var(--_amb-y) * var(--_in) * .4) calc(var(--_in) * 1.2)
+      color(from var(--_paint) srgb-linear
+        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * r))
+        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * g))
+        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * b)) / calc(var(--_cut) * min(1, var(--amb-bounce, 1))));
+  --_go: calc(var(--_g) * var(--_amb-cot) * .19);
+  --_gl: calc(var(--_amb-share) * var(--amb-bounce, 1) * var(--_on) * (.84 + (.64 * var(--_d) - .88) * var(--_d)));
+  --_gapl: calc(.4 * pow(min(1, 2.27 * var(--amb-gap) / var(--amb-gap-depth)), 1.4));
+  --_of: calc(var(--_in) * var(--_amb-cot) * (.76 + .12 * var(--_d)));
+
+  /* The edge, in the part's own paint. A chamfer is one flat cut and lit as one; a
+     fillet turns through every angle, so its light reaches round further. */
+  --_w: calc((var(--amb-chamfer) * var(--amb-chamfer-width) + var(--amb-fillet) * var(--amb-fillet-width)) * min(1, (max(0, var(--amb-thickness)) + var(--amb-gap)) * 1000) * 1px);
+  --_o: calc(1 + .25 * var(--amb-fillet));
+  --_q: calc(1 + var(--amb-fillet));
+  --_strip: calc(var(--_amb-key) * var(--_amb-dim));
+  --_flank: color(from var(--_paint) srgb-linear
+    calc(r * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9)
+    calc(g * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9)
+    calc(b * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9));
+  --_lit: color(from var(--_paint) srgb-linear
+    calc(r * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
+    calc(g * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
+    calc(b * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs)));
+  --_low: color(from var(--_paint) srgb-linear
+    calc(r * var(--amb-shade) * (var(--_strip) * .375 + var(--_amb-fd)) + var(--_strip) * .021 + var(--_amb-fs))
+    calc(g * var(--amb-shade) * (var(--_strip) * .375 + var(--_amb-fd)) + var(--_strip) * .021 + var(--_amb-fs))
+    calc(b * var(--amb-shade) * (var(--_strip) * .375 + var(--_amb-fd)) + var(--_strip) * .021 + var(--_amb-fs)));
+}
+
+/* A part taller than about half its width (--amb-width): a stem, a machined knob.
+   Three copies leave gaps in its streak, so this has seven, each as dark as it
+   takes for the ones that overlap to make up the lamp's shadow (--_left is what
+   one lets through). Its glow is no wider than the part can throw. Fitted by
+   ambient3d/v4/fit_tall.py. */
+.ambient.amb-tall {
+  --_g: min(var(--_h), var(--amb-width) * 1.3px);
+  --_left: pow(1 - (.87 + .12 * var(--_d)) * var(--_amb-se), .4167 / clamp(1, 5.6 * var(--amb-width) / ((max(0, var(--amb-elevation)) + max(0, var(--amb-thickness))) * var(--_amb-cot) + .01), 7));
+  --_streak:
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .054)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .054))
+      calc((var(--_up) + var(--_body) * .055) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .025) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .859)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .184)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .184))
+      calc((var(--_up) + var(--_body) * .187) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .085) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .897)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .346)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .346))
+      calc((var(--_up) + var(--_body) * .352) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .16) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .944)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .518)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .518))
+      calc((var(--_up) + var(--_body) * .528) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .24) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .994)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .702)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .702))
+      calc((var(--_up) + var(--_body) * .715) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .325) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.047)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .886)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .886))
+      calc((var(--_up) + var(--_body) * .902) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .41) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.1)))),
+    calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1.08)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1.08))
+      calc((var(--_up) + var(--_body) * 1.1) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .5) * var(--_sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.156))));
+}
+
+/* Or the edge is bare metal, satin or bright-cut: add one of these to a chamfer or
+   a fillet. A mirror sees a far, small lamp from fewer angles. */
+.amb-edge-satin { --amb-edge-color: color(srgb-linear .32 .33 .35); }
+.amb-edge-cut { --amb-edge-color: color(srgb-linear .62 .63 .66); }
+.amb-edge-satin, .amb-edge-cut {
+  --_room: calc(var(--_amb-fd) * .704);
+  --_hot: calc(var(--_strip) * (.72 + (1.64 + 1.44 * var(--_d)) * var(--_d)) + var(--_room));
+  --_cold: calc(var(--_strip) * .59 + var(--_room));
+  --_side: calc(var(--_strip) * .012 + var(--_room));
+  --_flank: color(from var(--amb-edge-color) srgb-linear calc(r * var(--_side)) calc(g * var(--_side)) calc(b * var(--_side)));
+  --_lit: color(from var(--amb-edge-color) srgb-linear calc(r * var(--_hot)) calc(g * var(--_hot)) calc(b * var(--_hot)));
+  --_low: color(from var(--amb-edge-color) srgb-linear calc(r * var(--_cold)) calc(g * var(--_cold)) calc(b * var(--_cold)));
+  --_o: calc(3.3 + (.6 + 13.1 * var(--_d)) * var(--_d));
+  --_q: 2.2;
 }
 
 /* --------------------------------------------------------------------------
    SURFACES
    -------------------------------------------------------------------------- */
 
-.amb-surface {
-  /* One line, because every surface tone in this file is now albedo x
-     exposure (see --amb-lit above). The .amb-surface-lighter, -lightest,
-     -darker and -darkest variants this replaces were five hardcoded
-     lightness fits of the same law at five fixed albedos; set --amb-albedo
-     for a different material, or --amb-shade for a different tone of the
-     one the panel already carries. */
-  background-color: var(--amb-lit);
-}
-
-/* --------------------------------------------------------------------------
-   GROOVE (recessed slot)
-   -------------------------------------------------------------------------- */
-
-.amb-groove {
-  /* Grounded on a recess cut into the reference ground
-     (ambient3d/derived/notes/groove.md). A groove is negative space: the
-     recess depth reuses the thickness vocabulary (4.5 physical mm per
-     level; a recess implies material to cut into, so the class defaults
-     to depth 1 — .amb-thickness-* combine to deepen or, at 0, flatten it
-     away). Three grounded features: the floor is affine in both light
-     intensities like every surface (R^2 0.99 — under the studio fill it
-     sits within a hair of the open ground: the overhead softbox reaches
-     in, and the walls bounce light back); the lit-side walls cast a
-     crisp shadow band onto the floor (reach 0.80 px per recess mm per
-     light component, alpha affine in contrast, R^2 0.95); and the far
-     walls catch the key and bounce it onto the floor beside them as a
-     soft brightening — the physical origin of the classic inset
-     highlight. The interior composes with --amb-lume, or with an
-     --amb-shade below 1, for track styling.
-
-     The floor is the SAME material as the ground around it — same
-     --amb-albedo, same --amb-shade — under its own exposure, refit from
-     those 15 frames the way .amb-surface was: the walls bounce the key
-     back in, so a recess floor takes 3.5% more key and 0.6% more fill
-     than the open ground (within 1.3 points of lightness of the affine
-     floor formula it replaces). Riding --amb-albedo is the whole point —
-     a groove cut into a crimson panel is crimson, not grey. */
-  --_amb-groove-exposure: calc(
-    var(--amb-key-light-intensity) * 0.6623 +
-      var(--amb-fill-light-intensity) * 0.5527
-  );
-  --_amb-groove-diffuse: color(
-    from var(--amb-albedo) srgb-linear
-    calc(r * var(--amb-shade) * var(--_amb-groove-exposure))
-    calc(g * var(--amb-shade) * var(--_amb-groove-exposure))
-    calc(b * var(--amb-shade) * var(--_amb-groove-exposure))
-  );
-  background-color: color-mix(
-    in srgb,
-    var(--_amb-groove-diffuse),
-    hsl(from var(--_amb-groove-diffuse) var(--amb-light-hue) calc(100 - s) l)
-      var(--amb-light-saturation)
-  );
-  box-shadow:
-    inset calc(var(--amb-light-x) * var(--amb-thickness) * -3.6px)
-      calc(var(--amb-light-y) * var(--amb-thickness) * -3.6px)
-      calc(var(--amb-thickness) * 2.7px) 0px
-      hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        0%
-        / calc(
-            max(0, min(var(--amb-thickness), 1)) *
-              (
-                (var(--amb-key-light-intensity) - var(--amb-fill-light-intensity))
-                  * 0.24 + 0.31
-              )
-          )
-      ),
-    inset calc(var(--amb-light-x) * var(--amb-thickness) * 2.7px)
-      calc(var(--amb-light-y) * var(--amb-thickness) * 2.7px)
-      calc(var(--amb-thickness) * 5.1px) 0px
-      hsl(
-        var(--amb-light-hue)
-        var(--amb-light-saturation)
-        100%
-        / calc(
-            max(0, min(var(--amb-thickness), 1)) *
-              max(0, min(
-                var(--amb-key-light-intensity) * 1.5 +
-                  var(--amb-fill-light-intensity) * 0.72 - 0.96,
-                1
-              ))
-          )
-      );
-}
+/* A flat face: albedo x exposure (see --amb-lit above). Set --amb-albedo for a
+   different material, or --amb-shade for a different tone of the panel's. */
+.amb-surface { background-color: var(--amb-lit); }
 
 /* --------------------------------------------------------------------------
    MATERIALS
@@ -602,6 +424,7 @@
 }
 
 .amb-mat-glass {
+  --_flank: #0000;   /* no paint on its walls */
   --amb-mat-specular: 0.05;
   --amb-mat-roughness: 0.9;
   --amb-mat-opacity: 0;
@@ -622,8 +445,7 @@
      BODY. A sheet (thickness 0) is a near-pure 5% attenuator with almost
      no veil — there are no walls to light it through; the veil needs a
      body, and grows a further ~10% for a knob-scale slab. Like the edge
-     classes, the class defaults its thickness to 1 (declared with them,
-     above the .amb-thickness-* overrides); .amb-thickness-0 opts into a
+     classes it brings a thickness of 4.5; .amb-thickness-0 makes it a
      frosted film.
 
      BLUR. sigma = 0.19 px per px of elevation gap + 0.14 per px of
@@ -654,8 +476,11 @@
      per role, R^2 0.93 / 0.90). No specular
      gradient across the interior: the light-axis excess is flat to
      0.005 (r^2 0.15) — the old lit-edge sheen was not there. */
-  --_glass-body: max(0, min(var(--amb-thickness), 1));
-  --_glass-slab2: max(0, min(var(--amb-thickness) - 1, 1));
+  /* The numbers below were fitted per step of the rig: 8 px up, 4.5 px thick. */
+  --_lift: calc(max(0, var(--amb-elevation)) / 8);
+  --_slab: calc(max(0, var(--amb-thickness)) / 4.5);
+  --_glass-body: max(0, min(var(--_slab), 1));
+  --_glass-slab2: max(0, min(var(--_slab) - 1, 1));
   --_glass-alpha: calc(
     (0.232 - var(--amb-fill-light-intensity) * 0.017) *
       (0.245 + var(--_glass-body) * 0.755 + var(--_glass-slab2) * 0.09)
@@ -664,13 +489,13 @@
     (
         var(--amb-key-light-intensity) * 0.0509 +
           var(--amb-fill-light-intensity) * 0.0424 + 0.0923 +
-          var(--amb-elevation) * 0.008
+          var(--_lift) * 0.008
       ) *
       (0.09 + var(--_glass-body) * 0.91 + var(--_glass-slab2) * 0.11)
   );
   --_glass-lightness: calc(var(--_glass-veil) / var(--_glass-alpha) * 100%);
   --_glass-blur: calc(
-    (var(--amb-elevation) * 1.51 + var(--amb-thickness) * 0.63) * 1px
+    (var(--_lift) * 1.51 + var(--_slab) * 0.63) * 1px
   );
   /* Edge roles from the light: s = +1 for a wall facing the lamp, 0 for a
      wall parallel to it, -1 for the far wall. The lit wash is 1 at s=1,
@@ -680,7 +505,7 @@
   --_glass-s-top: max(-1, min(1, -1 * var(--amb-light-y)));
   --_glass-s-bottom: max(-1, min(1, var(--amb-light-y)));
   --_glass-lit-a: calc(
-    0.303 * var(--_glass-body) * max(0, 1 - var(--amb-elevation)) *
+    0.303 * var(--_glass-body) * max(0, 1 - var(--_lift)) *
       max(0, var(--amb-key-light-intensity) * 0.81 -
         var(--amb-fill-light-intensity) * 0.21 + 0.42)
   );
@@ -689,8 +514,8 @@
       max(0, var(--amb-key-light-intensity) * 1.13 -
         var(--amb-fill-light-intensity) * 0.1 + 0.06)
   );
-  --_glass-band-w: calc(var(--amb-thickness) * 4.5px);
-  --_glass-glow-w: calc(var(--amb-thickness) * 3.5px);
+  --_glass-band-w: calc(var(--_slab) * 4.5px);
+  --_glass-glow-w: calc(var(--_slab) * 3.5px);
   /* SHADOW. Light goes through the pane, so its drop shadow is not the
      opaque plate's filled square. Measured beyond the far edges
      (hollow_shadow): a shallow interior — the diffused key minus the
@@ -702,28 +527,28 @@
      2.7px per level of thickness; bump sigma ~1.5 + 1.4*elevation +
      0.5*thickness px). The interior is the .ambient layers scaled by
      --_amb-sh-gain; the ring is the ::after below. */
-  --_amb-sh-gain: calc(0.12 + var(--amb-elevation) * 0.12);
+  --_amb-sh-gain: calc(0.12 + var(--_lift) * 0.12);
   /* Everything the ring pseudo needs is computed HERE: --amb-elevation
      is a registered, non-inheriting property, so inside ::after it reads
      as 0 (the private vars below inherit like any custom property). */
-  --_glass-ring-lift: calc(0.25 * max(0, min(var(--amb-elevation), 1)));   /* lit/parallel sides land under the pane and are seen through it */
-  --_glass-ring-a: calc((0.2 + var(--amb-elevation) * 0.04) * var(--_glass-body));
-  --_glass-ring-w: calc(var(--amb-thickness) * 4px);   /* whole px: Chrome floors fractional border widths */
+  --_glass-ring-lift: calc(0.25 * max(0, min(var(--_lift), 1)));   /* lit/parallel sides land under the pane and are seen through it */
+  --_glass-ring-a: calc((0.2 + var(--_lift) * 0.04) * var(--_glass-body));
+  --_glass-ring-w: calc(var(--_slab) * 4px);   /* whole px: Chrome floors fractional border widths */
   --_glass-ring-blur: calc(
-    (0.9 + var(--amb-elevation) * 1.7 + max(0, var(--amb-thickness) - 1) * 0.5) * 1px
+    (0.9 + var(--_lift) * 1.7 + max(0, var(--_slab) - 1) * 0.5) * 1px
   );
-  --_glass-skirt-blur: calc((6 + var(--amb-elevation) * 5) * 1px);
+  --_glass-skirt-blur: calc((6 + var(--_lift) * 5) * 1px);
   --_glass-skirt-a: calc(
     var(--_glass-body) * var(--_glass-ring-lift) *
-      (0.12 + min(var(--amb-elevation), 2) * 0.12)
+      (0.12 + min(var(--_lift), 2) * 0.12)
   );
   --_glass-sh-x: calc(
     var(--amb-light-x) * -1 *
-      (var(--amb-elevation) * 5.16px + var(--amb-thickness) * 5.12px)
+      (var(--_lift) * 5.16px + var(--_slab) * 5.12px)
   );
   --_glass-sh-y: calc(
     var(--amb-light-y) * -1 *
-      (var(--amb-elevation) * 5.16px + var(--amb-thickness) * 5.12px)
+      (var(--_lift) * 5.16px + var(--_slab) * 5.12px)
   );
   background-color: hsl(
     var(--amb-light-hue) var(--amb-light-saturation)
@@ -1199,52 +1024,29 @@
    SURFACE SHAPES (Concave/Convex)
    -------------------------------------------------------------------------- */
 
-/* Curved surfaces, grounded (ambient3d/derived/notes/curved.md): stops
-   ride the grounded .amb-surface base; the end-stop delta is --amb-curve-delta
-   (declared per element above, affine in light contrast — a dish shades even
-   at Ik = If), with the 35/65% stops at 0.33 of it. R^2 0.94 over the
-   light/intensity sweeps. Each class supplies its own axis and sign; the
-   magnitude is shared, so the three curves can never drift apart.
-
-   The delta lands on `l` inside hsl(from ...), where the channel keywords
-   are NUMBERS — which is exactly why --amb-curve-delta is documented as
-   unitless points of lightness and carries no % of its own. */
-
-.amb-surface-concave {
-  --_concave-y: max(-1, min(var(--amb-light-y), 1));
-  --_concave-delta: calc(var(--_concave-y) * var(--amb-curve-delta));
-  background: linear-gradient(
-    hsl(from var(--amb-lit) h s calc(l + var(--_concave-delta))) 0%,
-    hsl(from var(--amb-lit) h s calc(l + var(--_concave-delta) * 0.33)) 35%,
-    hsl(from var(--amb-lit) h s l) 50%,
-    hsl(from var(--amb-lit) h s calc(l - var(--_concave-delta) * 0.33)) 65%,
-    hsl(from var(--amb-lit) h s calc(l - var(--_concave-delta))) 100%
-  );
+/* Curved faces: --amb-curve is the slope at the rim. A face takes 1.77 of that slope
+   more of the lamp where it leans towards it, and its sheen far more. */
+.amb-surface-concave, .amb-surface-convex {
+  --_c: var(--amb-curve);
+  --_e: calc(50% / (abs(var(--_amb-x)) + abs(var(--_amb-y))));
+  background: linear-gradient(calc(atan2(var(--_amb-y), var(--_amb-x)) - 90deg),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs))) calc(50% - var(--_e)),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs))) calc(50% - var(--_e) * .6),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs))) 50%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs))) calc(50% + var(--_e) * .6),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs))) calc(50% + var(--_e)));
 }
-
+.amb-surface-convex { --_c: calc(var(--amb-curve) * -1); }
+/* A trough, curved across only, so only that much of the lamp's direction counts */
 .amb-surface-concave-h {
-  --_concave-h-x: max(-1, min(var(--amb-light-x), 1));
-  --_concave-h-delta: calc(var(--_concave-h-x) * var(--amb-curve-delta));
-  background: linear-gradient(
-    to right,
-    hsl(from var(--amb-lit) h s calc(l + var(--_concave-h-delta))) 0%,
-    hsl(from var(--amb-lit) h s calc(l + var(--_concave-h-delta) * 0.33)) 35%,
-    hsl(from var(--amb-lit) h s l) 50%,
-    hsl(from var(--amb-lit) h s calc(l - var(--_concave-h-delta) * 0.33)) 65%,
-    hsl(from var(--amb-lit) h s calc(l - var(--_concave-h-delta))) 100%
-  );
-}
-
-.amb-surface-convex {
-  --_convex-y: max(-1, min(var(--amb-light-y), 1));
-  --_convex-delta: calc(var(--_convex-y) * var(--amb-curve-delta));
-  background: linear-gradient(
-    hsl(from var(--amb-lit) h s calc(l - var(--_convex-delta))) 0%,
-    hsl(from var(--amb-lit) h s calc(l - var(--_convex-delta) * 0.33)) 35%,
-    hsl(from var(--amb-lit) h s l) 50%,
-    hsl(from var(--amb-lit) h s calc(l + var(--_convex-delta) * 0.33)) 65%,
-    hsl(from var(--amb-lit) h s calc(l + var(--_convex-delta))) 100%
-  );
+  --_c: calc(var(--amb-curve) * var(--_amb-x) * -1);
+  --_e: 50%;
+  background: linear-gradient(to right,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs))) calc(50% - var(--_e)),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs))) calc(50% - var(--_e) * .6),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs))) 50%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs))) calc(50% + var(--_e) * .6),
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs))) calc(50% + var(--_e)));
 }
 
 /* --------------------------------------------------------------------------
@@ -1294,11 +1096,11 @@
 
 @keyframes amb-bounce-elevation {
   0%, 100% { --amb-elevation: 0; }
-  15%      { --amb-elevation: 3; }
+  15%      { --amb-elevation: 24; }
   30%      { --amb-elevation: 0; }
-  42%      { --amb-elevation: 2; }
+  42%      { --amb-elevation: 16; }
   54%      { --amb-elevation: 0; }
-  64%      { --amb-elevation: 1; }
+  64%      { --amb-elevation: 8; }
   74%      { --amb-elevation: 0; }
 }
 
@@ -1456,212 +1258,6 @@
 /* Gives its own light: above the lamp's fade. */
 .amb-self-lit { position: relative; z-index: 10; }
 
-/* ---- Parts -------------------------------------------------------------- */
-
-:where(:root) { --_paint: var(--amb-albedo); }
-:where(.amb-raised, .amb-sunk, .amb-dish, .amb-dome, .amb-edge, .amb-edge-satin, .amb-edge-cut) { --_paint: var(--amb-albedo); }
-.amb-raised, .amb-sunk, .amb-dish, .amb-dome, .amb-edge, .amb-edge-satin, .amb-edge-cut {
-  --amb-height: 0;
-  --amb-depth: 0;
-  --amb-gap: 0;
-  --amb-gap-depth: 9;
-  --amb-curve: 0;
-  --amb-edge-width: 1;
-  --_cast: 0 0 #0000;
-  --_rims: 0 0 #0000;
-  --_face: linear-gradient(var(--_tone) 0 0);
-  --_tone: color(from var(--_paint) srgb-linear
-    calc(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs))
-    calc(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs))
-    calc(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)));
-  position: relative;
-  background: var(--_face);
-  box-shadow: var(--_rims), var(--_cast);
-}
-
-/* Raised by --amb-height. The lamp's shadow is a streak: three copies of the
-   part, moved, blurred and grown by the height they stand for. The room's is two
-   blurs in place. Lowest, the light the part throws back at the lamp's side,
-   as much as its paint has to throw (taken to be the panel's). Set
-   --amb-bounce to 0 where it falls on something black. --amb-gap puts
-   a dark gap round a part that sits in an opening: darker the narrower, and in
-   dark paint, where less light finds its way back out. */
-.amb-raised, :where(.amb-scene) .ambient {
-  --_h: calc(var(--amb-height) * 1px);
-  --_bl: calc(1.98 + (.9 * var(--_d) - 2.33) * var(--_d));
-  --_sp: calc(.56 + (.32 * var(--_d) - .66) * var(--_d));
-  --_go: calc(var(--_h) * var(--_amb-cot) * .19);
-  --_on: min(1, var(--amb-height));
-  --_gl: calc(var(--_amb-share) * var(--amb-bounce, 1) * var(--_on) * (.84 + (.64 * var(--_d) - .88) * var(--_d)));
-  --_gapl: calc(.4 * pow(min(1, 2.27 * var(--amb-gap) / var(--amb-gap-depth)), 1.4));
-  --_cast:
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.3) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.3)
-      calc(var(--_h) * .3 * var(--_bl) + .5px) calc(var(--_h) * .3 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.18 + .09 * var(--_d)), .4167)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.65) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.65)
-      calc(var(--_h) * .65 * var(--_bl) + .5px) calc(var(--_h) * .65 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.33 + (.54 - .24 * var(--_d)) * var(--_d)), .4167)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -1) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -1)
-      calc(var(--_h) * var(--_bl) + .5px) calc(var(--_h) * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.36 + .17 * var(--_d)), .4167)))),
-    0 0 calc(var(--_h) * 1.15 + .2px) calc(var(--_h) * .23)
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .19, .4167)))),
-    0 0 calc(var(--_h) * 4.46 + 2.4px) calc(var(--_h) * .5)
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .06, .4167)))),
-    0 0 0 calc(var(--amb-gap) * 1px) color(from var(--amb-ground) srgb-linear
-      calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * r))
-      calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * g))
-      calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * b))),
-    calc(var(--_amb-x) * var(--_go)) calc(var(--_amb-y) * var(--_go))
-      calc(var(--_h) * (1.43 + .1 * var(--_d)) + .5px) calc(var(--_h) * (.18 + (.58 - .44 * var(--_d)) * var(--_d)))
-      color(from var(--amb-ground) srgb-linear
-        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * r))
-        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * g))
-        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / min(1, var(--amb-bounce, 1)));
-}
-
-/* A part taller than about half its width (--amb-width, in px): a stem, a machined
-   knob. Three copies leave gaps in its streak, so this has seven, each as dark as
-   it takes for the ones that overlap to make up the lamp's shadow (--_left is what
-   one lets through). Its glow is no wider than the part can throw. Fitted by
-   ambient3d/v4/fit_tall.py. */
-.amb-raised.amb-tall {
-  --amb-width: 32;
-  --_g: min(var(--_h), var(--amb-width) * 1.3px);
-  --_go: calc(var(--_g) * var(--_amb-cot) * .19);
-  --_left: pow(1 - (.87 + .12 * var(--_d)) * var(--_amb-se), .4167 / clamp(1, 5.6 * var(--amb-width) / (var(--amb-height) * var(--_amb-cot) + .01), 7));
-  --_cast:
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.054) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.054)
-      calc(var(--_h) * .055 * var(--_bl) + .5px) calc(var(--_h) * .025 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .859)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.184) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.184)
-      calc(var(--_h) * .187 * var(--_bl) + .5px) calc(var(--_h) * .085 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .897)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.346) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.346)
-      calc(var(--_h) * .352 * var(--_bl) + .5px) calc(var(--_h) * .16 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .944)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.518) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.518)
-      calc(var(--_h) * .528 * var(--_bl) + .5px) calc(var(--_h) * .24 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .994)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.702) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.702)
-      calc(var(--_h) * .715 * var(--_bl) + .5px) calc(var(--_h) * .325 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.047)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -.886) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -.886)
-      calc(var(--_h) * .902 * var(--_bl) + .5px) calc(var(--_h) * .41 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.1)))),
-    calc(var(--_amb-x) * var(--_amb-cot) * var(--_h) * -1.08) calc(var(--_amb-y) * var(--_amb-cot) * var(--_h) * -1.08)
-      calc(var(--_h) * 1.1 * var(--_bl) + .5px) calc(var(--_h) * .5 * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.156)))),
-    0 0 calc(var(--_h) * 1.15 + .2px) calc(var(--_h) * .23)
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .19, .4167)))),
-    0 0 calc(var(--_h) * 4.46 + 2.4px) calc(var(--_h) * .5)
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .06, .4167)))),
-    calc(var(--_amb-x) * var(--_go)) calc(var(--_amb-y) * var(--_go))
-      calc(var(--_g) * (1.43 + .1 * var(--_d)) + .5px) calc(var(--_g) * (.18 + (.58 - .44 * var(--_d)) * var(--_d)))
-      color(from var(--amb-ground) srgb-linear
-        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * r))
-        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * g))
-        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / min(1, var(--amb-bounce, 1)));
-}
-
-/* An opening --amb-depth deep: the lamp-side wall's shadow on the floor, the
-   room shut out round the walls, and the far wall's bounce. */
-.amb-sunk, :where(.amb-scene) .amb-groove {
-  --_h: calc(var(--amb-depth) * 1px);
-  --_of: calc(var(--_h) * var(--_amb-cot) * (.76 + .12 * var(--_d)));
-  --_gl: calc(var(--_amb-share) * var(--amb-bounce, 1) * 1);
-  --_cast:
-    inset calc(var(--_amb-x) * var(--_of) * -1) calc(var(--_amb-y) * var(--_of) * -1) calc(var(--_h) * .9)
-      rgb(0 0 0 / calc(1 - pow(1 - (var(--_amb-share) * .95 + (1 - var(--_amb-share)) * .28), .4167))),
-    inset 0 0 calc(var(--_h) * 1.5) rgb(0 0 0 / calc(1 - pow(1 - (1 - var(--_amb-share)) * .3, .4167))),
-    inset calc(var(--_amb-x) * var(--_h) * .4) calc(var(--_amb-y) * var(--_h) * .4) calc(var(--_h) * 1.2)
-      color(from var(--_paint) srgb-linear
-        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * r))
-        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * g))
-        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / min(1, var(--amb-bounce, 1)));
-}
-
-/* Curved faces. --amb-curve is the slope at the rim: 4 * sink / width. */
-.amb-dish { --amb-curve: .2; --_c: var(--amb-curve); }
-.amb-dome { --amb-curve: .2; --_c: calc(var(--amb-curve) * -1); }
-.amb-dish, .amb-dome {
-  --_e: calc(50% / (abs(var(--_amb-x)) + abs(var(--_amb-y))));
-  --_face: linear-gradient(calc(atan2(var(--_amb-y), var(--_amb-x)) - 90deg),
-    color(from var(--_paint) srgb-linear calc(r * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(g * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(b * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs))) calc(50% + var(--_e) * -1),
-    color(from var(--_paint) srgb-linear calc(r * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(g * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(b * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs))) calc(50% + var(--_e) * -0.6),
-    color(from var(--_paint) srgb-linear calc(r * (var(--_amb-kd) * 1 + var(--_amb-fd)) + var(--_amb-ks) * 1 + var(--_amb-fs)) calc(g * (var(--_amb-kd) * 1 + var(--_amb-fd)) + var(--_amb-ks) * 1 + var(--_amb-fs)) calc(b * (var(--_amb-kd) * 1 + var(--_amb-fd)) + var(--_amb-ks) * 1 + var(--_amb-fs))) calc(50% + var(--_e) * 0),
-    color(from var(--_paint) srgb-linear calc(r * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(g * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(b * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs))) calc(50% + var(--_e) * 0.6),
-    color(from var(--_paint) srgb-linear calc(r * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(g * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(b * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs))) calc(50% + var(--_e) * 1)
-  );
-}
-
-/* ---- Edges -------------------------------------------------------------- */
-
-/* The round-over of a raised part, --amb-edge-width wide: in the part's paint,
-   or bare metal, satin or bright-cut (--amb-edge-color). The part itself is
-   painted in the tone its flanks have and the face laid over it; each lamp is an
-   inset shadow that shows where the edge faces it. */
-.amb-edge {
-  --_w: calc(var(--amb-edge-width) * 1px);
-  --_p: var(--_paint);
-  --_flank: color(from var(--_p) srgb-linear
-    calc(r * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9)
-    calc(g * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9)
-    calc(b * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9));
-  --_lit: color(from var(--_p) srgb-linear
-    calc(r * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
-    calc(g * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
-    calc(b * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs)));
-  --_strip: calc(var(--_amb-key) * var(--_amb-dim));
-  --_low: color(from var(--_p) srgb-linear
-    calc(r * (var(--_strip) * .375 + var(--_amb-fd)) + var(--_strip) * .021 + var(--_amb-fs))
-    calc(g * (var(--_strip) * .375 + var(--_amb-fd)) + var(--_strip) * .021 + var(--_amb-fs))
-    calc(b * (var(--_strip) * .375 + var(--_amb-fd)) + var(--_strip) * .021 + var(--_amb-fs)));
-  --_o: 1.25;
-  --_q: 2;
-}
-.amb-edge-satin { --amb-edge-color: color(srgb-linear .32 .33 .35); }
-.amb-edge-cut { --amb-edge-color: color(srgb-linear .62 .63 .66); }
-.amb-edge-satin, .amb-edge-cut {
-  --_w: calc(var(--amb-edge-width) * 1px);
-  --_p: var(--amb-edge-color);
-  --_strip: calc(var(--_amb-key) * var(--_amb-dim));
-  --_room: calc(var(--_amb-fd) * .704);
-  --_hot: calc(var(--_strip) * (.72 + (1.64 + 1.44 * var(--_d)) * var(--_d)) + var(--_room));
-  --_cold: calc(var(--_strip) * .59 + var(--_room));
-  --_side: calc(var(--_strip) * .012 + var(--_room));
-  --_flank: color(from var(--_p) srgb-linear calc(r * var(--_side)) calc(g * var(--_side)) calc(b * var(--_side)));
-  --_lit: color(from var(--_p) srgb-linear calc(r * var(--_hot)) calc(g * var(--_hot)) calc(b * var(--_hot)));
-  --_low: color(from var(--_p) srgb-linear calc(r * var(--_cold)) calc(g * var(--_cold)) calc(b * var(--_cold)));
-  /* A mirror sees a far, small lamp from fewer angles */
-  --_o: calc(3.3 + (.6 + 13.1 * var(--_d)) * var(--_d));
-  --_q: 2.2;
-}
-.amb-edge, .amb-edge-satin, .amb-edge-cut {
-  --_rims:
-    inset calc(var(--_amb-x) * var(--_w) * var(--_o) * -1) calc(var(--_amb-y) * var(--_w) * var(--_o) * -1) 0
-      calc(var(--_w) * (1 - var(--_o))) var(--_lit),
-    inset calc(var(--_amb-x) * var(--_w) * var(--_q)) calc(var(--_amb-y) * var(--_w) * var(--_q)) 0
-      calc(var(--_w) * (1 - var(--_q))) var(--_low);
-  isolation: isolate;
-  background: var(--_flank);
-}
-.amb-edge::before, .amb-edge-satin::before, .amb-edge-cut::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;                     /* clipped, not inset: boxes snap to pixels */
-  clip-path: inset(var(--_w) round calc(var(--amb-radius, 0) * 1px - var(--_w)));
-  border-radius: inherit;
-  background: var(--_face);
-}
-/* A lamp on the part has to rise above the scene's fade. */
-.amb-edge:has(.amb-self-lit), .amb-edge-satin:has(.amb-self-lit), .amb-edge-cut:has(.amb-self-lit) { isolation: auto; }
-.amb-edge:has(.amb-self-lit)::before, .amb-edge-satin:has(.amb-self-lit)::before, .amb-edge-cut:has(.amb-self-lit)::before { z-index: auto; }
-/* The face is then in the same layer as what is on it, so that has to be positioned
-   to come after it. Weightless: any position of its own wins. */
-:where(.amb-edge, .amb-edge-satin, .amb-edge-cut):where(:has(.amb-self-lit)) > :where(*) { position: relative; }
-
 /* ---- The classes above, in a scene --------------------------------------- */
 
 /* They work from two light levels, so a scene hands its contents the levels that
@@ -1682,42 +1278,12 @@
     calc(r * var(--amb-shade) * var(--amb-exposure) + var(--_sheen))
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_sheen))
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_sheen)));
-  /* .11 is the default dish's slope at its rim; 1.77 as in .amb-dish */
-  --amb-curve-delta: calc(8 * var(--_amb-share) * var(--amb-curve-scale));
 }
 /* Print reads against the paint it is on, whatever the light. */
-:where(.amb-scene) *, .amb-raised, .amb-sunk {
+:where(.amb-scene) * {
   --amb-label: oklch(from var(--amb-albedo) calc(.3 + .62 * max(0, min(1, (.6 - l) * 100))) .012 h);
 }
 :where(.amb-scene) .amb-led, :where(.amb-scene) .amb-self-lit { z-index: 10; }
-
-/* Height and thickness in the rig's millimetres, cast by .amb-raised's law; the
-   edge treatments show its painted edge. */
-:where(.amb-scene) .ambient {
-  --amb-gap: 0; --amb-gap-depth: 9;
-  --amb-height: calc(var(--amb-elevation) * 8 + var(--amb-thickness) * 4.5);
-  --_cw: calc(max(-1 * var(--amb-thickness), min(var(--amb-chamfer-width), var(--amb-thickness))) * var(--amb-chamfer) * 1px);
-  --_fw: calc(max(-1 * var(--amb-thickness), min(var(--amb-fillet-width), var(--amb-thickness))) * var(--amb-fillet) * 1.4px);
-  --_lit: color(from var(--_paint) srgb-linear
-    calc(r * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
-    calc(g * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
-    calc(b * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs)));
-  --_low: color(from var(--_paint) srgb-linear
-    calc(r * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd) * .9) + var(--_amb-fs))
-    calc(g * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd) * .9) + var(--_amb-fs))
-    calc(b * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd) * .9) + var(--_amb-fs)));
-  --_rims:
-    inset calc(var(--_amb-x) * var(--_cw) * -1) calc(var(--_amb-y) * var(--_cw) * -1) 0 0 var(--_lit),
-    inset calc(var(--_amb-x) * var(--_cw)) calc(var(--_amb-y) * var(--_cw)) 0 0 var(--_low),
-    inset calc(var(--_amb-x) * var(--_fw) * -1) calc(var(--_amb-y) * var(--_fw) * -1) calc(var(--_fw) * 1.4) 0 var(--_lit),
-    inset calc(var(--_amb-x) * var(--_fw)) calc(var(--_amb-y) * var(--_fw)) calc(var(--_fw) * 1.4) 0 var(--_low);
-  box-shadow: var(--_rims), var(--_cast);
-}
-:where(.amb-scene) .amb-groove {
-  --amb-depth: calc(var(--amb-thickness) * 4.5);
-  background-color: var(--amb-lit);
-  box-shadow: var(--_cast);
-}
 
 /* Finishes under this lamp (ambient3d/v4/score_finishes.py). Brushed metal takes
    .15 + (1.7 + 1.2d) e^(-(1.6 + 1.9d) sin^2) times a face's lamp light, sin being

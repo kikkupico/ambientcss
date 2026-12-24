@@ -48,7 +48,7 @@ export function RackPanel() {
 
 | Material | Classes |
 | --- | --- |
-| `matte` | `ambx-panel amb-raised amb-edge-cut amb-plugin-panel` |
+| `matte` | `ambx-panel ambient amb-surface amb-fillet amb-edge-cut amb-plugin-panel` |
 | others | `ambx-panel ambient amb-surface amb-chamfer amb-elevation-2 amb-mat-…` |
 
-A matte panel stands 4px high. Change that with `--amb-height`.
+A matte panel stands 4px high. Change that with `--amb-thickness`.

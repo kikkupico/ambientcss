@@ -14,7 +14,7 @@ import "./console.css";
 /* The instrument. This one component is the live console on the page AND the
    source of the hero film: tools/hero-film measures it in a browser and
    ambient3d/v4/console.py builds what was measured. So its geometry is in the
-   v4 classes (--amb-height, --amb-depth...) and never in a picture. */
+   v4 classes (--amb-thickness...) and never in a picture. */
 
 const DOTS = 41;
 const SWEEP = 270;
@@ -46,7 +46,7 @@ export function Console({
 
   return (
     <AmbientPanel className="console">
-      <div className="console-screen amb-sunk" aria-hidden>
+      <div className="console-screen ambient amb-surface" aria-hidden>
         <span className="console-readout amb-self-lit">Pattern {"ABCD"[Number(patch.bank) - 1]}</span>
         <span className="console-readout console-readout-right amb-self-lit">{patch.tempo}</span>
         {spectrum(patch, time, playhead !== null).map((level, i) => (
@@ -74,7 +74,7 @@ export function Console({
             />
           ))}
         </span>
-        <span className="console-collar amb-raised amb-edge-cut amb-dish" />
+        <span className="console-collar ambient amb-surface-concave amb-fillet amb-edge-cut" />
         <AmbientKnob
           className="console-cutoff"
           data-stands-on="5"

@@ -132,7 +132,7 @@ function Wedge() {
   label="Drive"
   parts={{
     panel: <PluginTicks count={7} />,
-    base: <PluginCap className="amb-dome" material="shiny" />,
+    base: <PluginCap className="amb-surface-convex" material="shiny" />,
     actuator: <Wedge />,
   }}
 />

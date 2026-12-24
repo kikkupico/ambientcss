@@ -77,10 +77,10 @@ section { padding-top: 136px; }
    the holes flow into the columns that .spots leaves free. */
 .pucks { display: grid; grid-template-columns: repeat(7, 88px); justify-content: space-evenly; row-gap: 44px; padding-bottom: 64px; }
 .spots { display: grid; grid-area: 1 / 3 / 4 / 6; grid-template: subgrid / subgrid; }
-.puck { width: 88px; aspect-ratio: 1; border-radius: 50%; --amb-radius: 44; --amb-height: 14; }
-.puck-hole { --amb-depth: 9; }
+.puck { width: 88px; aspect-ratio: 1; border-radius: 50%; --amb-thickness: 14; }
+.puck-hole { --amb-thickness: -9; }
 button.puck { position: relative; padding: 0; border: 0; cursor: pointer; }
-button.puck:active { --amb-height: 9; }
+button.puck:active { --amb-thickness: 9; }
 .puck-light.puck-light { position: absolute; inset: calc(50% - 4px); border-radius: 50%; background: var(--ambx-accent); opacity: 0; transition: opacity 0.15s; }
 .puck[aria-pressed="true"] .puck-light { opacity: 1; }
 
@@ -92,7 +92,7 @@ button.puck:active { --amb-height: 9; }
 .sample-name::after { content: ""; position: absolute; bottom: 0; left: calc(50% - 8px); width: 16px; height: 2px; border-radius: 1px; background: var(--ambx-accent); opacity: 0; }
 .sample[aria-pressed="true"] .sample-name::after { opacity: 1; }
 .sample code { display: block; margin-top: 6px; font: 11px/1.4 var(--mono); letter-spacing: 0; text-transform: none; opacity: 0.75; }
-.tile { display: block; width: 104px; aspect-ratio: 1; border-radius: 16px; --amb-radius: 16; }
+.tile { display: block; width: 104px; aspect-ratio: 1; border-radius: 16px; }
 .behind-glass { position: absolute; top: 34px; left: calc(50% + 8px); width: 68px; aspect-ratio: 1; border-radius: 50%; background: var(--ambx-accent); }
 .tile-round { border-radius: 50%; }
 
@@ -102,8 +102,7 @@ button.puck:active { --amb-height: 9; }
   gap: 24px;
   padding: 18px 22px;
   border-radius: 12px;
-  --amb-radius: 12;
-  --amb-depth: 3;
+  --amb-thickness: -3;
   --amb-bounce: 0;
   --amb-albedo: color(srgb-linear 0.004 0.0043 0.0055);
   color: #b4b7c0;
@@ -175,8 +174,7 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
   width: 150px;
   height: 150px;
   border-radius: 18px;
-  --amb-radius: 18;
-  --amb-depth: 5;
+  --amb-thickness: -5;
   cursor: grab;
   touch-action: none;
 }
@@ -192,8 +190,7 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
   height: 36px;
   margin: -18px;
   border-radius: 50%;
-  --amb-radius: 18;
-  --amb-height: 10;
+  --amb-thickness: 10;
   --amb-curve: 0.5;
   --amb-albedo: var(--console-signal);
 }
@@ -205,7 +202,7 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
 .room-hue > i { position: absolute; left: 50%; top: calc(var(--ambx-size, 48px) / 2); width: 4px; height: 4px; margin: -2px; border-radius: 50%; transform: rotate(var(--at)) translateY(-33px); }
 
 .room-paint { position: relative; border-radius: 12px; cursor: pointer; }
-.room-paint .amb-raised { display: block; width: 52px; height: 36px; border-radius: 10px; --amb-radius: 10; --amb-height: 4; --amb-gap: 2; }
+.room-paint .ambient { display: block; width: 52px; height: 36px; border-radius: 10px; --amb-thickness: 4; --amb-gap: 2; }
 .room-line:last-child { margin: 0; justify-content: flex-end; gap: 14px; }
 
 @media (max-width: 860px) {
@@ -239,7 +236,7 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
   .samples { grid-template-columns: repeat(2, 1fr); gap: 40px 8px; padding-bottom: 40px; }
   .pucks { grid-template-columns: repeat(3, 72px); row-gap: 32px; padding-bottom: 44px; }
   .spots { grid-column: 1 / 4; }
-  .puck { width: 72px; --amb-radius: 36; }
+  .puck { width: 72px; }
   .puck-hole { display: none; }
   .screen.screen { padding: 14px 16px; gap: 14px; }
   .screen pre { font-size: 12px; }

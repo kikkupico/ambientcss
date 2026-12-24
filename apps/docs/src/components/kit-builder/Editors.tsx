@@ -321,10 +321,11 @@ function ShapeFields({
           <OptionalSlider
             label={element.paint.structure === "groove" ? "Depth" : "Thickness"}
             value={element.paint.thickness}
-            fallback={element.paint.structure === "groove" ? 0.3 : 1}
+            unit="px"
+            fallback={4.5}
             min={0}
-            max={2}
-            step={0.01}
+            max={40}
+            step={0.5}
             onChange={(thickness) => paint({ thickness })}
           />
         ) : null}
@@ -334,9 +335,10 @@ function ShapeFields({
             hint="How far it floats above what it sits on."
             value={element.paint.elevation}
             fallback={0}
+            unit="px"
             min={0}
-            max={3}
-            step={0.1}
+            max={40}
+            step={1}
             onChange={(elevation) => paint({ elevation })}
           />
         ) : null}

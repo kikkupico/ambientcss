@@ -28,7 +28,7 @@ export function FieldCap({
 }: Painted & { material?: AmbientMaterial | undefined }) {
   const p = paint(color);
   return (
-    <span className={cn("amb-field-cap amb-raised amb-edge", p.className, className)} style={p.style}>
+    <span className={cn("amb-field-cap ambient amb-surface amb-fillet", p.className, className)} style={p.style}>
       {material && material !== "matte" ? (
         <span className={cn("amb-plugin-finish amb-surface", `amb-mat-${material}`)} />
       ) : null}
@@ -52,10 +52,10 @@ export function FieldKey({ color }: { color: FieldColor }) {
   const { option } = useBankKey();
   return (
     <>
-      <span className="amb-field-lamp amb-sunk">
+      <span className="amb-field-lamp ambient amb-surface">
         <span className="amb-field-lamp-on amb-self-lit" />
       </span>
-      <span className="amb-field-opening amb-sunk">
+      <span className="amb-field-opening ambient amb-surface">
         <FieldCap color={color} className="amb-field-key">
           <span className="amb-field-text">{option.label ?? option.value}</span>
         </FieldCap>

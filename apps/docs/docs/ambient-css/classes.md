@@ -2,8 +2,8 @@
 title: Classes
 ---
 
-These classes light one element at a time, and take the scene's light when they are
-inside [`amb-scene`](./scene.mdx). For new work, start with a scene.
+Every class, with an example. Put them inside [`amb-scene`](./scene.mdx) to have one
+lamp light them all; outside one they are lit as they would be near the lamp.
 
 ## Surfaces
 
@@ -87,7 +87,7 @@ blurs what it floats over. Its drop shadow is lighter than an opaque
 plate's and hollow — a soft ring where the pane's walls are, over a
 shallow interior — painted in the element's `::after` (the material owns
 that pseudo-element, as the relief materials own theirs). Like the edge
-treatments, the class defaults to thickness 1 (the bands are what the
+treatments, the class brings a thickness of 4.5px (the bands are what the
 slab's walls do to the light); `amb-thickness-0` turns it into a frosted
 film — a faint attenuator with no bands.
 
@@ -215,63 +215,56 @@ Filleted edges (`amb-fillet`) create a soft, rounded transition.
 <div class="ambient amb-surface amb-fillet amb-elevation-2">Filleted Edge</div>
 ```
 
-### Groove
+Both are 1px wide. Set `--amb-chamfer-width` or `--amb-fillet-width` for another
+width in px; `amb-chamfer-2` and `amb-fillet-2` are 2px.
 
-`amb-groove` cuts a recessed slot into the surface rather than beveling its
-outer edge — the recess floor takes the same `--amb-albedo`/`--amb-shade` as
-the surrounding surface, under its own exposure, so it stays the same
-material at a different depth. Use it for slider/fader tracks or any inset
-channel.
+### Bare metal
 
-```html
-<div class="ambient amb-surface amb-groove amb-elevation-1">Groove</div>
-```
-
-## Elevation
-
-Elevation controls the depth of the element and the strength of its shadow.
-
-- `amb-elevation-0`: No elevation (flush with surface).
-- `amb-elevation-1`: Slight elevation.
-- `amb-elevation-2`: Medium elevation.
-- `amb-elevation-3`: High elevation.
+Add `amb-edge-satin` or `amb-edge-cut` to a chamfer or a fillet to leave its edge in
+satin or bright-cut metal. `--amb-edge-color` is the metal's colour.
 
 ```html
-<div class="ambient amb-surface amb-chamfer amb-elevation-1">Elevation 1</div>
-<div class="ambient amb-surface amb-chamfer amb-elevation-2">Elevation 2</div>
-<div class="ambient amb-surface amb-chamfer amb-elevation-3">Elevation 3</div>
+<div class="ambient amb-surface amb-fillet amb-edge-cut">Bright-cut edge</div>
 ```
 
 ## Thickness
 
-Thickness controls the physical body height of the element — how much
-material it's cut from, grounded in the `ambient3d` rig. Like elevation, it
-scales the drop shadow; unlike elevation, it also gates the edge treatments
-(`amb-chamfer`, `amb-fillet`, `amb-groove`), which need material to cut into.
-
-- `amb-thickness-0`: Paper-thin sheet (0.15mm). Imperceptible at rest on a
-  matching surface (no edge bands, no shadow) — only elevation reveals it.
-- `amb-thickness-1`: Button-scale slab (4.5mm).
-- `amb-thickness-2`: Knob-scale body (9mm) — twice as thick as a button.
+`--amb-thickness` is how far an element stands off what it is on, in px. Its shadow
+and edges follow from it.
 
 ```html
-<div class="ambient amb-surface amb-chamfer amb-thickness-0">Thickness 0</div>
-<div class="ambient amb-surface amb-chamfer amb-thickness-1">Thickness 1</div>
-<div class="ambient amb-surface amb-chamfer amb-thickness-2">Thickness 2</div>
+<div class="ambient amb-surface amb-fillet" style="--amb-thickness: 12">12px thick</div>
 ```
 
-### Thickness and edge treatments
-
-Edge treatments imply material to cut into, so `amb-chamfer` and `amb-fillet`
-default an element's thickness to 1 if nothing else sets it; the wider
-`amb-chamfer-2` and `amb-fillet-2` cuts default it to 2, since a cut can't be
-wider than the body is thick. `amb-groove` (a recess cut into the material)
-defaults thickness to 1 too. Add an explicit `amb-thickness-*` class to
-override any of these defaults:
+**A negative thickness is a recess**: a slider's track, a screen, a well. Its floor is
+the panel's own material, with the walls' shadow on it.
 
 ```html
-<!-- amb-chamfer alone defaults to thickness 1; this thickens the body to knob-scale -->
-<div class="ambient amb-surface amb-chamfer amb-thickness-2">Thick chamfer</div>
+<div class="ambient amb-surface" style="--amb-thickness: -6">6px deep</div>
+```
+
+There are classes for the usual steps:
+
+| Class | `--amb-thickness` |
+| --- | --- |
+| `amb-thickness-0` | `0`, a sheet: no edges and no shadow until it is lifted |
+| `amb-thickness-1` | `4.5`, a button |
+| `amb-thickness-2` | `9`, a knob |
+| `amb-thickness-neg-1` | `-4.5` |
+| `amb-thickness-neg-2` | `-9` |
+
+Edges need something to be cut in, so `amb-chamfer` and `amb-fillet` bring a thickness
+of 4.5, and the `-2` ones 9. Any thickness you set yourself wins.
+
+## Elevation
+
+`--amb-elevation` is how far an element floats above the panel, in px. The higher it
+is, the further its shadow falls and the softer it gets. The classes
+`amb-elevation-1`, `-2` and `-3` are 8, 16 and 24px.
+
+```html
+<div class="ambient amb-surface amb-chamfer amb-elevation-2">Floats 16px up</div>
+<div class="ambient amb-surface amb-chamfer" style="--amb-elevation: 5">Floats 5px up</div>
 ```
 
 ## Lighting Direction

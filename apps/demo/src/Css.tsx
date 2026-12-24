@@ -17,14 +17,14 @@ type Sample = {
 
 const edged = (name: string, classes: string, tells: string, vars: Vars): Sample => ({ name, classes, tells, vars });
 const SHAPES: Sample[] = [
-  edged("Low", "amb-raised amb-edge", "--amb-height: 4", { "--amb-height": 4 }),
-  edged("Higher", "amb-raised amb-edge", "--amb-height: 12", { "--amb-height": 12 }),
-  edged("Highest", "amb-raised amb-edge", "--amb-height: 28", { "--amb-height": 28 }),
-  edged("Sunk", "amb-sunk", "amb-sunk", { "--amb-depth": 10 }),
-  edged("Dome", "amb-raised amb-dome amb-edge", "amb-dome", { "--amb-height": 8 }),
-  edged("Dish", "amb-raised amb-dish amb-edge", "amb-dish", { "--amb-height": 8 }),
-  edged("Satin edge", "amb-raised amb-edge-satin", "amb-edge-satin", { "--amb-height": 8, "--amb-edge-width": 2 }),
-  edged("Cut edge", "amb-raised amb-edge-cut", "amb-edge-cut", { "--amb-height": 8, "--amb-edge-width": 2 }),
+  edged("Low", "ambient amb-surface amb-fillet", "--amb-thickness: 4", { "--amb-thickness": 4 }),
+  edged("Higher", "ambient amb-surface amb-fillet", "--amb-thickness: 12", { "--amb-thickness": 12 }),
+  edged("Highest", "ambient amb-surface amb-fillet", "--amb-thickness: 28", { "--amb-thickness": 28 }),
+  edged("Sunk", "ambient amb-surface", "--amb-thickness: -10", { "--amb-thickness": -10 }),
+  edged("Dome", "ambient amb-surface-convex amb-fillet", "amb-surface-convex", { "--amb-thickness": 8 }),
+  edged("Dish", "ambient amb-surface-concave amb-fillet", "amb-surface-concave", { "--amb-thickness": 8 }),
+  edged("Satin edge", "ambient amb-surface amb-fillet amb-edge-satin", "amb-edge-satin", { "--amb-thickness": 8, "--amb-fillet-width": 2 }),
+  edged("Cut edge", "ambient amb-surface amb-fillet amb-edge-cut", "amb-edge-cut", { "--amb-thickness": 8, "--amb-fillet-width": 2 }),
 ];
 
 const finish = (name: string, classes: string, tells: string, paint?: string, round?: boolean): Sample => ({
@@ -51,7 +51,7 @@ const tag = (classes: string, vars: Vars = {}) => {
 /** HTML on a screen let into the panel, like the console's. */
 function Screen({ children }: { children: string }) {
   return (
-    <div className="screen amb-sunk">
+    <div className="screen ambient amb-surface">
       <pre className="amb-self-lit">
         <code>{children.split(/(--amb[\w-]*: [^;"]+|amb[\w-]*)/).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</code>
       </pre>
@@ -64,7 +64,7 @@ function Screen({ children }: { children: string }) {
  *  middle one hands it back to the room. */
 const SPOTS = ["Top left", "Top", "Top right", "Left", "The room's own", "Right", "Bottom left", "Bottom", "Bottom right"];
 const MIDDLE = 4;
-const SHAPES_OF_SPOTS = ["amb-dome", "", "amb-dish"];
+const SHAPES_OF_SPOTS = ["amb-surface-convex", "", "amb-surface-concave"];
 /** Sunk circles beside them, for panels with room to spare. */
 const HOLES = Array.from({ length: 12 }, (_, i) => i);
 
@@ -102,14 +102,14 @@ function Lamp({ room }: { room: Room }) {
     <Scene room={{ ...room, theme: { ...room.theme, lightX: at.x, lightY: at.y } }}>
       <div className="pucks">
         {HOLES.map((i) => (
-          <span key={i} className="puck puck-hole amb-sunk" aria-hidden />
+          <span key={i} className="puck puck-hole ambient amb-surface" aria-hidden />
         ))}
         <div className="spots" role="group" aria-label="Where the lamp is">
           {SPOTS.map((name, i) => (
             <button
               key={name}
               type="button"
-              className={`puck amb-raised amb-edge-cut ${SHAPES_OF_SPOTS[(i + Math.floor(i / 3)) % 3]}`}
+              className={`puck ambient amb-surface amb-fillet amb-edge-cut ${SHAPES_OF_SPOTS[(i + Math.floor(i / 3)) % 3]}`}
               aria-label={name}
               aria-pressed={i === spot}
               onClick={() => {
@@ -124,7 +124,7 @@ function Lamp({ room }: { room: Room }) {
       </div>
       <Screen>
         {`${tag("amb-scene", { "--amb-light-x": +to.x.toFixed(2), "--amb-light-y": +to.y.toFixed(2) })}
-  ${tag("amb-raised amb-dome amb-edge-cut", { "--amb-height": 14 })}</div>
+  ${tag("ambient amb-surface-convex amb-fillet amb-edge-cut", { "--amb-thickness": 14 })}</div>
 </div>`}
       </Screen>
     </Scene>

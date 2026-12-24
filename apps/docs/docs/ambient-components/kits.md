@@ -203,9 +203,9 @@ covers:
 | Field | What it writes |
 | --- | --- |
 | Placement | `inset` (**Fill**), a centred `width`/`height`, an **Edge** anchor — including *outside* the control's box, which is what a panel graphic needs — or **Wrap content** (in flow), the one a button's cap has to use |
-| Structure | **Raised** is `.ambient` (a body that cuts edges and casts), **Recessed** is `.amb-groove`, **Flat** is neither. Never both: each paints the whole lighting model into `box-shadow` |
+| Structure | **Raised** is `.ambient` (a body with edges and a shadow), **Recessed** is `.ambient` with a negative thickness, **Flat** is neither |
 | Surface, edge, material | `amb-surface*`, `amb-chamfer`/`amb-fillet`, `amb-mat-*` |
-| Thickness, elevation | `--amb-thickness`, `--amb-elevation`, as fractions |
+| Thickness, elevation | `--amb-thickness`, `--amb-elevation`, in px |
 | Colour | an albedo the light then acts on, a flat paint, the scene's recess floor, the accent, **lit by value** (mixes the accent in from `--ambx-percent`, with no React anywhere near it), or ink |
 | Hold the light | keeps the highlights still on a part that turns, by turning the light the other way |
 

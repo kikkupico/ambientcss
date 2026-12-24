@@ -30,10 +30,10 @@ function LampPad({ x, y, onChange }: { x: number; y: number; onChange: (x: numbe
   const range = { type: "range", min: -1, max: 1, step: 0.05 } as const;
   const place = (v: number) => `${50 + clamp(v) * REACH * 50}%`;
   return (
-    <div className="room-pad amb-sunk" onPointerDown={follow} onPointerMove={follow}>
+    <div className="room-pad ambient amb-surface" onPointerDown={follow} onPointerMove={follow}>
       <input {...range} aria-label="Lamp, left to right" value={x} onChange={(e) => move(Number(e.target.value), y)} />
       <input {...range} aria-label="Lamp, top to bottom" value={y} onChange={(e) => move(x, Number(e.target.value))} />
-      <span className="room-ball amb-raised amb-dome" style={{ left: place(x), top: place(y) }} />
+      <span className="room-ball ambient amb-surface-convex" style={{ left: place(x), top: place(y) }} />
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function RoomDialog({ room, onChange, onClose }: { room: Room; onChange: 
                 value={room[key]}
                 onChange={(e) => onChange({ ...room, [key]: e.target.value, ...(key === "accent" ? { signal: e.target.value } : null) })}
               />
-              <span className="amb-raised amb-edge-cut" style={{ "--amb-albedo": room[key] } as CSSProperties} />
+              <span className="ambient amb-surface amb-fillet amb-edge-cut" style={{ "--amb-albedo": room[key] } as CSSProperties} />
               <span className="room-name">{name}</span>
             </label>
           ))}

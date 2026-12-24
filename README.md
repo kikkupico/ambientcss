@@ -155,7 +155,7 @@ preset and the mechanism will wear whatever you draw:
 <AmbientRotary
   value={gain} onChange={setGain}
   travel={240} input="drag"
-  parts={{ base: <PluginCap className="amb-dome" />, actuator: <MyPointer /> }}
+  parts={{ base: <PluginCap className="amb-surface-convex" />, actuator: <MyPointer /> }}
 />
 ```
 

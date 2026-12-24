@@ -22,7 +22,7 @@ function rotary(look: KitLook): KitDress {
       panel: markers === "none" ? null : <PluginTicks count={markers === "ends" ? 2 : 21} />,
       /* The cap stays put and only the pointer turns: a round cap looks the same
          at any angle, and light that turned with it would not. */
-      base: <PluginCap className="amb-dome" material={look.material as AmbientMaterial | undefined} />,
+      base: <PluginCap className="amb-surface-convex" material={look.material as AmbientMaterial | undefined} />,
       actuator: <PluginPointer dot={look.indicator === "circle"} />
     }
   };
@@ -62,7 +62,7 @@ function latch(): KitDress {
 }
 
 function bank(): KitDress {
-  return { className: "amb-plugin-bank amb-plugin-tray amb-sunk", parts: { actuator: <PluginKey /> } };
+  return { className: "amb-plugin-bank amb-plugin-tray ambient amb-surface", parts: { actuator: <PluginKey /> } };
 }
 
 export const pluginKit: ControlKit = {

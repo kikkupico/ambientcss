@@ -82,7 +82,7 @@ export const PARTS: Record<PartName, PartSpec> = {
     options: [MATERIAL_OPTION],
     build: (props, ctx, family) => {
       const mat = material(props.material);
-      const shape = family === "rotary" ? "amb-dome" : family === "travel" ? "amb-plugin-thumb" : undefined;
+      const shape = family === "rotary" ? "amb-surface-convex" : family === "travel" ? "amb-plugin-thumb" : undefined;
       const open = `<PluginCap${attr("className", shape)}${attr("material", mat)}`;
       const legend = family === "press";
       return {

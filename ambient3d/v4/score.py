@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 src, out = sys.argv[1:3]
 engine = (sys.argv + ["chrome"])[3]
 text, ns = open(f"{HERE}/shapes.py").read(), {}
-for a, b in ((r"CASTERS = ", r"SQUARES = .*?\n"), (r"OPENINGS = ", r"\n\n\ndef")):
+for a, b in ((r"CASTERS = ", r"SQUARES = .*?\n"), (r"FLOATS = ", r"\n\n\ndef"), (r"OPENINGS = ", r"\n\n\ndef")):
     exec(re.search(a + ".*?" + b, text, re.S).group(0).split("\n\n\ndef")[0], ns)
 MIX = {"pale": {0: (.46, .5), 1: (.6, .35), 2: (.68, .2)}, "dark": {0: (1, .08), 1: (1, .14), 2: (1, .2)}}
 PAINT = {"dark": .045, "pale": .8}
@@ -28,12 +28,16 @@ PAINT = {"dark": .045, "pale": .8}
 
 def box(cls, x, y, w, h, r, **v):
     css = "".join(f"--amb-{k.replace('_', '-')}:{q};" for k, q in v.items())
-    return f'<div class="{cls}" style="position:absolute;left:{x - w / 2}px;top:{y - h / 2}px;width:{w}px;height:{h}px;border-radius:{r}px;--amb-radius:{r};{css}"></div>'
+    return f'<div class="{cls}" style="position:absolute;left:{x - w / 2}px;top:{y - h / 2}px;width:{w}px;height:{h}px;border-radius:{r}px;{css}"></div>'
 
 
 def heights(b):
-    return "".join(box("amb-raised amb-edge", x, y, d, d, d / 2, height=h, edge_width=min(1.2, h / 2), bounce=b) for x, y, d, h in ns["CASTERS"]) + \
-        "".join(box("amb-raised amb-edge", x, y, d, d, 5, height=h, edge_width=1.2, bounce=b) for x, y, d, h in ns["SQUARES"])
+    return "".join(box("ambient amb-surface amb-fillet", x, y, d, d, d / 2, thickness=h, fillet_width=min(1.2, h / 2), bounce=b) for x, y, d, h in ns["CASTERS"]) + \
+        "".join(box("ambient amb-surface amb-fillet", x, y, d, d, 5, thickness=h, fillet_width=1.2, bounce=b) for x, y, d, h in ns["SQUARES"])
+
+
+def floats(b):
+    return "".join(box("ambient amb-surface amb-fillet", x, y, d, d, 8, thickness=t, elevation=up, fillet_width=.4, bounce=b) for x, y, d, t, up in ns["FLOATS"])
 
 
 def forms(b):
@@ -41,18 +45,18 @@ def forms(b):
     for x, y, w, h, r, depth, lip, cap in ns["OPENINGS"]:
         if cap:
             g, proud = cap
-            o += box("amb-raised amb-edge", x, y, w - 2 * g, h - 2 * g, max(r - g, 3), height=proud, gap=g, edge_width=1.2, bounce=b)
+            o += box("ambient amb-surface amb-fillet", x, y, w - 2 * g, h - 2 * g, max(r - g, 3), thickness=proud, gap=g, fillet_width=1.2, bounce=b)
         else:
-            o += box("amb-sunk", x, y, w, h, r, depth=depth, bounce=b)
+            o += box("ambient amb-surface", x, y, w, h, r, thickness=-depth, bounce=b)
     for x, y, d, sink in ns["CURVES"]:
-        o += box("amb-raised amb-edge " + ("amb-dish" if sink > 0 else "amb-dome"), x, y, d, d, d / 2, height=4 + (sink if sink > 0 else 0), curve=4 * abs(sink) / d, edge_width=.8, bounce=b)
+        o += box("ambient amb-fillet amb-surface-" + ("concave" if sink > 0 else "convex"), x, y, d, d, d / 2, thickness=4 + (sink if sink > 0 else 0), curve=4 * abs(sink) / d, fillet_width=.8, bounce=b)
     for x, y, d, r, w, k in ns["EDGES"]:
-        o += box("amb-raised amb-edge" + ("" if k == "paint" else "-" + k), x, y, d, d, r, height=5, edge_width=w, bounce=b)
+        o += box("ambient amb-surface amb-fillet" + ("" if k == "paint" else " amb-edge-" + k), x, y, d, d, r, thickness=5, fillet_width=w, bounce=b)
     return o
 
 
 shots = []
-for sheet in ("heights", "forms"):
+for sheet in ("heights", "floats", "forms"):
     for paint, p in PAINT.items():
         for d, (key, fill) in MIX[paint].items():
             for turn in (0, 45):
@@ -82,7 +86,7 @@ for n in shots:
     have = np.asarray(Image.open(f"{out}/{n}.png").convert("L"), float)[:896, :1200]
     e = np.abs(have - want)
     Y = np.arange(896) / 2
-    parts = {"all": e} if sheet == "heights" else {"all": e, "openings": e[40:200], "gaps": e[280:440], "curves": e[500:660], "edges": e[720:860]}
+    parts = {"all": e} if sheet != "forms" else {"all": e, "openings": e[40:200], "gaps": e[280:440], "curves": e[500:660], "edges": e[720:860]}
     print(f"{n:22s}", "  ".join(f"{k} {np.median(v):.1f}/{v.mean():.1f}" for k, v in parts.items()), f" p99 {np.percentile(e, 99):.0f}")
     rows.setdefault((sheet, paint), []).append(np.hstack([want, have, np.clip(128 + (have - want) * 2, 0, 255)]))
 for k, v in rows.items():
