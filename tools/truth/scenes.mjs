@@ -128,6 +128,8 @@ export const SCENES = {
   },
   glass: {
     asks: "Frosted panes over parts and colour, resting and lifted: blur, tone and shadow through glass.",
+    /* What is behind glass is blurred a little differently on different processors. */
+    spot: 3.5,
     ground: PALE, lights: ["day", "night"],
     html: [
       [ORANGE, TEAL, BLACK, ORANGE, TEAL, BLACK].map((c, i) => round("amb-surface amb-fillet", 90 + i * 84, 130 + (i % 2) * 40, 60, { thickness: 2, albedo: c })),

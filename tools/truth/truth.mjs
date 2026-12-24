@@ -146,10 +146,10 @@ await browser.close();
 
 const round = (v) => Math.round(v * 100) / 100;
 let worse = 0;
-for (const { id } of shots) {
+for (const { id, name } of shots) {
   const r = results[id];
   const before = best[id]?.spots.split(" ").map(Number);
-  const spoiled = before ? r.spots.filter((v, i) => v > before[i] + SLACK.spot).length : 0;
+  const spoiled = before ? r.spots.filter((v, i) => v > before[i] + (SCENES[name].spot ?? SLACK.spot)).length : 0;
   const bad = !best[id] || spoiled || ["tone", "detail"].some((k) => r[k] > best[id][k] + SLACK[k]);
   r.bad = what === "check" && Boolean(bad);
   worse += r.bad;
