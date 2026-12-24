@@ -9,6 +9,8 @@
   --_unlit: color-mix(in srgb, var(--_light) 16%, #17181b);
 }
 .halo-rubber { position: absolute; inset: 0; border-radius: 50%; --amb-albedo: color(srgb-linear .028 .028 .031); }
+/* Piano black: darker than the rubber, and it mirrors the room */
+.halo-gloss.halo-gloss { --amb-albedo: color(srgb-linear .012 .012 .014); }
 .halo-well, .halo-slot, .halo-trough, .halo-opening.halo-opening { --amb-albedo: color(srgb-linear .005 .005 .006); --amb-bounce: 0; }
 
 /* ---- Knob --------------------------------------------------------------- */

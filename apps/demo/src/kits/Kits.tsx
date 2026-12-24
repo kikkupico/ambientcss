@@ -47,7 +47,7 @@ const KITS: Entry[] = [
   {
     name: "Halo",
     kit: haloKit,
-    about: "A stage controller: black rubber, with LEDs that show every value.",
+    about: "A stage controller: black rubber and gloss, with LEDs that show every value.",
     files: [haloCode, haloStyles],
   },
   {

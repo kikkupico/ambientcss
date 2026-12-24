@@ -78,8 +78,8 @@ put in your app and change as you like:
 
 - **Receiver**, a 1970s hi-fi: spun aluminium, engraved scales, bat toggles and pilot
   lamps. Its knob comes as `dial` (the default) or `selector`.
-- **Halo**, a stage controller: black rubber, with LEDs that show every value. Its knob
-  comes as `level` (the default) or `pan`, which lights from the middle.
+- **Halo**, a stage controller: black rubber and gloss, with LEDs that show every value. Its
+  knob comes as `level` (the default) or `pan`, which lights from the middle.
 - **Line**, outlines only: a short one to start your own from.
 
 Try and download them under **Ready-made kits** in the [Kit Builder](/kit-builder), or

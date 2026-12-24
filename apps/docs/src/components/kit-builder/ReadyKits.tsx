@@ -28,7 +28,7 @@ const READY: { file: string; label: string; kit: ControlKit; note: string }[] = 
     file: "halo-kit",
     label: "Halo",
     kit: haloKit,
-    note: "A stage controller: black rubber, with LEDs that show every value. The knob has a “pan” version."
+    note: "A stage controller: black rubber and gloss, with LEDs that show every value. The knob has a “pan” version."
   },
   { file: "line-kit", label: "Line", kit: lineKit, note: "Outlines only, with no light. A short one to start your own from." }
 ];

@@ -7,8 +7,9 @@
 
      <AmbientKitProvider kit={haloKit}>…your controls…</AmbientKitProvider>
 
-   A stage controller: black rubber, and light that shows every value. Rings of
-   LEDs round the knobs, a meter in each fader's slot, and keys lit from behind.
+   A stage controller: black rubber where it is held, piano black on the knob caps
+   and keys, and light that shows every value. Rings of LEDs round the knobs, a
+   meter in each fader's slot, and keys lit from behind.
 
    variant        AmbientKnob: "level" (default) lights from the start,
                   "pan" lights from the middle
@@ -48,7 +49,7 @@ function rotary(look: KitLook): KitDress {
       base: (
         <>
           <span className="halo-rubber halo-body ambient amb-surface amb-fillet amb-tall" />
-          <span className="halo-rubber halo-cap ambient amb-surface-concave amb-fillet" />
+          <span className="halo-rubber halo-gloss halo-cap ambient amb-surface-concave amb-fillet amb-mat-shiny" />
         </>
       ),
       actuator: (
@@ -85,7 +86,7 @@ function travel(): KitDress {
 function Pad({ children }: { children: ReactNode }) {
   return (
     <span className="halo-pad">
-      <span className="halo-rubber halo-key ambient amb-surface amb-fillet">
+      <span className="halo-rubber halo-gloss halo-key ambient amb-surface amb-fillet amb-mat-shiny">
         <span className="halo-text">{children}</span>
       </span>
       <span className="halo-leak amb-self-lit" />
