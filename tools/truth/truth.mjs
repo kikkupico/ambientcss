@@ -38,7 +38,9 @@ await mkdir(path.join(here, "truth"), { recursive: true });
 const file = (id) => path.join(dir, `${id}.html`);
 await Promise.all(shots.map((s) => writeFile(file(s.id), html(s.name, s.light, stylesheet))));
 
-const browser = await chromium.launch({ channel: "chrome" }).catch(() => chromium.launch());
+/* Drawn without the graphics card: cards differ by a level or so, and this is the same everywhere. */
+const flags = { args: ["--force-color-profile=srgb", "--disable-gpu"] };
+const browser = await chromium.launch({ channel: "chrome", ...flags }).catch(() => chromium.launch(flags));
 const context = await browser.newContext({ viewport: { width: 600, height: 448 }, deviceScaleFactor: 2 });
 /** Runs `job` over `list` on four pages. */
 async function each(list, job) {
