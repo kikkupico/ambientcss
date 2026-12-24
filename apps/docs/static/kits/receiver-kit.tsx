@@ -24,22 +24,32 @@ import "./receiver-kit.css";
 
 const vars = (values: Record<string, string | number>) => values as CSSProperties;
 
-/** Engraved round a knob: a fine scale, numbered 0 to 10. */
+/** Lines out from a knob's rim, in hundredths of its size. */
+function ticks(angles: number[], length: number) {
+  return angles
+    .map((deg) => {
+      const [x, y] = [Math.sin((deg * Math.PI) / 180), -Math.cos((deg * Math.PI) / 180)];
+      return `M${(57 * x).toFixed(2)} ${(57 * y).toFixed(2)}L${((57 + length) * x).toFixed(2)} ${((57 + length) * y).toFixed(2)}`;
+    })
+    .join("");
+}
+
+/** Engraved round a knob: a fine scale, numbered 0 to 10. The ticks are two paths,
+ *  not an element each: everything in a control is restyled as it turns. */
 function DialScale({ fine = 5 }: { fine?: number }) {
   const { travelStart, travelSweep } = useControlState();
-  const steps = 10 * fine;
+  const at = Array.from({ length: 10 * fine + 1 }, (_, i) => travelStart + (i / (10 * fine)) * travelSweep);
   return (
     <span className="receiver-scale" aria-hidden>
-      {Array.from({ length: steps + 1 }, (_, i) => {
-        const at = vars({ "--at": `${travelStart + (i / steps) * travelSweep}deg` });
-        const numbered = i % fine === 0;
-        return (
-          <span key={i} style={at}>
-            <i className={numbered ? "receiver-tick receiver-tick-long" : "receiver-tick"} />
-            {numbered ? <b className="receiver-number">{i / fine}</b> : null}
-          </span>
-        );
-      })}
+      <svg className="receiver-ticks" viewBox="-50 -50 100 100">
+        <path d={ticks(at.filter((_, i) => i % fine !== 0), 6)} opacity=".5" />
+        <path d={ticks(at.filter((_, i) => i % fine === 0), 9.6)} opacity=".95" />
+      </svg>
+      {at.filter((_, i) => i % fine === 0).map((deg, n) => (
+        <span key={n} style={vars({ "--at": `${deg}deg` })}>
+          <b className="receiver-number">{n}</b>
+        </span>
+      ))}
     </span>
   );
 }

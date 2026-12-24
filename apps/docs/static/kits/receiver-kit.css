@@ -23,17 +23,16 @@
 .receiver-knob { border-radius: 50%; margin: calc(var(--ambx-size) * .3); }
 .receiver-scale { position: absolute; top: 50%; left: 50%; color: var(--_ink); text-shadow: var(--_glow); }
 .receiver-scale > span { position: absolute; transform: rotate(var(--at)); }
-.receiver-tick {
+.receiver-ticks {
   position: absolute;
-  left: -.5px;
-  width: 1px;
-  height: calc(var(--ambx-size) * .05);
-  bottom: calc(var(--ambx-size) * .57);
-  background: currentColor;
-  opacity: .5;
-  box-shadow: var(--_glow);
+  left: calc(var(--ambx-size) * -.5);
+  top: calc(var(--ambx-size) * -.5);
+  width: var(--ambx-size);
+  height: var(--ambx-size);
+  overflow: visible;
+  filter: drop-shadow(0 0 3.1px color-mix(in srgb, var(--amb-lume) calc(var(--_dark) * 100%), transparent));
 }
-.receiver-tick-long { height: calc(var(--ambx-size) * .09); opacity: .95; }
+.receiver-ticks path { stroke: currentColor; stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .receiver-number {
   position: absolute;
   bottom: calc(var(--ambx-size) * .69);
@@ -47,6 +46,8 @@
 
 .receiver-skirt { --amb-width: var(--_n); --amb-thickness: calc(.2 * var(--_n)); --amb-fillet-width: calc(.025 * var(--_n)); }
 .receiver-top { inset: 15%; --amb-width: calc(.7 * var(--_n)); --amb-thickness: calc(.17 * var(--_n)); --amb-fillet-width: calc(.025 * var(--_n)); --amb-bounce: 0; }
+/* The marks turn over it, which would blend its grain again for every frame */
+.receiver-dial[data-dragging] .receiver-face { will-change: transform; }
 /* Grooves cut in the skirt, between its edge and the metal */
 .receiver-knurl {
   position: absolute;
