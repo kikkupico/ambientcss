@@ -97,7 +97,7 @@ button.puck:active { --amb-thickness: 9; }
 /* Up off the ball and back, so its blur, shadow and edges can be seen to follow */
 @keyframes lift { from { --amb-elevation: 0; } to { --amb-elevation: 24; } }
 @media (prefers-reduced-motion: no-preference) {
-  .sample .amb-mat-glass { animation: lift 2.4s ease-in-out infinite alternate; }
+  .is-seen .amb-mat-glass { animation: lift 2.4s ease-in-out infinite alternate; }
 }
 .tile-round { border-radius: 50%; }
 

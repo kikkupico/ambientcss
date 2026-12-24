@@ -136,9 +136,17 @@ function Lamp({ room }: { room: Room }) {
 function Samples({ room, samples, start, className = "", behind }: { room: Room; samples: Sample[]; start: number; className?: string; behind?: (sample: Sample) => ReactNode }) {
   const [picked, setPicked] = useState(start);
   const { classes, vars } = samples[picked]!;
+  /* What moves in here costs every frame, so it only does while it can be seen. */
+  const tiles = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const watch = new IntersectionObserver(([tile]) => setSeen(tile!.isIntersecting));
+    watch.observe(tiles.current!);
+    return () => watch.disconnect();
+  }, []);
   return (
     <Scene room={room}>
-      <div className={`samples ${className}`}>
+      <div ref={tiles} className={`samples ${className} ${seen ? "is-seen" : ""}`}>
         {samples.map((sample, i) => (
           <button key={sample.name} type="button" className="sample" aria-pressed={i === picked} onClick={() => setPicked(i)}>
             {behind?.(sample)}
