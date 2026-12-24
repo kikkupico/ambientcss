@@ -18,6 +18,9 @@ import { lowerLight } from "../rooms";
 import type { Room } from "../rooms";
 import { saveAs, zip } from "../../../docs/src/lib/zip";
 /* Not in the package: the docs site serves these files, to copy into an app. */
+import { arcadeKit } from "../../../docs/static/kits/arcade-kit";
+import arcadeCode from "../../../docs/static/kits/arcade-kit.tsx?raw";
+import arcadeStyles from "../../../docs/static/kits/arcade-kit.css?raw";
 import { haloKit } from "../../../docs/static/kits/halo-kit";
 import haloCode from "../../../docs/static/kits/halo-kit.tsx?raw";
 import haloStyles from "../../../docs/static/kits/halo-kit.css?raw";
@@ -37,6 +40,12 @@ type Entry = { name: string; kit: ControlKit; about: ReactNode; files?: [code: s
 const KITS: Entry[] = [
   { name: "Plugin", kit: pluginKit, about: "The default look, in the panel's own paint." },
   { name: "Field", kit: fieldKit, about: "Small hardware, in colours of its own." },
+  {
+    name: "Arcade",
+    kit: arcadeKit,
+    about: "A cabinet's control panel: glossy buttons, a steel spinner and a ball-top lever.",
+    files: [arcadeCode, arcadeStyles],
+  },
   {
     name: "Receiver",
     kit: receiverKit,
@@ -64,34 +73,36 @@ function download(name: string, [code, styles]: [string, string]) {
 
 /** The same controls for every kit, each with values of its own: shared ones would
  *  redraw every panel for a turn of one knob, which phones can't keep up with.
- *  Only `field` has words for a part's colour. */
+ *  Only `field` and `arcade` have words for a part's colour. */
 function Panel({ kit }: { kit: ControlKit }) {
   const [values, setValues] = useState(START);
   const set = (next: Partial<typeof START>) => setValues((now) => ({ ...now, ...next }));
-  const paint = (color: string) => (kit === fieldKit ? { look: { color } } : null);
+  const paint = (field: string | null, arcade: string) =>
+    kit === arcadeKit ? { look: { color: arcade } } : kit === fieldKit && field ? { look: { color: field } } : null;
   return (
     <AmbientKitProvider kit={kit}>
       <div className="kit-row">
-        <AmbientKnob label="Gain" {...paint("accent")} value={values.gain} onChange={(gain) => set({ gain })} />
-        <AmbientKnob label="Tone" value={values.tone} onChange={(tone) => set({ tone })} />
+        <AmbientKnob label="Gain" {...paint("accent", "red")} value={values.gain} onChange={(gain) => set({ gain })} />
+        <AmbientKnob label="Tone" {...paint(null, "blue")} value={values.tone} onChange={(tone) => set({ tone })} />
       </div>
       <div className="kit-row">
-        <AmbientFader label="Level" value={values.level} onChange={(level) => set({ level })} />
+        <AmbientFader label="Level" {...paint(null, "red")} value={values.level} onChange={(level) => set({ level })} />
         <div className="kit-keys">
-          <AmbientSwitch label="Loop" value={values.loop} onChange={(loop) => set({ loop })} />
-          <AmbientButton {...paint("black")} mode="toggle" aria-label="Play" value={values.playing} onChange={(playing) => set({ playing })}>
+          <AmbientSwitch label="Loop" {...paint(null, "green")} value={values.loop} onChange={(loop) => set({ loop })} />
+          <AmbientButton {...paint("black", "red")} mode="toggle" aria-label="Play" value={values.playing} onChange={(playing) => set({ playing })}>
             {values.playing ? "Stop" : "Play"}
           </AmbientButton>
         </div>
       </div>
       <AmbientSelect
+        {...paint(null, "yellow")}
         orientation="horizontal"
         aria-label="Bank"
         options={["A", "B", "C"].map((value) => ({ value }))}
         value={values.bank}
         onChange={(bank) => set({ bank: bank as string })}
       />
-      <AmbientSlider label="Mix" value={values.mix} onChange={(mix) => set({ mix })} />
+      <AmbientSlider label="Mix" {...paint(null, "blue")} value={values.mix} onChange={(mix) => set({ mix })} />
     </AmbientKitProvider>
   );
 }

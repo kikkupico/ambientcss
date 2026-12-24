@@ -8,6 +8,7 @@ import useBaseUrl from "@docusaurus/useBaseUrl";
 import { AmbientKitProvider, AmbientProvider } from "@ambientcss/components";
 import type { ControlKit } from "@ambientcss/components";
 import { saveAs, zip } from "../../lib/zip";
+import { arcadeKit } from "../../../static/kits/arcade-kit";
 import { haloKit } from "../../../static/kits/halo-kit";
 import { lineKit } from "../../../static/kits/line-kit";
 import { receiverKit } from "../../../static/kits/receiver-kit";
@@ -18,6 +19,12 @@ import { CONTROLS, ControlPreview, sceneStyle } from "./Stage";
 import type { PreviewState } from "./Stage";
 
 const READY: { file: string; label: string; kit: ControlKit; note: string }[] = [
+  {
+    file: "arcade-kit",
+    label: "Arcade",
+    kit: arcadeKit,
+    note: "A cabinet's control panel: glossy domed buttons, a steel spinner, a ball-top lever and lit keys. Paint a control with look={{ color: \"red\" }}."
+  },
   {
     file: "receiver-kit",
     label: "Receiver",

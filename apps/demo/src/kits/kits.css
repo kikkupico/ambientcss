@@ -1,7 +1,4 @@
-/* The two that are included, then three to download */
-.kits { display: grid; grid-template-columns: repeat(6, 1fr); gap: 48px 24px; }
-.kits > * { grid-column: span 2; }
-.kits > :nth-child(-n + 2) { grid-column: span 3; }
+.kits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px 24px; }
 .kit-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 22px; }
 .page .kits h3 { font: 400 14px "Michroma", sans-serif; }
 .kits small, .kit-get { font: 400 13px "Geist", system-ui, sans-serif; color: var(--quiet); }
@@ -22,4 +19,4 @@
 .kit-row { display: flex; justify-content: space-evenly; align-items: center; width: 100%; }
 .kit-keys { display: grid; justify-items: center; gap: 32px; }
 
-@media (max-width: 860px) { .kits { grid-template-columns: minmax(0, 1fr); } .kits > *, .kits > :nth-child(-n + 2) { grid-column: auto; } }
+@media (max-width: 860px) { .kits { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,142 @@
+/* Arcade kit. Load it after @ambientcss/components/styles.css.
+   Sizes, heights and paint only: the light is @ambientcss/css's.
+   --_n is a control's size as a plain number of px, for heights. */
+
+.arcade-spinner, .arcade-lever, .arcade-button, .arcade-rocker, .arcade-bank {
+  --_n: tan(atan2(var(--ambx-size), 1px));
+  --_plastic: var(--arcade-color, var(--ambx-accent));
+}
+.arcade-red { --arcade-color: #c8161d; }
+.arcade-blue { --arcade-color: #1450c8; }
+.arcade-yellow { --arcade-color: #eab308; }
+.arcade-green { --arcade-color: #127436; }
+.arcade-white { --arcade-color: #e4e4e0; }
+.arcade-black { --arcade-color: #1b1b1d; }
+
+/* Printed on plastic, so its ink follows the plastic */
+.arcade-text {
+  position: relative;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: oklch(from var(--_plastic) calc(.16 + .82 * max(0, min(1, (.76 - l) * 100))) .01 h);
+}
+
+/* ---- Spinner ------------------------------------------------------------ */
+
+.arcade-spinner { border-radius: 50%; margin: calc(var(--ambx-size) * .14); }
+/* A ring of printed dots, painted in as far as the value */
+.arcade-dots {
+  --_step: calc(var(--ambx-travel-sweep) / 20);
+  position: absolute;
+  inset: calc(var(--ambx-size) * -.14);
+  border-radius: 50%;
+  background: conic-gradient(from calc(var(--ambx-travel-start) - var(--_step) / 2), color-mix(in srgb, var(--amb-label) 35%, #0000) calc(var(--ambx-travel-sweep) + var(--_step)), #0000 0);
+  mask:
+    repeating-conic-gradient(from calc(var(--ambx-travel-start) - var(--_step) / 6), #000 0 calc(var(--_step) / 3), #0000 0 var(--_step)) intersect,
+    radial-gradient(closest-side, #0000 91%, #000 92% 97%, #0000 98%);
+}
+.arcade-dots-on { background: conic-gradient(from calc(var(--ambx-travel-start) - var(--_step) / 2), var(--_plastic) calc(var(--ambx-angle) - var(--ambx-travel-start) + var(--_step)), #0000 0); }
+.arcade-skirt, .arcade-steel { position: absolute; inset: 0; border-radius: 50%; }
+.arcade-skirt { --amb-albedo: color(srgb-linear .02 .02 .021); --amb-thickness: calc(.07 * var(--_n)); }
+.arcade-steel { inset: 9%; --amb-albedo: color(srgb-linear .5 .5 .5); --amb-width: calc(.82 * var(--_n)); --amb-thickness: calc(.34 * var(--_n)); --amb-fillet-width: calc(.03 * var(--_n)); --amb-bounce: 0; }
+.arcade-face { position: absolute; inset: calc(var(--amb-fillet-width) * 1px); border-radius: inherit; }
+/* Over the spun grain, which would be blended again for every frame */
+.arcade-spinner[data-dragging] .arcade-face { will-change: transform; }
+.arcade-turn { position: absolute; inset: 0; --_x: var(--_amb-x); --_y: var(--_amb-y); }
+.arcade-insert {
+  position: absolute;
+  left: 38%;
+  top: 17%;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  --amb-albedo: var(--_plastic);
+  --amb-thickness: calc(-.035 * var(--_n));
+  --amb-curve: .3;
+  --_amb-x: calc(var(--_x) * cos(var(--ambx-angle)) + var(--_y) * sin(var(--ambx-angle)));
+  --_amb-y: calc(var(--_y) * cos(var(--ambx-angle)) - var(--_x) * sin(var(--ambx-angle)));
+}
+
+/* ---- Lever -------------------------------------------------------------- */
+
+.ambx-travel.arcade-lever { --ambx-travel-track: calc(var(--ambx-size) * .9); --ambx-travel-thumb-w: calc(var(--ambx-size) * 1.15); --ambx-travel-thumb-h: calc(var(--ambx-size) * 1.15); }
+.arcade-plate { position: absolute; inset: calc(var(--ambx-size) * -.65) 0; border-radius: 7px; --amb-albedo: color(srgb-linear .3 .3 .31); --amb-thickness: 2; }
+.arcade-gate { position: absolute; inset: calc(var(--ambx-size) * .3) 32%; border-radius: 99px; --amb-albedo: color(srgb-linear .006 .006 .007); --amb-thickness: -8; }
+.ambx-travel-horizontal .arcade-plate { inset: 0 calc(var(--ambx-size) * -.65); }
+.ambx-travel-horizontal .arcade-gate { inset: 32% calc(var(--ambx-size) * .3); }
+.arcade-ball { position: absolute; inset: 0; border-radius: 50%; --amb-albedo: var(--_plastic); --amb-curve: .8; --amb-width: calc(1.15 * var(--_n)); --amb-thickness: calc(.75 * var(--_n)); --amb-bounce: 0; }
+.arcade-lever + .ambx-label.ambx-label { margin-top: calc(var(--ambx-grid) * 4.5); }
+.ambx-travel-lg.arcade-lever + .ambx-label.ambx-label { margin-top: calc(var(--ambx-grid) * 6.5); }
+
+/* ---- Buttons ------------------------------------------------------------ */
+
+.arcade-button {
+  --amb-albedo: var(--_plastic);
+  --amb-thickness: 6;
+  --amb-fillet-width: 2.5;
+  display: inline-grid;
+  min-width: calc(var(--ambx-grid) * 20);
+  min-height: calc(var(--ambx-grid) * 11);
+  padding: 7px;
+  border: 0;
+  border-radius: 99px;
+  font-family: inherit;
+  font-size: calc(var(--ambx-grid) * 2.5);
+  cursor: pointer;
+}
+.ambx-press-sm.arcade-button { min-width: calc(var(--ambx-grid) * 16); min-height: calc(var(--ambx-grid) * 9); padding: 6px; font-size: calc(var(--ambx-grid) * 2); }
+.ambx-press-lg.arcade-button { min-width: calc(var(--ambx-grid) * 25); min-height: calc(var(--ambx-grid) * 14); padding: 9px; font-size: calc(var(--ambx-grid) * 3); }
+:is(.arcade-button-round, .arcade-button-square).arcade-button { min-width: calc(var(--ambx-grid) * 15); aspect-ratio: 1; }
+.ambx-press-sm:is(.arcade-button-round, .arcade-button-square) { min-width: calc(var(--ambx-grid) * 11); }
+.ambx-press-lg:is(.arcade-button-round, .arcade-button-square) { min-width: calc(var(--ambx-grid) * 19); }
+.arcade-button-square.arcade-button { border-radius: 14px; }
+/* The gap the plunger moves in */
+.arcade-hole { display: grid; padding: 1.5px; border-radius: inherit; --amb-albedo: color(srgb-linear .005 .005 .006); --amb-thickness: -4; }
+.arcade-button:not(.arcade-button-square) .arcade-hole { border-radius: 99px; }
+.arcade-button-square .arcade-hole { border-radius: 8px; }
+.arcade-plunger {
+  display: grid;
+  place-items: center;
+  padding: 0 calc(var(--ambx-grid) * 3);
+  border-radius: inherit;
+  --amb-albedo: var(--_plastic);
+  --amb-curve: .4;
+  --amb-thickness: 6;
+  --amb-fillet-width: 2;
+  --amb-bounce: 0;
+}
+:is(.arcade-button-round, .arcade-button-square) .arcade-plunger { padding: 0; }
+/* Pushed below its collar, whose shadow then falls on it */
+:is(.arcade-button:active:not(:disabled), .arcade-button[aria-pressed="true"]) .arcade-plunger { --amb-thickness: -4; }
+.arcade-button:disabled, .arcade-bank .ambx-key:disabled { cursor: not-allowed; opacity: .45; }
+
+/* ---- Rocker ------------------------------------------------------------- */
+
+.ambx-latch.arcade-rocker { border-radius: 6px; }
+.arcade-bezel { position: absolute; inset: 0; padding: 3px; display: grid; grid-template-columns: 1fr 1fr; border-radius: 6px; --amb-albedo: color(srgb-linear .008 .008 .009); --amb-thickness: -5; }
+.arcade-half { --amb-albedo: color-mix(in srgb, var(--_plastic) 72%, #000); --amb-bounce: 0; --amb-thickness: calc(1 + 5 * var(--_side)); --amb-shade: calc(.62 + .38 * var(--_side)); }
+/* The half that is up when it is on, and the one that is up when it is off */
+.arcade-half-on { --_side: var(--ambx-percent); border-radius: 4px 0 0 4px; }
+.arcade-half-off { --_side: calc(1 - var(--ambx-percent)); border-radius: 0 4px 4px 0; }
+.arcade-rocker .arcade-lamp { inset: 3px; border-radius: 4px; opacity: var(--ambx-percent); }
+
+/* ---- Keys with a lamp inside -------------------------------------------- */
+
+.arcade-lamp.arcade-lamp {
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--_plastic), white 45%), color-mix(in oklab, var(--_plastic), white 8%));
+  box-shadow: 0 0 6.2px var(--_plastic);
+}
+.arcade-bank { display: inline-flex; flex-direction: column; gap: calc(var(--ambx-size) * .16); }
+.arcade-bank.ambx-bank-horizontal { flex-direction: row; }
+.arcade-bank .ambx-key { display: grid; font-family: inherit; font-size: calc(var(--ambx-select-label-size) * .9); }
+.arcade-key { position: relative; display: grid; padding: 3px; border-radius: 7px; --amb-albedo: color(srgb-linear .008 .008 .009); --amb-thickness: -4; }
+.arcade-lens { display: grid; place-items: center; border-radius: 4px; --amb-albedo: color-mix(in srgb, var(--_plastic) 46%, #000); --amb-thickness: 5; --amb-fillet-width: 1.5; --amb-bounce: 0; }
+.arcade-lens .arcade-text { color: #fff; }
+.arcade-lamp .arcade-text { color: color-mix(in oklab, var(--_plastic), #000 78%); }
+.arcade-key .arcade-lamp { inset: 3px; display: grid; place-items: center; border-radius: 4px; opacity: 0; transition: opacity 90ms; }
+.arcade-bank .ambx-key[data-on] .arcade-lamp { opacity: 1; }
+.arcade-bank .ambx-key[data-on] .arcade-lens { --amb-thickness: 2; }
+.arcade-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 8px; }
