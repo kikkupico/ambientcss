@@ -69,6 +69,25 @@ const HOLES = Array.from({ length: 12 }, (_, i) => i);
 
 type Direction = { x: number; y: number };
 
+const OVERHEAD = 4;
+/** Eighths of a turn from the top, clockwise, that a circle is round the middle one. */
+const eighths = (spot: number) => Math.round(Math.atan2((spot % 3) - 1, 1 - Math.floor(spot / 3)) / (Math.PI / 4));
+/** The circle on the lamp's side, or the middle one if it is nearly overhead. */
+function spotOf({ x, y }: Direction): number {
+  if (Math.hypot(x, y) < 0.2) return OVERHEAD;
+  const side = (Math.round(Math.atan2(x, -y) / (Math.PI / 4)) + 8) % 8;
+  return SPOTS.findIndex((_, i) => i !== OVERHEAD && (eighths(i) + 8) % 8 === side);
+}
+/** Where a circle puts the lamp: the room's own is on `home`, and the others are
+ *  that one turned by eighths, as high as it is. */
+function lampAt(spot: number, home: number, lamp: Direction): Direction {
+  if (spot === home) return lamp;
+  if (spot === OVERHEAD) return { x: 0, y: 0 };
+  const [from, turn] = home === OVERHEAD ? [{ x: 0, y: -1 }, eighths(spot)] : [lamp, eighths(spot) - eighths(home)];
+  const [cos, sin] = [Math.cos((turn * Math.PI) / 4), Math.sin((turn * Math.PI) / 4)];
+  return { x: from.x * cos - from.y * sin, y: from.x * sin + from.y * cos };
+}
+
 /** The direction, swinging round to where it is told to be, or up overhead. */
 function useSwing(to: Direction, moving: boolean): Direction {
   const [at, setAt] = useState(to);
@@ -97,11 +116,15 @@ function useSwing(to: Direction, moving: boolean): Direction {
 }
 
 function Lamp({ room }: { room: Room }) {
-  /* None until one is picked: the panel opens under the room's own lamp. */
-  const [spot, setSpot] = useState<number | null>(null);
-  const to = spot === null ? { x: room.theme.lightX, y: room.theme.lightY } : { x: (spot % 3) - 1, y: Math.floor(spot / 3) - 1 };
+  const { lightX: x, lightY: y } = room.theme;
+  const home = spotOf({ x, y });
+  /* A pick lasts until the room's lamp moves; then the panel is under that again. */
+  const [pick, setPick] = useState({ spot: home, x, y });
+  const picked = pick.x === x && pick.y === y;
+  const spot = picked ? pick.spot : home;
+  const to = lampAt(spot, home, { x, y });
   /* The room glides by itself; only a pick needs the swing. */
-  const at = useSwing(to, spot !== null);
+  const at = useSwing(to, picked);
   return (
     <Scene room={{ ...room, theme: { ...room.theme, lightX: at.x, lightY: at.y } }}>
       <div className="pucks">
@@ -116,7 +139,7 @@ function Lamp({ room }: { room: Room }) {
               className={`puck ambient amb-surface amb-fillet ${SHAPES_OF_SPOTS[(i + Math.floor(i / 3)) % 3]}`}
               aria-label={name}
               aria-pressed={i === spot}
-              onClick={() => setSpot(i)}
+              onClick={() => setPick({ spot: i, x, y })}
             >
               <span className="puck-light amb-self-lit" />
             </button>
@@ -124,7 +147,7 @@ function Lamp({ room }: { room: Room }) {
         </div>
       </div>
       <Screen>
-        {`${tag("amb-scene", { "--amb-light-x": +to.x.toFixed(2), "--amb-light-y": +to.y.toFixed(2) })}
+        {`${tag("amb-scene", { "--amb-light-x": +(to.x || 0).toFixed(2), "--amb-light-y": +(to.y || 0).toFixed(2) })}
   ${tag("ambient amb-surface-convex amb-fillet", { "--amb-thickness": 14 })}</div>
 </div>`}
       </Screen>
