@@ -1,0 +1,200 @@
+/* Receiver kit. Load it after @ambientcss/components/styles.css.
+   Sizes, heights and paint only: the light is @ambientcss/css's.
+   --_n is a control's size as a plain number of px, for heights. */
+
+.receiver-knob, .receiver-travel, .receiver-toggle, .receiver-bank {
+  --_n: tan(atan2(var(--ambx-size), 1px));
+  --_accent: var(--receiver-accent, var(--ambx-accent));
+  /* The marks are luminous, like a watch's: plain ink by day, and the scene's
+     --amb-lume (set its hue with --amb-lume-hue) once the lamp is down. */
+  --_dark: max(0, min(1, (.5 - var(--_amb-key) * var(--_ref) / .6396) * 5));
+  --_glow: 0 0 6.2px color-mix(in srgb, var(--amb-lume) calc(var(--_dark) * 100%), transparent);
+  --_ink: color-mix(in oklab, var(--amb-lume) calc(var(--_dark) * 100%), var(--amb-label));
+}
+/* Lit from within, so over the scene's fade */
+.receiver-scale.receiver-scale, .receiver-rule.receiver-rule { z-index: 10; }
+.receiver-black { position: absolute; inset: 0; border-radius: 50%; --amb-albedo: color(srgb-linear .02 .02 .021); }
+.receiver-metal { position: absolute; inset: 0; border-radius: 50%; --amb-albedo: color(srgb-linear .5 .5 .5); }
+.receiver-face { position: absolute; inset: calc(var(--amb-fillet-width) * 1px); border-radius: inherit; }
+.receiver-text { position: relative; color: #060607; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---- Knobs -------------------------------------------------------------- */
+
+.receiver-knob { border-radius: 50%; margin: calc(var(--ambx-size) * .3); }
+.receiver-scale { position: absolute; top: 50%; left: 50%; color: var(--_ink); text-shadow: var(--_glow); }
+.receiver-scale > span { position: absolute; transform: rotate(var(--at)); }
+.receiver-tick {
+  position: absolute;
+  left: -.5px;
+  width: 1px;
+  height: calc(var(--ambx-size) * .05);
+  bottom: calc(var(--ambx-size) * .57);
+  background: currentColor;
+  opacity: .5;
+  box-shadow: var(--_glow);
+}
+.receiver-tick-long { height: calc(var(--ambx-size) * .09); opacity: .95; }
+.receiver-number {
+  position: absolute;
+  bottom: calc(var(--ambx-size) * .69);
+  font-weight: 500;
+  font-size: max(6px, calc(var(--ambx-size) * .115));
+  line-height: 1;
+  transform: translateX(-50%) rotate(calc(var(--at) * -1));
+}
+.ambx-rotary-sm .receiver-number { display: none; }
+.ambx-rotary-sm.receiver-knob { margin: calc(var(--ambx-size) * .2); }
+
+.receiver-skirt { --amb-width: var(--_n); --amb-thickness: calc(.2 * var(--_n)); --amb-fillet-width: calc(.025 * var(--_n)); }
+.receiver-top { inset: 15%; --amb-width: calc(.7 * var(--_n)); --amb-thickness: calc(.17 * var(--_n)); --amb-fillet-width: calc(.025 * var(--_n)); --amb-bounce: 0; }
+/* Grooves cut in the skirt, between its edge and the metal */
+.receiver-knurl {
+  position: absolute;
+  inset: 1.5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgb(0 0 0 / .75) 0 2.5deg, rgb(255 255 255 / .09) 3.5deg 5deg, rgb(0 0 0 / .75) 6deg);
+  mask: radial-gradient(closest-side, #0000 74%, #000 75.5% 99%, #0000);
+}
+/* Painted on the skirt, then cut into the metal in line with it */
+.receiver-mark, .receiver-engraved { position: absolute; left: calc(50% - var(--ambx-size) * .02); width: calc(var(--ambx-size) * .04); }
+/* Over the scene's fade, which would turn the mark's colour yellow */
+.receiver-dial > .ambx-frame-actuator { z-index: 10; }
+.receiver-mark { top: 1.5%; height: 12.5%; background: var(--_accent); }
+.receiver-engraved { top: 19%; height: 21%; border-radius: 9px; background: color-mix(in oklab, var(--amb-lume) calc(var(--_dark) * 100%), #101114); box-shadow: var(--_glow); }
+
+/* A black pointer knob. It turns under a lamp that doesn't, so its light is worked
+   out in its own turned directions. That takes two elements. */
+.receiver-foot { inset: 6%; --amb-thickness: calc(.09 * var(--_n)); --amb-fillet-width: calc(.03 * var(--_n)); }
+.receiver-turn, .receiver-turned { position: absolute; inset: 0; }
+.receiver-turn { --_lx: var(--_amb-x); --_ly: var(--_amb-y); }
+.receiver-turned {
+  --_amb-x: calc(var(--_lx) * cos(var(--ambx-angle)) + var(--_ly) * sin(var(--ambx-angle)));
+  --_amb-y: calc(var(--_ly) * cos(var(--ambx-angle)) - var(--_lx) * sin(var(--ambx-angle)));
+}
+.receiver-wing {
+  inset: -3% 34% 3%;
+  border-radius: calc(var(--ambx-size) * .16) calc(var(--ambx-size) * .16) calc(var(--ambx-size) * .1) calc(var(--ambx-size) * .1);
+  --amb-thickness: calc(.2 * var(--_n));
+  --amb-fillet-width: calc(.05 * var(--_n));
+  --amb-bounce: 0;
+}
+.receiver-wing-line { position: absolute; left: calc(50% - var(--ambx-size) * .018); top: 4%; width: calc(var(--ambx-size) * .036); height: 36%; border-radius: 9px; background: color-mix(in oklab, var(--amb-lume) calc(var(--_dark) * 100%), #eceae4); box-shadow: var(--_glow); }
+
+/* ---- Fader and slider --------------------------------------------------- */
+
+.ambx-travel.receiver-travel { --ambx-travel-track: calc(var(--ambx-size) * .25); }
+.ambx-travel-vertical.receiver-travel { --ambx-travel-thumb-w: calc(var(--ambx-size) * 1.05); --ambx-travel-thumb-h: calc(var(--ambx-size) * 1.6); }
+.ambx-travel-horizontal.receiver-travel { --ambx-travel-thumb-w: calc(var(--ambx-size) * 1.6); --ambx-travel-thumb-h: calc(var(--ambx-size) * 1.05); }
+.receiver-slot { position: absolute; inset: calc(var(--ambx-size) * -.5) 0; border-radius: 99px; --amb-albedo: color(srgb-linear .008 .008 .009); --amb-thickness: -12; --amb-bounce: 0; }
+.ambx-travel-horizontal .receiver-slot { inset: 0 calc(var(--ambx-size) * -.5); }
+
+.receiver-rule { position: absolute; inset: 0; color: var(--_ink); }
+.receiver-rule i {
+  --_l: calc(var(--ambx-size) * .22);
+  position: absolute;
+  bottom: calc(var(--at) * 100% - .5px);
+  left: calc(50% - var(--ambx-size) * .95);
+  width: calc(var(--ambx-size) * 1.9);
+  height: 1px;
+  background: linear-gradient(90deg, currentColor var(--_l), #0000 0 calc(100% - var(--_l)), currentColor 0);
+  opacity: .6;
+}
+.receiver-rule .receiver-rule-long { --_l: calc(var(--ambx-size) * .36); opacity: 1; }
+.ambx-travel-horizontal .receiver-rule i {
+  left: calc(var(--at) * 100% - .5px);
+  bottom: calc(50% - var(--ambx-size) * .95);
+  width: 1px;
+  height: calc(var(--ambx-size) * 1.9);
+  background: linear-gradient(currentColor var(--_l), #0000 0 calc(100% - var(--_l)), currentColor 0);
+}
+.receiver-thumb { border-radius: 3px; --amb-thickness: calc(.42 * var(--_n)); --amb-fillet-width: 1.2; --amb-bounce: 0; }
+/* Finger grooves on both sides of the line one reads */
+.receiver-ribs {
+  --_way: 180deg;
+  position: absolute;
+  inset: 1.5px;
+  background: repeating-linear-gradient(var(--_way), rgb(0 0 0 / .6) 0 1px, rgb(255 255 255 / .28) 1px 1.6px, #0000 1.6px 3.2px);
+  mask: linear-gradient(var(--_way), #0000 7%, #000 0 36%, #0000 0 64%, #000 0 93%, #0000 0);
+}
+.receiver-thumb-line { position: absolute; inset: calc(50% - 1px) 1px; background: var(--_accent); }
+.ambx-travel-horizontal .receiver-ribs { --_way: 90deg; }
+.ambx-travel-horizontal .receiver-thumb-line { inset: 1px calc(50% - 1px); }
+.receiver-travel.ambx-travel-horizontal + .ambx-label { margin-top: calc(var(--ambx-grid) * 5); }
+.receiver-travel.ambx-travel-vertical + .ambx-label { margin-top: calc(var(--ambx-grid) * 5); }
+
+/* ---- Keys --------------------------------------------------------------- */
+
+.receiver-opening.receiver-opening { background: color(srgb-linear .003 .003 .0035); --amb-thickness: -9; --amb-bounce: 0; padding: 2px; border-radius: 5px; }
+.receiver-metal.receiver-key {
+  position: relative;
+  inset: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  --amb-thickness: 4;
+  --amb-fillet-width: 1;
+  --amb-bounce: 0;
+}
+.receiver-button {
+  border: 0;
+  cursor: pointer;
+  display: inline-grid;
+  min-width: calc(var(--ambx-grid) * 16);
+  min-height: calc(var(--ambx-grid) * 8);
+  font-family: inherit;
+  font-size: calc(var(--ambx-grid) * 2.25);
+}
+.receiver-button .receiver-key { padding: 0 calc(var(--ambx-grid) * 2.5); }
+.ambx-press-sm.receiver-button { min-width: calc(var(--ambx-grid) * 13); min-height: calc(var(--ambx-grid) * 6.5); font-size: calc(var(--ambx-grid) * 2); }
+.ambx-press-lg.receiver-button { min-width: calc(var(--ambx-grid) * 20); min-height: calc(var(--ambx-grid) * 10); font-size: calc(var(--ambx-grid) * 2.75); }
+:is(.receiver-button-round, .receiver-button-square).receiver-button { min-width: calc(var(--ambx-grid) * 11); aspect-ratio: 1; }
+.ambx-press-sm:is(.receiver-button-round, .receiver-button-square) { min-width: calc(var(--ambx-grid) * 9); }
+.ambx-press-lg:is(.receiver-button-round, .receiver-button-square) { min-width: calc(var(--ambx-grid) * 14); }
+:is(.receiver-button-round, .receiver-button-square) .receiver-key { padding: 0; }
+.receiver-button-round.receiver-opening, .receiver-button-round .receiver-metal.receiver-key { border-radius: 50%; }
+.receiver-button:active:not(:disabled) .receiver-metal.receiver-key { --amb-thickness: .6; }
+.receiver-button[aria-pressed="true"] .receiver-metal.receiver-key { --amb-thickness: 1.2; }
+
+.receiver-press-lamp.receiver-press-lamp { position: absolute; left: calc(50% - 7px); bottom: 10%; width: 14px; height: 2px; border-radius: 1px; background: var(--receiver-accent, var(--ambx-accent)); opacity: 0; }
+.receiver-button[aria-pressed="true"] .receiver-press-lamp { opacity: 1; }
+
+.receiver-bank { display: inline-flex; flex-direction: column; gap: 2px; }
+.receiver-bank.ambx-bank-horizontal { flex-direction: row; }
+.receiver-bank .ambx-key { font-family: inherit; font-size: calc(var(--ambx-select-label-size) * .8); }
+.receiver-bank .receiver-metal.receiver-key { box-sizing: border-box; min-width: var(--ambx-select-size); height: 100%; padding: 0 8px; grid-template-rows: 32% 1fr; }
+.receiver-bank .ambx-key[data-on] .receiver-metal.receiver-key { --amb-thickness: 1.2; }
+/* A pilot lamp behind a slit: the lit one is always there, so that switching it
+   moves nothing between layers */
+.receiver-lamp { position: relative; align-self: end; width: 14px; height: 4px; border-radius: 1px; background: #1b1715; }
+.receiver-lamp-on.receiver-lamp-on { position: absolute; inset: 0; border-radius: inherit; background: var(--amb-led-color, var(--_accent)); box-shadow: 0 0 6.2px var(--amb-led-color, var(--_accent)); opacity: var(--ambx-percent); }
+:is(.receiver-button, .receiver-bank .ambx-key):disabled { cursor: not-allowed; opacity: .45; }
+.receiver-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 4px; }
+
+/* ---- Switch: a bat toggle, over a well that lights up behind it ---------- */
+
+/* The value itself eases, as the lever's length and its tip both follow it */
+.receiver-toggle { border-radius: 99px; transition: --ambx-percent 130ms ease-out; }
+.receiver-toggle.ambx-latch[data-animate] > .ambx-frame-actuator { transition: none; }
+.ambx-latch.receiver-toggle {
+  --ambx-latch-thumb-w: calc(var(--ambx-switch-h) * .62);
+  --ambx-latch-thumb-h: calc(var(--ambx-switch-h) * .62);
+  --ambx-latch-inset: calc(var(--ambx-switch-h) * .04);
+  --_reach: calc((var(--ambx-switch-w) - var(--ambx-latch-thumb-w)) / 2 - var(--ambx-latch-inset));
+}
+.receiver-well { position: absolute; inset: 21% 0; border-radius: 99px; --amb-albedo: color(srgb-linear .006 .006 .007); --amb-thickness: -6; --amb-bounce: 0; }
+.receiver-well-light.receiver-well-light { position: absolute; left: 10%; top: calc(50% - 1.5px); width: 14%; height: 3px; border-radius: 2px; background: var(--_accent); box-shadow: 0 0 6.2px var(--_accent); opacity: var(--ambx-percent); }
+.receiver-nut { inset: 0 auto; left: calc(50% - var(--ambx-switch-h) / 2); width: var(--ambx-switch-h); --amb-thickness: 3; --amb-fillet-width: 1; --amb-albedo: color(srgb-linear .16 .16 .165); }
+.receiver-lever {
+  inset: auto;
+  border-radius: 99px;
+  top: 32%;
+  height: 36%;
+  left: calc(50% + min(0, var(--ambx-percent) * 2 - 1) * var(--_reach) - var(--ambx-switch-h) * .18);
+  width: calc(abs(var(--ambx-percent) * 2 - 1) * var(--_reach) + var(--ambx-switch-h) * .36);
+  --amb-thickness: calc(.3 * var(--_n));
+  --amb-fillet-width: 1;
+  --amb-bounce: 0;
+}
+.receiver-tip { --amb-thickness: calc(.4 * var(--_n)); --amb-fillet-width: 1; --amb-curve: .4; --amb-bounce: 0; }
+
+@media (prefers-reduced-motion: reduce) { .receiver-toggle { transition: none; } }
