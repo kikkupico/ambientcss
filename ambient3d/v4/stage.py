@@ -215,12 +215,12 @@ CROWN = 6.0     # degrees a gloss part's face leans at its rim, whatever its siz
 WINDOW = 65.0   # degrees the window stands round from the top, anticlockwise
 
 
-def lacquer(cx, cy, half, curve=(0, 0), rough=.05):
-    """A clear gloss over black, crowned: its normals lean CROWN degrees at `half`
+def lacquer(cx, cy, half, curve=(0, 0), rough=.05, color=(0, 0, 0)):
+    """A clear gloss over a paint, crowned: its normals lean CROWN degrees at `half`
     mm from the centre, along each axis, while the part stays flat. `curve` is the
     slope there of a dome (+), which adds to that, or of a dish (-), which takes
     its place."""
-    m = finish("Lacquer", (0, 0, 0), 1, spec=0)
+    m = finish("Lacquer", color, 1, spec=0)
     nt = m.node_tree
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value, b.inputs["Coat IOR"].default_value = 1, rough, 1.5
@@ -242,13 +242,16 @@ def lacquer(cx, cy, half, curve=(0, 0), rough=.05):
 PANES = [(-.36, 0), (-.36, 1.05), (-.12, 1.05), (-.12, 0), (.04, 0), (.04, 2.7), (1.4, .4), (2.4, 0)]
 
 
-def window():
+def window(level=1.0, on=()):
     """What gloss mirrors: a softbox as product photographers hang it, lit from
     behind so that it is hot at its near edge and fades outwards, with a bar across
     it that leaves a thin strip. It is part of the room and stays put, wherever the
     lamp goes. Only gloss sees it, so it lights nothing. A crowned face shows
     2 * CROWN degrees of room each way, so its size doesn't matter, and the box is so
-    far off that every part sees it alike."""
+    far off that every part sees it alike. `on` is the parts it shows in, if not all."""
+    seen = bpy.data.collections.new("Glossy") if on else None
+    for part in on:
+        seen.objects.link(part)
     z = 1e5
     y = lambda q: math.tan(math.radians(2 * CROWN) * q) * z
     last = PANES[-1][1]
@@ -258,10 +261,12 @@ def window():
             u0, u1, e = a + (b - a) * i / n, a + (b - a) * (i + 1) / n, p + (q - p) * (i + .5) / n
             me = bpy.data.meshes.new("Pane")
             me.from_pydata([(-2e5, y(u0), z), (2e5, y(u0), z), (2e5, y(u1), z), (-2e5, y(u1), z)], [], [(0, 1, 2, 3)])
-            me.materials.append(ink("Pane", (1, 1, 1), e))
+            me.materials.append(ink("Pane", (1, 1, 1), e * level))
             o = bpy.data.objects.new("Pane", me)
             bpy.context.collection.objects.link(o)
             o.rotation_euler = (0, 0, math.radians(WINDOW))
+            if on:
+                o.light_linking.receiver_collection = seen
             for ray in ("camera", "diffuse", "transmission", "volume_scatter", "shadow"):
                 setattr(o, f"visible_{ray}", False)
 

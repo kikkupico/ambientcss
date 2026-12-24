@@ -95,6 +95,7 @@ export function measure() {
         sink: has(el, "amb-surface-concave") ? curve : has(el, "amb-surface-convex") ? -curve : 0,
         edge: number(style, "--amb-fillet-width"),
         cut: has(el, "amb-edge-cut"),
+        shiny: has(el, "amb-mat-shiny"),
         paint: linear(style.getPropertyValue("--_paint")).slice(0, 3),
       });
     } else {
