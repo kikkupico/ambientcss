@@ -30,7 +30,7 @@ const WAYS: Way[] = [
   },
   {
     name: "Tailwind and shadcn/ui",
-    about: "Adds the stylesheet, and a lamp for light and dark. For a kit, end it with arcade-kit, receiver-kit, halo-kit or line-kit.",
+    about: "Adds the stylesheet, and a lamp for light and dark. For a kit, end it with receiver-kit, halo-kit or line-kit.",
     command: "npx shadcn@latest add kikkupico/ambientcss/ambient",
     use: "",
     href: `${DOCS}guide/tailwind-shadcn`,

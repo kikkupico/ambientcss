@@ -192,7 +192,7 @@ files each, to copy into your app and change:
 | Halo | A stage controller, with LEDs | `npx shadcn@latest add kikkupico/ambientcss/halo-kit` |
 | Line | Outlines, to start your own from | `npx shadcn@latest add kikkupico/ambientcss/line-kit` |
 
-[See them all at work](https://ambientcss.com/#components), or [get them without shadcn](https://kikkupico.github.io/ambientcss/ambient-components/kits/#kits-to-download).
+[Try them all](https://kikkupico.github.io/ambientcss/kit-builder) under Ready-made kits, or [get them without shadcn](https://kikkupico.github.io/ambientcss/ambient-components/kits/#kits-to-download).
 
 ---
 
