@@ -1393,6 +1393,13 @@
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_gloss))
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_gloss)));
 }
+/* The window is as bright as the lamp, not as the lamp's light at the dim end; the
+   fade over the scene lifts it, by as much as it lifts a face a third of the way in
+   (tools/truth, "gloss"). */
+:where(.amb-scene) .amb-mat-shiny {
+  --_mirror: calc(.04 * var(--_amb-key) * var(--_ref) / .6396 * var(--_amb-dd) / (var(--_amb-fd) + .0001
+    + (1 - var(--_amb-over)) * var(--_amb-key) * (var(--_amb-a) * exp(-.33 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-over) * var(--_amb-top)));
+}
 :where(.amb-scene) .amb-mat-glass { --amb-light-saturation: var(--_amb-sat); }   /* its veil is all lamp */
 :where(.amb-scene) .amb-mat-blasted { --_grain-alpha: .25; }
 :where(.amb-scene) .amb-mat-brushed,

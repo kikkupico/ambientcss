@@ -17,6 +17,7 @@
     "demo:deploy": "pnpm --filter @ambientcss/css build && pnpm --filter @ambientcss/components build && pnpm --filter @ambientcss/traced build && pnpm --filter demo build && pnpm --filter demo deploy",
     "sizes": "node scripts/sizes.mjs",
     "speed": "node tools/css-harness/speed.mjs && node scripts/sizes.mjs",
+    "truth": "node tools/truth/truth.mjs check",
     "api:check": "pnpm --filter @ambientcss/css api:check",
     "hero:film": "node tools/hero-film/record.mjs measure && blender -b -P ambient3d/v4/console.py -- day --samples 48 && blender -b -P ambient3d/v4/console.py -- night --samples 48 && node tools/hero-film/record.mjs frames && python3 tools/hero-film/assemble.py",
     "release:check": "pnpm api:check && pnpm build && pnpm typecheck && pnpm test",

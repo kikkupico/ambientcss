@@ -127,8 +127,14 @@ Each rule is fitted to Blender renders of plain shapes: raised discs from 2 to
 three heights and two paints. A script draws the same shapes with these classes and compares them.
 The typical difference is about 1 level in 255 on dark paint and 1 to 3 on pale.
 
+Whole layouts are checked too: cards with controls on them, keys in a tray, toggles, gloss,
+glass and coloured plates. Blender builds each one from the web page itself, and every change to
+the CSS is compared with it. The average difference is about 3 levels in 255, and about 1.5 in
+the ray traced mode. The scenes are in
+[`tools/truth`](https://github.com/kikkupico/ambientcss/tree/master/tools/truth).
+
 It is weakest in a few places. Deep openings come out a little light in dark
 paint, and very tall parts cast slightly soft shadows. Brushed metal is off by
-up to a quarter when the lamp is at an angle to its grain, and glass has not been
-fitted to scenes yet. The scripts are in
+up to a quarter when the lamp is at an angle to its grain. A shadow does not know what it falls on, so it
+crosses a neighbouring part as if the panel went on. The scripts are in
 [`ambient3d/v4`](https://github.com/kikkupico/ambientcss/tree/master/ambient3d/v4).

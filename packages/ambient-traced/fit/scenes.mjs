@@ -33,5 +33,5 @@ try {
   await Promise.all([worker(), worker(), worker()]);
 } finally {
   await browser.close();
-  await server.close();
 }
+process.exit(process.exitCode);   // closing the server can wait forever for its sockets
