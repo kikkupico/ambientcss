@@ -1,5 +1,21 @@
 # Ambient CSS
 
-> Physically based lighting for CSS: shadows, edges, materials and glows that respond to one global light.
+> Physically based light for CSS. Place one lamp, and every shadow, edge and highlight follows from it. Parts have heights in px, not shadows. One 10 kB stylesheet, no JavaScript. React controls (knobs, faders, switches) and kits are optional.
 
-- [Documentation](https://kikkupico.github.io/ambientcss/): the stylesheet (`@ambientcss/css`), the React components (`@ambientcss/components`) and how to use them. Start here if you are building a UI and want realistic shadows.
+Install: `npm i @ambientcss/css`, and `npm i @ambientcss/components` for React.
+Agent skills: `npx skills add kikkupico/ambientcss`.
+shadcn registry: `npx shadcn@latest add kikkupico/ambientcss/ambient` (or `arcade-kit`, `receiver-kit`, `halo-kit`, `line-kit`).
+
+## Read first
+
+- [Light an app or design system](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/SKILL.md): setup, a table of parts and heights, and the rules that are easy to miss
+- [With Tailwind and shadcn/ui](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/references/tailwind-shadcn.md): the import line, and what to change in each component
+- [Control panels and kits](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-kits/SKILL.md): React controls, their props and the ready-made kits
+- [Design a new kit](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-kits/references/new-kit.md)
+
+## Documentation
+
+- [Scenes](https://kikkupico.github.io/ambientcss/ambient-css/scene/): the light, shapes, edges and limits
+- [Classes](https://kikkupico.github.io/ambientcss/ambient-css/classes/): every class
+- [Components](https://kikkupico.github.io/ambientcss/ambient-components/overview/): the React controls
+- [Kits](https://kikkupico.github.io/ambientcss/ambient-components/kits/): using and writing kits

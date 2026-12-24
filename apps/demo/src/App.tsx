@@ -4,6 +4,7 @@ import { AmbientProvider, AmbientSelect, AmbientSwitch } from "@ambientcss/compo
 import { AmbientTraced } from "@ambientcss/traced/react";
 import type { AmbientTracedStatus } from "@ambientcss/traced/react";
 import "@ambientcss/traced/traced.css";
+import { Copy } from "./Copy";
 import { Css } from "./Css";
 import { Head } from "./Head";
 import { Install } from "./Install";
@@ -74,6 +75,11 @@ export function App() {
       <header className="hero">
         <h1>Physically based CSS</h1>
         <p>Place one lamp, and every shadow, edge and curve follows.</p>
+        <div className="hero-get">
+          <code>npm i @ambientcss/css</code>
+          <Copy text="npm i @ambientcss/css" />
+          <a className="more" href="#installation">React, shadcn, AI agents</a>
+        </div>
         <video
           key={dark ? "night" : "day"}
           className="film"

@@ -10,14 +10,17 @@ Ambient CSS is organized as two main packages:
 ## Install
 
 ```bash
-pnpm add @ambientcss/components @ambientcss/css
+npm install @ambientcss/components @ambientcss/css
 ```
 
 If you only need CSS utilities:
 
 ```bash
-pnpm add @ambientcss/css
+npm install @ambientcss/css
 ```
+
+In a Tailwind or shadcn/ui project, see [Tailwind and shadcn/ui](./tailwind-shadcn.md). To let an AI agent do it,
+see [With an AI agent](./ai-agents.md).
 
 ## Basic React setup
 

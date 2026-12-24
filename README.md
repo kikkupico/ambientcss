@@ -1,8 +1,12 @@
 # Ambient CSS
 
-**A physics-based lighting system for CSS.** Define a light source, and every shadow, highlight, and surface gradient follows from it — no more hand-tuned `shadow-sm` / `shadow-md` / `shadow-lg`.
+**Physically based light for CSS.** Place one lamp, and every shadow, edge and highlight on the page follows from it. No more hand-tuned `shadow-sm`, `shadow-md`, `shadow-lg`.
 
-[Live Demo](https://ambientcss.com/) &nbsp;&bull;&nbsp; [Documentation](https://kikkupico.github.io/ambientcss/) &nbsp;&bull;&nbsp; [npm (@ambientcss/css)](https://www.npmjs.com/package/@ambientcss/css) &nbsp;&bull;&nbsp; [npm (@ambientcss/components)](https://www.npmjs.com/package/@ambientcss/components)
+```bash
+npm install @ambientcss/css
+```
+
+[Live demo](https://ambientcss.com/) &nbsp;&bull;&nbsp; [Documentation](https://kikkupico.github.io/ambientcss/) &nbsp;&bull;&nbsp; [Kits](#kits) &nbsp;&bull;&nbsp; [Use it with an AI agent](#with-an-ai-agent)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./ambientcss-night.gif">
@@ -13,33 +17,29 @@
 
 ---
 
-## Why?
+## How it works
 
-Traditional CSS shadow scales are decorative — a card with `shadow-lg` next to a button with `shadow-sm` doesn't imply a shared physical scene. They're just two unrelated blur values coexisting on the same page.
+Parts have a **height in px**, not a shadow. The light is set once, and shared:
 
-Ambient CSS starts from physical lighting principles. You describe a lighting environment — light direction, key/fill intensity, hue, and elevation — and all shadows, edge highlights, and surface gradients follow deterministically. Change the light vector on a container, and *every child element updates consistently*.
-
-## How It Works
-
-The engine models UI surfaces as physical materials under a two-light system (key light + fill light). Every element reads shared CSS custom properties and generates a 5-layer composite `box-shadow`:
-
-1. **Drop shadow** — directional umbra & penumbra scaled by physical elevation
-2. **Fillet highlight** — specular inner edge highlight facing the light source
-3. **Fillet shadow** — soft inner shadow on the opposite edge
-4. **Chamfer highlight** — wide, beveled inner glow along lit facets
-5. **Chamfer shadow** — dark bevel shadow on shadowed edges
-
-Each element combines five core material concerns:
-
-```
-Structure ─── ambient               (enables lighting calculations)
-Surface ───── flat / concave / convex (background lighting gradient)
-Edge ──────── chamfer / fillet / groove (beveled & rounded edge cuts)
-Material ──── matte / shiny / glass  (specular reflection & translucency)
-Depth ──────── elevation 0–3          (drop shadow height)
+```html
+<div class="amb-scene" style="padding: 40px; --amb-albedo: #3f434f; --amb-light-x: -.4; --amb-light-distance: .3">
+  <button class="ambient amb-surface amb-fillet"
+          style="--amb-thickness: 6; border: 0; border-radius: 10px; padding: 12px 20px; color: var(--amb-label)">
+    Play
+  </button>
+</div>
 ```
 
-Lighting behavior is physically grounded and calibrated against raytraced 3D reference models built with Blender ([`ambient3d`](./ambient3d)).
+- **One lamp.** Move it, and every part answers. Dim it, and you have a dark mode.
+- **Real heights.** `--amb-thickness: 6` stands 6px off the panel, `-4` is sunk 4px into it, `--amb-elevation: 24` floats.
+- **Real materials.** Paint of any colour, gloss, frosted glass, brushed and spun metal, rubber.
+- **Only CSS.** It is all `box-shadow` and gradients in one stylesheet of 10 kB, with no JavaScript.
+
+### How accurate is it?
+
+Every rule is fitted to renders of the same shapes in Blender. On top of that, 32 pictures of whole layouts (cards
+with controls, keys in a tray, gloss, glass, metal) are [compared with Blender on every change](./tools/truth). They
+differ by about 3 levels in 255 on average. The same page tells you where it is weakest.
 
 ---
 
@@ -58,11 +58,8 @@ import "@ambientcss/css/ambient.css";
 ```
 
 ```html
-<!-- Set up light environment on any parent -->
-<div class="amb-light-tl">
-  <button class="ambient amb-surface amb-chamfer amb-elevation-1 amb-rounded">
-    Click me
-  </button>
+<div class="amb-scene" style="padding: 40px">
+  <div class="ambient amb-surface amb-fillet amb-rounded-lg" style="--amb-thickness: 6">Card</div>
 </div>
 ```
 
@@ -73,21 +70,57 @@ npm install @ambientcss/components @ambientcss/css
 ```
 
 ```tsx
-import { AmbientProvider, AmbientButton, AmbientKnob, AmbientPanel } from "@ambientcss/components";
+import { AmbientProvider, AmbientButton, AmbientKnob } from "@ambientcss/components";
 import "@ambientcss/css/ambient.css";
 import "@ambientcss/components/styles.css";
 
 function App() {
   return (
-    <AmbientProvider theme={{ lightX: -1, lightY: -1, keyLight: 0.9, fillLight: 0.7 }}>
-      <AmbientPanel>
-        <AmbientButton>Press</AmbientButton>
-        <AmbientKnob label="Gain" defaultValue={50} />
-      </AmbientPanel>
+    <AmbientProvider theme={{ lightX: -0.4, lightY: -1, lightDistance: 0.4 }} style={{ padding: 40 }}>
+      <AmbientButton>Press</AmbientButton>
+      <AmbientKnob label="Gain" defaultValue={50} />
     </AmbientProvider>
   );
 }
 ```
+
+### Tailwind and shadcn/ui
+
+In Tailwind 4, import it into the components layer, so that utilities can set sizes:
+
+```css
+@import "tailwindcss";
+@import "@ambientcss/css/ambient.css" layer(components);
+```
+
+```html
+<div class="ambient amb-surface amb-fillet rounded-xl p-4 [--amb-thickness:6]">Card</div>
+```
+
+This repository is also a [shadcn registry](https://ui.shadcn.com/docs/registry/github). The first item sets up the
+stylesheet and a light and dark lamp, the others are [kits](#kits):
+
+```bash
+npx shadcn@latest add kikkupico/ambientcss/ambient
+```
+
+### With an AI agent
+
+Two skills teach Claude Code, Cursor, Codex and others to use it properly: `ambient-lighting` lights an app or design
+system you already have, and `ambient-kits` builds control panels and new kits.
+
+```bash
+npx skills add kikkupico/ambientcss
+```
+
+Then ask: *"Light this app with Ambient CSS"*, or *"Build a drum machine with the arcade kit"*. In Claude Code you can
+also install them as a plugin:
+
+```
+/plugin install ambientcss --marketplace kikkupico/ambientcss
+```
+
+They come with the npm packages too, for `npx skills sync`.
 
 ### Ray traced mode (experimental)
 
@@ -145,6 +178,24 @@ React itself is not counted. Controls you don't import are left out of your bund
 
 ---
 
+## Kits
+
+A kit gives every knob, fader, switch, button and key bank another look. Two are in the package. The others are two
+files each, to copy into your app and change:
+
+| Kit | | |
+|---|---|---|
+| Plugin | Quiet caps in the panel's own paint | included |
+| Field | Small moulded hardware | included |
+| Arcade | Glossy buttons, a steel spinner, a ball-top lever | `npx shadcn@latest add kikkupico/ambientcss/arcade-kit` |
+| Receiver | A 1970s hi-fi | `npx shadcn@latest add kikkupico/ambientcss/receiver-kit` |
+| Halo | A stage controller, with LEDs | `npx shadcn@latest add kikkupico/ambientcss/halo-kit` |
+| Line | Outlines, to start your own from | `npx shadcn@latest add kikkupico/ambientcss/line-kit` |
+
+[See them all at work](https://ambientcss.com/#components), or [get them without shadcn](https://kikkupico.github.io/ambientcss/ambient-components/kits/#kits-to-download).
+
+---
+
 ## Composing Controls
 
 Each component is a **preset**: a mechanism that owns the kinematics, the value
@@ -178,79 +229,18 @@ own root, so a part can be pure CSS. See
 
 ---
 
-## CSS API Overview
+## The classes
 
-### Light Direction & Environment
+| | |
+|---|---|
+| Light | `amb-scene`, a panel with a lamp over it. `amb-scope`, a lamp only. `--amb-light-x`, `-y`, `-distance`, `--amb-key-light-intensity`, `--amb-fill-light-intensity`, `--amb-light-hue`, `-saturation` |
+| Shape | `ambient` with `amb-surface`, `amb-surface-convex` or `amb-surface-concave`. `--amb-thickness`, `--amb-elevation`, `--amb-curve` |
+| Edge | `amb-fillet`, `amb-chamfer`, and `amb-edge-satin` or `amb-edge-cut` for bare metal |
+| Material | `amb-mat-shiny`, `amb-mat-glass`, `amb-mat-brushed`, `amb-mat-brushed-round`, `amb-mat-blasted` |
+| Paint | `--amb-albedo`, any CSS colour, and `--amb-shade` |
+| Lamps | `amb-self-lit`, `amb-glow`, `amb-emit-*` |
 
-Set on any ancestor element, inherited by all descendants:
-
-`.amb-light-tl` `.amb-light-tr` `.amb-light-bl` `.amb-light-br` `.amb-light-top` `.amb-light-bottom` `.amb-light-left` `.amb-light-right`
-
-Custom CSS variables for granular light manipulation:
-
-```css
-.my-scene {
-  --amb-light-x: -0.7;               /* Horizontal (-1 left, 1 right) */
-  --amb-light-y: -0.8;               /* Vertical (-1 top, 1 bottom) */
-  --amb-key-light-intensity: 0.9;    /* Primary directional light (0..1) */
-  --amb-fill-light-intensity: 0.6;   /* Ambient fill light (0..1) */
-  --amb-light-hue: 234;              /* Light hue (0..360) */
-  --amb-light-saturation: 15%;       /* Light saturation */
-}
-```
-
-### Surfaces & Gradients
-
-`.amb-surface` `.amb-surface-concave` `.amb-surface-concave-h` `.amb-surface-convex`
-
-A surface is its **material** under the scene's light, not a fixed colour, so
-one class covers every hue and shade:
-
-```css
-.my-panel {
-  --amb-albedo: crimson;   /* the colour under full illumination */
-  --amb-shade: 1;          /* multiplier on that reflectance */
-}
-```
-
-`--amb-albedo` takes any CSS colour and both variables inherit, so a panel
-colours everything inside it: grooves, dishes and the controls of the components
-package. Dim the key light and a crimson
-panel darkens like crimson; give the lamp a hue and it takes the cast.
-
-The former `.amb-surface-darker`, `-darkest`, `-lighter` and `-lightest`
-classes were five fixed albedos of this one law; the equivalent shades are
-`0.38`, `0.07`, `1.11` and `1.16`.
-
-### Edge Cuts & Treatments
-
-`.amb-chamfer` `.amb-chamfer-2` `.amb-fillet` `.amb-fillet-2` `.amb-groove`
-
-### Materials & Finishes
-
-`.amb-mat-matte` `.amb-mat-shiny` `.amb-mat-glass` `.amb-mat-brushed`
-`.amb-mat-brushed-round` `.amb-mat-blasted`
-
-`.amb-mat-brushed` and `.amb-mat-brushed-round` are aluminium, brushed across the
-page or spun about the element's centre (put that one on round faces). Metal shows
-the lamp, so both are bright where the light crosses the grain and dark where it
-runs along it. `.amb-mat-blasted` is rubber. All three carry a fitted
-micro-relief whose bumps stay put while the shading crosses over them; scale it
-with `--amb-grain-amount` (default `1`).
-
-### Physical Depth & Elevation
-
-- **Elevation (drop shadow scale):** `.amb-elevation-0` `.amb-elevation-1` `.amb-elevation-2` `.amb-elevation-3`
-- **Material Thickness:** `.amb-thickness-0` `.amb-thickness-1` `.amb-thickness-2`
-
-### Emissive Lights & Glow
-
-- **Emissive Indicators:** `.amb-emit-red` `.amb-emit-green` `.amb-emit-amber` `.amb-emit-cyan` `.amb-emit-blue` `.amb-emit-white`
-- **Bloom / Glow Effect:** `.amb-glow`
-
-### Shape Utilities
-
-`.amb-rounded` `.amb-rounded-md` `.amb-rounded-lg` `.amb-rounded-xl` `.amb-rounded-full`
+More in [Scenes](https://kikkupico.github.io/ambientcss/ambient-css/scene) and [Classes](https://kikkupico.github.io/ambientcss/ambient-css/classes).
 
 ---
 

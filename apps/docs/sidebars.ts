@@ -8,6 +8,8 @@ const sidebars: SidebarsConfig = {
       label: "Guide",
       items: [
         "guide/getting-started",
+        "guide/tailwind-shadcn",
+        "guide/ai-agents",
         "guide/concept",
         "guide/upgrading-to-v4",
         "guide/demo",
