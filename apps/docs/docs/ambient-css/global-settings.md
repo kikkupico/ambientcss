@@ -10,7 +10,7 @@ If terms like key light and fill light are new, read [Guide > Concept](/guide/co
 
 | Variable | Meaning | Typical range |
 | --- | --- | --- |
-| `--amb-light-x` | Horizontal light direction | `-1` to `1` |
+| `--amb-light-x` | Horizontal light direction. With `--amb-light-y`, `0, 0` is overhead | `-1` to `1` |
 | `--amb-light-y` | Vertical light direction | `-1` to `1` |
 | `--amb-key-light-intensity` | Main shaping light intensity | `0` to `1` |
 | `--amb-fill-light-intensity` | Secondary fill light intensity | `0` to `1` |

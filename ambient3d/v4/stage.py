@@ -199,12 +199,24 @@ def lamp(distance):
     return dict(reach=mix(1.0, 2.6), size=(mix(1100, 520), mix(200, 430)))
 
 
-def studio(key=0.68, fill=0.20, turn=28.0, distance=1.0, tint=(1.0, 0.99, 0.975), strips=1.0):
+def overhead(distance, lean):
+    """The softbox lifted towards straight above the frame, on an arc about its
+    centre: `lean` 1 is where `lamp` has it, 0 is overhead, and a shadow is `lean`
+    times as long. Overhead no side is the lamp's, so the box becomes a square of
+    its own area and the strips, which stand on the lamp's axis, go out."""
+    reach, (a, b) = (lamp(distance)[k] for k in ("reach", "size"))
+    y, z = 390 * reach, 215 * reach - 40
+    side, up = math.sqrt(a * b), math.hypot(y, z) / math.hypot(lean * y / z, 1)
+    mix = lambda q: side + (q - side) * lean
+    return dict(loc=(0, up * lean * y / z, up + 40), target=(0, 60 / reach * lean, 40), size=(mix(a), mix(b)))
+
+
+def studio(key=0.68, fill=0.20, turn=28.0, distance=1.0, tint=(1.0, 0.99, 0.975), strips=1.0, lean=1.0):
     """The studio light: a softbox past the frame's lamp side (`distance`, see
     `lamp`), a strip beyond it and one opposite, which only edges notice, and
     the room. `turn` swings the lamps, degrees CCW from the top."""
-    reach, size = (lamp(distance)[k] for k in ("reach", "size"))
-    lamps = [area("Softbox", (0, 390 * reach, 215 * reach), (0, 60 / reach, 40), size, 3.1e6 * key * reach ** 2, tint),
+    reach, box, strips = lamp(distance)["reach"], overhead(distance, lean), strips * lean
+    lamps = [area("Softbox", box["loc"], box["target"], box["size"], 3.1e6 * key * reach ** 2, tint),
              area("TopStrip", (0, 900, 130), (0, 0, 45), (1600, 60), 0.45e6 * key * strips, tint),
              area("LowStrip", (0, -900, 95), (0, 0, 45), (1600, 50), 5.0e6 * key * strips, tint)]
     for o in lamps:

@@ -3,7 +3,7 @@
     blender -b -P v4/shapes.py -- <sheet> <out dir> [--paint dark|pale] [--samples 64]
 
 Every sheet is shot once per light: the lamp alone at each distance and turn,
-and the room alone. Light adds, so any key/fill mix is a sum of these. Files
+and the room alone, then the lamp halfway up to overhead and overhead. Light adds, so any key/fill mix is a sum of these. Files
 are raw light, <sheet>-<paint>-<light>.npy, and `empty` is the bare panel that
 turns a shot into "share of the light left".
 """
@@ -21,7 +21,9 @@ from v4.stage import Cuts, body, disc, finish, shoot, studio
 TOP = 40.0
 PAINT = {"dark": (0.045,) * 3, "pale": (0.80,) * 3}
 LIGHTS = [(f"key{d}-{t}", dict(key=1.0, fill=0.0, distance=d / 2, turn=t)) for d in (0, 1, 2) for t in (0, 45, 90)] \
-    + [("fill", dict(key=0.0, fill=1.0))]
+    + [("fill", dict(key=0.0, fill=1.0))] \
+    + [(f"key{d}-{t}-lean{round(lean * 100)}", dict(key=1.0, fill=0.0, distance=d / 2, turn=t, lean=lean))
+       for d in (0, 1, 2) for lean, t in ((0, 0), (.5, 0), (.5, 45))]
 
 # Heights: round and square, centre x, y, size, height
 CASTERS = [(70, 70, 48, 2), (190, 70, 48, 4), (310, 70, 48, 8), (440, 70, 48, 16),

@@ -117,15 +117,15 @@ in CSS. More in its [README](./packages/ambient-traced).
 <!-- modes: written by `pnpm speed` -->
 | | CSS | Ray traced |
 |---|---:|---:|
-| Download, gzipped | **9.2 kB** | **38.0 kB** |
-| First draw | 10 ms | 10 ms, then 0.8 s to trace |
-| Turning a knob, each frame | 2 to 4 ms | 6 ms, and the GPU |
-| Moving the light, each frame | 9 ms | 20 ms, and the GPU |
+| Download, gzipped | **9.8 kB** | **38.3 kB** |
+| First draw | 11 ms | 11 ms, then 0.8 s to trace |
+| Turning a knob, each frame | 2 to 4 ms | 4 ms, and the GPU |
+| Moving the light, each frame | 10 ms | 17 ms, and the GPU |
 
 Main thread time for the demo's console on one computer (Apple M4, Chrome 159), without
 the components' JavaScript in the download. A frame at 60 fps has 16.7 ms.
-Drawing counts too: the moving light ran at 48 fps in CSS and
-50 fps ray traced, which lowers its resolution to keep up. The knob ran at 60 in both.
+Drawing counts too: the moving light ran at 46 fps in CSS and
+60 fps ray traced, which lowers its resolution to keep up. The knob ran at 60 in both.
 <!-- /modes -->
 
 File by file:
@@ -133,12 +133,12 @@ File by file:
 <!-- sizes: written by `pnpm sizes` -->
 | File | What it is | Minified | Gzipped |
 |---|---|---:|---:|
-| `@ambientcss/css/ambient.css` | Every class | 75.3 kB | **9.2 kB** |
-| `@ambientcss/components` | Every React control | 25.3 kB | **8.2 kB** |
+| `@ambientcss/css/ambient.css` | Every class | 91.0 kB | **9.8 kB** |
+| `@ambientcss/components` | Every React control | 25.6 kB | **8.2 kB** |
 | `@ambientcss/components/styles.css` | Their styles | 13.5 kB | **2.8 kB** |
 | `@ambientcss/components/field.css` | The optional Field kit | 7.6 kB | **1.9 kB** |
-| `@ambientcss/traced` | The optional ray traced mode | 68.1 kB | **26.1 kB** |
-| `@ambientcss/traced/traced.css` | Its styles | 9.9 kB | **2.7 kB** |
+| `@ambientcss/traced` | The optional ray traced mode | 67.5 kB | **25.9 kB** |
+| `@ambientcss/traced/traced.css` | Its styles | 8.8 kB | **2.6 kB** |
 <!-- /sizes -->
 
 React itself is not counted. Controls you don't import are left out of your bundle.

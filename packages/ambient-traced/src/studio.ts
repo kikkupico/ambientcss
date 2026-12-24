@@ -24,10 +24,18 @@ const LEVEL = 40;
 /** 14 header floats' worth of light, then three lamps. See `struct Light`. */
 export function studioLight(s: SceneLight, level: number): number[] {
   const d = Math.max(0, Math.min(1, s.distance));
-  const l = Math.hypot(s.x, s.y) || 1;
-  const [ax, ay] = s.x || s.y ? [s.x / l, s.y / l] : [0, -1];
-  const ref =
+  const l = Math.hypot(s.x, s.y);
+  const [ax, ay] = l > 1e-6 ? [s.x / l, s.y / l] : [0, -1];
+  // 1 is the lamp off to its side, 0 straight overhead (--_amb-lean).
+  const lean = Math.min(1, l);
+  const lift = (over: number, rim: number) => over + (rim - over) * lean;
+  // The rig's light where a face is as bright as outside a scene: leaning, half
+  // way (measured, as the others are) and overhead.
+  const rim =
     (0.935 + (0.112 - 0.226 * d) * d) * Math.exp(-0.2 / (0.4 + 0.23 * d)) + 0.103 + (0.276 - 0.092 * d) * d;
+  const half = 0.88 + (0.678 - 0.372 * d) * d;
+  const over = 1.182 + (0.535 - 0.242 * d) * d;
+  const ref = over + lean * (4 * half - 3 * over - rim + lean * 2 * (over + rim - 2 * half));
   const key = (s.key * 0.6396) / ref;
   const span = Math.max(1, s.span);
 
@@ -36,25 +44,30 @@ export function studioLight(s: SceneLight, level: number): number[] {
   let anchor = [0, 0];
   let across = 0;
   let wide = 1;
-  let near = 0.3; // t = .2, everywhere: a light without a scene
-  let far = 0.3;
+  let near = 0.3 * lean; // t = .2, everywhere: a light without a scene
+  let far = near;
   if (s.box) {
     const w = s.box.r - s.box.l;
     const h = s.box.b - s.box.t;
     const half = (Math.abs(w * ax) + Math.abs(h * ay)) / 2;
     const off = half - Math.min(half, span / 2 + s.lead);
-    anchor = [(s.box.l + s.box.r) / 2 + ax * off, (s.box.t + s.box.b) / 2 + ay * off];
+    anchor = [(s.box.l + s.box.r) / 2 + ax * off * lean, (s.box.t + s.box.b) / 2 + ay * off * lean];
     across = (Math.abs(w * ay) + Math.abs(h * ax)) / 2;
+    across = lift(Math.min(across, span), across); // a round pool, a span across
     // Lamps as wide as the scene, if that is wider than the rig's frame. (Not its
     // shadow on the lamp, which swells at 45 degrees: the rig's lamps only turn.)
-    wide = Math.max(1, Math.hypot(w * ay, h * ax) / span / ASPECT);
-    near = 0.7; // t = -.2 ...
-    far = -0.8; // ... to 1.3
+    wide = lift(1, Math.max(1, Math.hypot(w * ay, h * ax) / span / ASPECT));
+    near = lift(1, 0.7); // t = -.2 ...
+    far = lift(-1, -0.8); // ... to 1.3
   }
 
   const grow = span / FRAME;
   const mix = (a: number, b: number) => a + (b - a) * d;
   const reach = mix(1, 2.6);
+  // Lifted, the softbox swings up on an arc and turns square (stage.py: `overhead`).
+  const slope = (390 * reach) / (215 * reach - LEVEL);
+  const up = Math.hypot(390 * reach, 215 * reach - LEVEL) / Math.hypot(lean * slope, 1);
+  const side = Math.sqrt(mix(1100, 520) * mix(200, 430));
   const lamp = (y: number, z: number, ty: number, tz: number, w: number, h: number, watts: number) => {
     const n = Math.hypot(ty - y, tz - z);
     const [fy, fz] = [(ty - y) / n, (tz - z) / n];
@@ -72,8 +85,8 @@ export function studioLight(s: SceneLight, level: number): number[] {
     s.fill * 0.5773, 1, span, level,
     anchor[0]!, anchor[1]!, ax, ay,
     far, near, across, 0,
-    ...lamp(390 * reach, 215 * reach, 60 / reach, 40, mix(1100, 520), mix(200, 430), 3.1e6 * reach * reach),
-    ...lamp(900, 130, 0, 45, 1600, 60, 0.45e6),
-    ...lamp(-900, 95, 0, 45, 1600, 50, 5e6)
+    ...lamp(up * lean * slope, up + LEVEL, (60 / reach) * lean, LEVEL, lift(side, mix(1100, 520)), lift(side, mix(200, 430)), 3.1e6 * reach * reach),
+    ...lamp(900, 130, 0, 45, 1600, 60, 0.45e6 * lean),
+    ...lamp(-900, 95, 0, 45, 1600, 50, 5e6 * lean)
   ];
 }

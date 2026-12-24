@@ -1,7 +1,7 @@
 """Fit the shadow of a part of height h to the `heights` sheets, in the form CSS
 draws it:
 
-    python3 v4/fit_shadow.py <dir of .npy> <0|1|2 lamp distance>
+    python3 v4/fit_shadow.py <dir of .npy> <0|1|2 lamp distance> [overhead]
 
     light left = prod(1 - s^e * A_i * copy_i) * prod(1 - (1 - s) * B_j * room_j)
                  * (1 + s * G * glow)
@@ -20,7 +20,7 @@ import sys
 import numpy as np
 
 D, W, H, PAD = 4, 150, 112, 36
-src, dist = sys.argv[1], int(sys.argv[2])
+src, dist, over = sys.argv[1], int(sys.argv[2]), "overhead" in sys.argv
 text, ns = open(__file__.replace("fit_shadow", "shapes")).read(), {}
 exec(re.search(r"CASTERS = .*?\]\nSQUARES = .*?\n", text, re.S).group(0), ns)
 BOX = [(x - d / 2, y - d / 2, x + d / 2, y + d / 2, d / 2, h) for x, y, d, h in ns["CASTERS"]] + \
@@ -56,6 +56,8 @@ def soft(b, dx, dy, g, bl):
 def ray(b, lamp):
     L, z = 390 * REACH, 215 * REACH - 40
     x, y = (b[0] + b[2]) / 2 - 300, (b[1] + b[3]) / 2 - 224
+    if over:
+        return x / np.hypot(L, z), y / np.hypot(L, z)
     along, across = x * -lamp[0] + y * -lamp[1], x * -lamp[1] - y * -lamp[0]
     f, s = (L + along) / z, FAN * across / z
     return -lamp[0] * f + -lamp[1] * s, -lamp[1] * f + lamp[0] * s
@@ -66,7 +68,7 @@ for x0, y0, x1, y1, r, h in BOX:
     free &= cover(x0 - 3, y0 - 3, x1 + 3, y1 + 3, r + 3)[PAD:-PAD, PAD:-PAD] < .01
 left = lambda n: cell(np.load(f"{src}/heights-pale-{n}.npy")) / cell(np.load(f"{src}/empty-pale-{n}.npy"))
 Tf = left("fill")
-shots = [((-np.sin(np.radians(t)), -np.cos(np.radians(t))), left(f"key{dist}-{t}")) for t in (0, 45)]
+shots = [((-np.sin(np.radians(t)), -np.cos(np.radians(t))), left(f"key{dist}-{t}" + "-lean0" * over)) for t in ((0,) if over else (0, 45))]
 seen = lambda T: 230 * np.maximum(T, 1e-4) ** .4167
 room = [soft(b, 0, 0, g * b[5], k * b[5] + k0) * B for k, k0, g, B in ROOM for b in BOX]
 NAMES = "blur b0 spread A1 A2 A3 e glow-offset glow-blur glow-spread glow".split()

@@ -343,7 +343,7 @@ export class Scene {
     /** The studio over `box`, or lighting everything alike where there is no scene. */
     const studio = (s: Omit<SceneLight, "box">, box: Box | null) =>
       lightId(`studio ${Object.values(s).map((v) => v.toFixed(4)).join()} ${box ? Object.values(box).map((v) => v.toFixed(1)).join() : ""}`, () => {
-        const l = Math.hypot(s.x, s.y) || 1;
+        const l = Math.max(1, Math.hypot(s.x, s.y));
         return {
           x: s.x / l, y: s.y / l, studio: true, exposure: exposureOf(s.key, s.fill),
           data: (level) => studioLight({ ...s, box }, level)

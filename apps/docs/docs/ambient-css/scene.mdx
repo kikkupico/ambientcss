@@ -27,7 +27,7 @@ Set these on the scene.
 
 | Variable | Meaning | Default |
 | --- | --- | --- |
-| `--amb-light-x`, `--amb-light-y` | Where the lamp is. `0, -1` is straight above. | `-1`, `-1` |
+| `--amb-light-x`, `--amb-light-y` | Which side of the panel the lamp is on: `0, -1` is past the top edge. Nearer the middle it stands higher, and `0, 0` is straight overhead. | `-1`, `-1` |
 | `--amb-light-distance` | `0` is a near lamp: a strong fade and tight, dramatic shadows. `1` is a far one: even light and longer shadows. | `1` |
 | `--amb-key-light-intensity` | How bright the lamp is, `0` to `1` | `0.9` |
 | `--amb-fill-light-intensity` | How bright the room is, `0` to `1`. Less room light means darker shadows. | `0.7` |
@@ -123,12 +123,12 @@ as they would be near the lamp, and there is no fade.
 ## Where the numbers come from
 
 Each rule is fitted to Blender renders of plain shapes: raised discs from 2 to
-32 mm, floating plates, openings, domes and edges, under three lamp distances, two directions and
-two paints. A script draws the same shapes with these classes and compares them.
+32 mm, floating plates, openings, domes and edges, under three lamp distances, two directions,
+three heights and two paints. A script draws the same shapes with these classes and compares them.
 The typical difference is about 1 level in 255 on dark paint and 1 to 3 on pale.
 
 It is weakest in a few places. Deep openings come out a little light in dark
 paint, and very tall parts cast slightly soft shadows. Brushed metal is off by
-20 to 30% when the lamp is at an angle to its grain, and glass has not been
+up to a quarter when the lamp is at an angle to its grain, and glass has not been
 fitted to scenes yet. The scripts are in
 [`ambient3d/v4`](https://github.com/kikkupico/ambientcss/tree/master/ambient3d/v4).

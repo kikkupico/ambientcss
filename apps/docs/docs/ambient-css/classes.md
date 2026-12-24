@@ -110,7 +110,7 @@ panel is bright toward the lamp and fades away from it.
 
 The same aluminium spun about the element's centre: the lathe finish on a knob
 cap or a volume dial, so put `amb-mat-brushed-round` on round faces. Two bright
-fans lie along the lamp's axis and swing with it, over concentric rings.
+fans lie along the lamp's axis and swing with it, over the fine arcs a lathe cuts.
 
 ```html
 <div class="ambient amb-surface amb-mat-brushed-round amb-elevation-1"

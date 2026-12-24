@@ -1,6 +1,6 @@
 """Draw the test shapes with the v4 classes and score them against Blender:
 
-    python3 v4/score.py <dir of .npy> <work dir> [webkit | traced]
+    python3 v4/score.py <dir of .npy> <work dir> [webkit | traced] [leans]
 
 Prints the difference as seen (of 255) and writes pairs-*.png to look at.
 """
@@ -13,6 +13,10 @@ import numpy as np
 
 # The renders' lamp and room in the units --amb-*-light-intensity has: a face at t = .2
 REF = {q: (.935 + (.112 - .226 * d) * d) * np.exp(-.2 / (.4 + .23 * d)) + .103 + (.276 - .092 * d) * d for q, d in enumerate((0, .5, 1))}
+# ...with the lamp lifted: light at the same face, .3 leans of a span from the middle
+pale = lambda n: (np.load(f"{sys.argv[1]}/empty-pale-{n}.npy") - np.load(f"{sys.argv[1]}/empty-dark-{n}.npy"))
+face = lambda n, t: float(pale(n)[int(896 * t) - 8:int(896 * t) + 8, 580:620].mean() / .755)
+LEANS = {"0-lean0": .5, "0-lean50": .35, "45-lean50": .35} if "leans" in sys.argv else {}
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,13 +63,14 @@ shots = []
 for sheet in ("heights", "floats", "forms"):
     for paint, p in PAINT.items():
         for d, (key, fill) in MIX[paint].items():
-            for turn in (0, 45):
+            for turn in LEANS or ("0", "45"):
                 n = f"{sheet}-{paint}-{d}-{turn}"
-                a = np.radians(turn)
+                a, lean = np.radians(int(turn[:2].strip("-"))), int((turn + "-lean100").split("lean")[1].strip("-")) / 100
+                ref = face(f"key{d}-0-{turn.split('-')[1]}", LEANS[turn]) if LEANS else REF[d]
                 body = globals()[sheet](1)
                 open(f"{out}/{n}.html", "w").write(f"""<!DOCTYPE html><link rel="stylesheet" href="file://{ROOT}/packages/ambient-css/src/ambient.css">
 <style>body{{margin:0}}</style>
-<div class="amb-scene" style="width:600px;height:448px;--_amb-lead:9999px;--amb-light-saturation:0%;--amb-light-distance:{d / 2};--amb-key-light-intensity:{key * REF[d] / .6396:.5f};--amb-fill-light-intensity:{fill / .5773:.5f};--amb-light-x:{-np.sin(a):.4f};--amb-light-y:{-np.cos(a):.4f};--amb-light-span:448px;--amb-albedo:color(srgb-linear {p} {p} {p})">{body}</div>""")
+<div class="amb-scene" style="width:600px;height:448px;--_amb-lead:9999px;--amb-light-saturation:0%;--amb-light-distance:{d / 2};--amb-key-light-intensity:{key * ref / .6396:.5f};--amb-fill-light-intensity:{fill / .5773:.5f};--amb-light-x:{-np.sin(a) * lean:.4f};--amb-light-y:{-np.cos(a) * lean:.4f};--amb-light-span:448px;--amb-albedo:color(srgb-linear {p} {p} {p})">{body}</div>""")
                 shots.append(n)
 js = f"""const {{createRequire}}=require("module");const pw=createRequire("{ROOT}/apps/demo/package.json")("playwright");
 (async()=>{{const b=await {'pw.webkit.launch()' if engine == 'webkit' else 'pw.chromium.launch({channel:"chrome"})'};const c=await b.newContext({{viewport:{{width:600,height:448}},deviceScaleFactor:2}});
@@ -79,7 +84,7 @@ else:
 enc = lambda v: np.clip(np.where(v <= .0031308, 12.92 * v, 1.055 * np.maximum(v, 1e-9) ** (1 / 2.4) - .055), 0, 1) * 255
 rows = {}
 for n in shots:
-    sheet, paint, d, turn = n.split("-")
+    sheet, paint, d, turn = n.split("-", 3)
     key, fill = MIX[paint][int(d)]
     get = lambda l: np.load(f"{src}/{sheet}-{paint}-{l}.npy")[:896, :1200]
     want = enc(key * get(f"key{d}-{turn}") + fill * get("fill"))
@@ -90,4 +95,4 @@ for n in shots:
     print(f"{n:22s}", "  ".join(f"{k} {np.median(v):.1f}/{v.mean():.1f}" for k, v in parts.items()), f" p99 {np.percentile(e, 99):.0f}")
     rows.setdefault((sheet, paint), []).append(np.hstack([want, have, np.clip(128 + (have - want) * 2, 0, 255)]))
 for k, v in rows.items():
-    Image.fromarray(np.vstack([v[0], v[5]]).astype("uint8")).resize((1800, 896)).save(f"{out}/pairs-{'-'.join(k)}.png")
+    Image.fromarray(np.vstack([v[0], v[-1]]).astype("uint8")).resize((1800, 896)).save(f"{out}/pairs-{'-'.join(k)}.png")

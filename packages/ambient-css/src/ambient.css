@@ -13,6 +13,7 @@
    Light Direction:
    --amb-light-x : Horizontal component (-1 = left, 1 = right)
    --amb-light-y : Vertical component (-1 = up, 1 = down)
+   The nearer to 0, 0, the higher the lamp; there, it is straight overhead.
 
    Light Intensity:
    --amb-key-light-intensity : Main light (0-1), creates primary highlights/shadows
@@ -231,19 +232,17 @@
   --_in: calc(max(0, -1 * var(--amb-thickness)) * 1px);
   --_on: min(1, max(0, var(--amb-elevation)) + max(0, var(--amb-thickness)));
   --_cut: max(0, min(1, -1 * var(--amb-thickness)));
-  --_bl: calc(1.98 + (.9 * var(--_d) - 2.33) * var(--_d));
-  --_sp: calc(.56 + (.32 * var(--_d) - .66) * var(--_d));
   --_g: var(--_h);
   --_streak:
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .3)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .3))
-      calc((var(--_up) + var(--_body) * .3) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * .3) * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.18 + .09 * var(--_d)), .4167)))),
+      calc((var(--_up) + var(--_body) * .3) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * .3) * var(--_amb-sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * var(--_amb-a1), .4167)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .65)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .65))
-      calc((var(--_up) + var(--_body) * .65) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * .65) * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.33 + (.54 - .24 * var(--_d)) * var(--_d)), .4167)))),
+      calc((var(--_up) + var(--_body) * .65) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * .65) * var(--_amb-sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * var(--_amb-a2), .4167)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1))
-      calc((var(--_up) + var(--_body) * 1) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * 1) * var(--_sp))
-      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * (.36 + .17 * var(--_d)), .4167))));
+      calc((var(--_up) + var(--_body) * 1) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) + var(--_body) * 1) * var(--_amb-sp))
+      rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - var(--_amb-se) * var(--_amb-a3), .4167))));
   box-shadow:
     /* the edge: where it faces the lamp, where it faces away, and all of it */
     inset calc(var(--_amb-x) * var(--_w) * var(--_o) * -1) calc(var(--_amb-y) * var(--_w) * var(--_o) * -1) 0
@@ -258,29 +257,30 @@
     0 0 calc(var(--_h) * 4.46 + var(--_on) * 2.4px) calc(var(--_h) * .5)
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(1 - (1 - var(--_amb-share)) * .06, .4167)))),
     0 0 0 calc(var(--amb-gap) * 1px) color(from var(--amb-ground) srgb-linear
-        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * r))
-        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * g))
-        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * var(--_gapl) * (.5 + .6 * b))),
+        calc((r * var(--_amb-dd) + var(--_amb-ss)) * (var(--_gapl) * (.5 + .6 * r) + var(--_gapo)))
+        calc((g * var(--_amb-dd) + var(--_amb-ss)) * (var(--_gapl) * (.5 + .6 * g) + var(--_gapo)))
+        calc((b * var(--_amb-dd) + var(--_amb-ss)) * (var(--_gapl) * (.5 + .6 * b) + var(--_gapo)))),
     calc(var(--_amb-x) * var(--_go)) calc(var(--_amb-y) * var(--_go))
-      calc(var(--_g) * (1.43 + .1 * var(--_d)) + var(--_on) * .5px) calc(var(--_g) * (.18 + (.58 - .44 * var(--_d)) * var(--_d)))
+      calc(var(--_g) * (1.43 + .1 * var(--_d)) + var(--_on) * .5px) calc(var(--_g) * var(--_amb-gs))
       color(from var(--amb-ground) srgb-linear
-        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * r))
-        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * g))
-        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_gl) * b)) / calc(var(--_on) * var(--_amb-sh-gain, 1) * min(1, var(--amb-bounce, 1)))),
+        calc((r * var(--_amb-dd) + var(--_amb-ss)) * (1 + var(--_gl) * r))
+        calc((g * var(--_amb-dd) + var(--_amb-ss)) * (1 + var(--_gl) * g))
+        calc((b * var(--_amb-dd) + var(--_amb-ss)) * (1 + var(--_gl) * b)) / calc(var(--_on) * var(--_amb-sh-gain, 1) * min(1, var(--amb-bounce, 1)))),
     /* sunk */
-    inset calc(var(--_amb-x) * var(--_of) * -1) calc(var(--_amb-y) * var(--_of) * -1) calc(var(--_in) * .9)
-      rgb(0 0 0 / calc(var(--_cut) * (1 - pow(1 - (var(--_amb-share) * .95 + (1 - var(--_amb-share)) * .28), .4167)))),
+    inset calc(var(--_amb-x) * var(--_of) * -1) calc(var(--_amb-y) * var(--_of) * -1) calc(var(--_in) * var(--_amb-ib))
+      rgb(0 0 0 / calc(var(--_cut) * (1 - pow(1 - (var(--_amb-share) * var(--_amb-is) + (1 - var(--_amb-share)) * .28), .4167)))),
     inset 0 0 calc(var(--_in) * 1.5)
       rgb(0 0 0 / calc(var(--_cut) * (1 - pow(1 - (1 - var(--_amb-share)) * .3, .4167)))),
     inset calc(var(--_amb-x) * var(--_in) * .4) calc(var(--_amb-y) * var(--_in) * .4) calc(var(--_in) * 1.2)
       color(from var(--_paint) srgb-linear
-        calc((r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * r))
-        calc((g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * g))
-        calc((b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * b)) / calc(var(--_cut) * min(1, var(--amb-bounce, 1))));
+        calc((r * var(--_amb-dd) + var(--_amb-ss)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * r))
+        calc((g * var(--_amb-dd) + var(--_amb-ss)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * g))
+        calc((b * var(--_amb-dd) + var(--_amb-ss)) * (1 + var(--_amb-share) * var(--amb-bounce, 1) * b)) / calc(var(--_cut) * min(1, var(--amb-bounce, 1))));
   --_go: calc(var(--_g) * var(--_amb-cot) * .19);
-  --_gl: calc(var(--_amb-share) * var(--amb-bounce, 1) * var(--_on) * (.84 + (.64 * var(--_d) - .88) * var(--_d)));
+  --_gl: calc(var(--_amb-share) * var(--amb-bounce, 1) * var(--_on) * var(--_amb-gl));
   --_gapl: calc(.4 * pow(min(1, 2.27 * var(--amb-gap) / var(--amb-gap-depth)), 1.4));
-  --_of: calc(var(--_in) * var(--_amb-cot) * (.76 + .12 * var(--_d)));
+  --_gapo: calc(var(--_amb-share) * var(--_amb-go) * pow(min(1, var(--amb-gap) / var(--amb-gap-depth)), .4));   /* a lamp overhead shines in */
+  --_of: calc(var(--_in) * var(--_amb-cot) * var(--_amb-io));
 
   /* The edge, in the part's own paint. A chamfer is one flat cut and lit as one; a
      fillet turns through every angle, so its light reaches round further. */
@@ -289,9 +289,9 @@
   --_q: calc(1 + var(--amb-fillet));
   --_strip: calc(var(--_amb-key) * var(--_amb-dim));
   --_flank: color(from var(--_paint) srgb-linear
-    calc(r * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9)
-    calc(g * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9)
-    calc(b * var(--amb-shade) * (var(--_amb-kd) * 1.12 + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs) * .9));
+    calc(r * var(--amb-shade) * (var(--_amb-kd) * var(--_amb-ed) + var(--_amb-fd)) + var(--_amb-ks) * var(--_amb-es) + var(--_amb-fs) * .9)
+    calc(g * var(--amb-shade) * (var(--_amb-kd) * var(--_amb-ed) + var(--_amb-fd)) + var(--_amb-ks) * var(--_amb-es) + var(--_amb-fs) * .9)
+    calc(b * var(--amb-shade) * (var(--_amb-kd) * var(--_amb-ed) + var(--_amb-fd)) + var(--_amb-ks) * var(--_amb-es) + var(--_amb-fs) * .9));
   --_lit: color(from var(--_paint) srgb-linear
     calc(r * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
     calc(g * var(--amb-shade) * (var(--_amb-kd) * 2.4 + var(--_amb-fd)) + var(--_amb-kd) * .165 + var(--_amb-fs))
@@ -309,28 +309,28 @@
    ambient3d/v4/fit_tall.py. */
 .ambient.amb-tall {
   --_g: min(var(--_h), var(--amb-width) * 1.3px);
-  --_left: pow(1 - (.87 + .12 * var(--_d)) * var(--_amb-se), .4167 / clamp(1, 5.6 * var(--amb-width) / ((max(0, var(--amb-elevation)) + max(0, var(--amb-thickness))) * var(--_amb-cot) + .01), 7));
+  --_left: pow(1 - (.87 + .12 * var(--_d)) * var(--_amb-se), .4167 / clamp(1, 5.6 * var(--amb-width) / ((max(0, var(--amb-elevation)) + max(0, var(--amb-thickness))) * var(--_amb-cot) * var(--_amb-lean) + .01), 7));
   --_streak:
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .054)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .054))
-      calc((var(--_up) + var(--_body) * .055) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .025) * var(--_sp))
+      calc((var(--_up) + var(--_body) * .055) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .025) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .859)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .184)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .184))
-      calc((var(--_up) + var(--_body) * .187) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .085) * var(--_sp))
+      calc((var(--_up) + var(--_body) * .187) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .085) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .897)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .346)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .346))
-      calc((var(--_up) + var(--_body) * .352) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .16) * var(--_sp))
+      calc((var(--_up) + var(--_body) * .352) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .16) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .944)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .518)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .518))
-      calc((var(--_up) + var(--_body) * .528) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .24) * var(--_sp))
+      calc((var(--_up) + var(--_body) * .528) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .24) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), .994)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .702)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .702))
-      calc((var(--_up) + var(--_body) * .715) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .325) * var(--_sp))
+      calc((var(--_up) + var(--_body) * .715) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .325) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.047)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .886)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * .886))
-      calc((var(--_up) + var(--_body) * .902) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .41) * var(--_sp))
+      calc((var(--_up) + var(--_body) * .902) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .41) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.1)))),
     calc(var(--_amb-x) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1.08)) calc(var(--_amb-y) * var(--_amb-cot) * -1 * (var(--_up) + var(--_body) * 1.08))
-      calc((var(--_up) + var(--_body) * 1.1) * var(--_bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .5) * var(--_sp))
+      calc((var(--_up) + var(--_body) * 1.1) * var(--_amb-bl) + var(--_on) * .5px) calc((var(--_up) * .5 + var(--_body) * .5) * var(--_amb-sp))
       rgb(0 0 0 / calc(var(--_on) * var(--_amb-sh-gain, 1) * (1 - pow(var(--_left), 1.156))));
 }
 
@@ -342,7 +342,7 @@
   --_room: calc(var(--_amb-fd) * .704);
   --_hot: calc(var(--_strip) * (.72 + (1.64 + 1.44 * var(--_d)) * var(--_d)) + var(--_room));
   --_cold: calc(var(--_strip) * .59 + var(--_room));
-  --_side: calc(var(--_strip) * .012 + var(--_room));
+  --_side: calc(var(--_strip) * .012 + var(--_amb-kd) * .8 * (1 - var(--_amb-lean)) + var(--_room));
   --_flank: color(from var(--amb-edge-color) srgb-linear calc(r * var(--_side)) calc(g * var(--_side)) calc(b * var(--_side)));
   --_lit: color(from var(--amb-edge-color) srgb-linear calc(r * var(--_hot)) calc(g * var(--_hot)) calc(b * var(--_hot)));
   --_low: color(from var(--amb-edge-color) srgb-linear calc(r * var(--_cold)) calc(g * var(--_cold)) calc(b * var(--_cold)));
@@ -846,9 +846,9 @@
     color-mix(in srgb, color(from var(--amb-albedo) srgb-linear calc(min(r, 0.538) * var(--_amb-metal-7)) calc(min(g, 0.538) * var(--_amb-metal-7)) calc(min(b, 0.538) * var(--_amb-metal-7))), hsl(from color(from var(--amb-albedo) srgb-linear calc(min(r, 0.538) * var(--_amb-metal-7)) calc(min(g, 0.538) * var(--_amb-metal-7)) calc(min(b, 0.538) * var(--_amb-metal-7))) var(--amb-light-hue) calc(100 - s) l) var(--amb-light-saturation)) calc(50% + 300px),
     color-mix(in srgb, color(from var(--amb-albedo) srgb-linear calc(min(r, 0.538) * var(--_amb-metal-8)) calc(min(g, 0.538) * var(--_amb-metal-8)) calc(min(b, 0.538) * var(--_amb-metal-8))), hsl(from color(from var(--amb-albedo) srgb-linear calc(min(r, 0.538) * var(--_amb-metal-8)) calc(min(g, 0.538) * var(--_amb-metal-8)) calc(min(b, 0.538) * var(--_amb-metal-8))) var(--amb-light-hue) calc(100 - s) l) var(--amb-light-saturation)) calc(50% + 400px)
   );
-  --_grain-tile: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.015625%200.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%222%22%20intercept%3D%22-0.5%22%2F%3E%3CfeFuncA%20type%3D%22linear%22%20slope%3D%220%22%20intercept%3D%221%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
-  --_grain-tile-inv: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.015625%200.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20type%3D%22saturate%22%20values%3D%220%22%2F%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncG%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncB%20type%3D%22linear%22%20slope%3D%22-2%22%20intercept%3D%221.5%22%2F%3E%3CfeFuncA%20type%3D%22linear%22%20slope%3D%220%22%20intercept%3D%221%22%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20opacity%3D%220.5%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
-  --_grain-scale: 512px;
+  --_grain-tile: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22256%22%20height%3D%22256%22%3E%3Cfilter%20id%3D%22t%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%20color-interpolation-filters%3D%22sRGB%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.22%201.9%22%20numOctaves%3D%221%22%20seed%3D%223%22%20stitchTiles%3D%22stitch%22%2F%3E%3CfeColorMatrix%20values%3D%222.0%200%200%200%20-0.5%202.0%200%200%200%20-0.5%202.0%200%200%200%20-0.5%200%200%200%200%201%22%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%22100%25%22%20height%3D%22100%25%22%20filter%3D%22url%28%23t%29%22%2F%3E%3C%2Fsvg%3E");
+  --_grain-tile-inv: none;
+  --_grain-scale: 256px;
   /* The metal's slope is seen most with the lamp across the grain. */
   --_grain-across: calc(
     abs(var(--amb-light-y)) /
@@ -895,11 +895,9 @@
    lamp's axis, dark at right angles to it. --_reach is the lamp's squared
    distance off the vertical.
 
-   THE GRAIN is rings, the grooves a lathe cuts: a height that depends on the
-   distance from the centre alone, at jittered radii, with --_grain-tile-inv
-   its exact per-stop inverse at half alpha (generate the two together).
-   Offsetting the pair along the lamp lights the rings where they face it and
-   leaves them smooth where they run along it. */
+   THE GRAIN is short arcs round the centre, a few px long and a hair wide, as
+   the renders have it: eight spirals inside one another, each with its own
+   random dashes. It shows in the bright fans and not in the dark ones. */
 .amb-mat-brushed-round {
   --amb-mat-specular: 1;
   --amb-mat-roughness: 0.55;
@@ -977,71 +975,63 @@
     var(--_fan-15) 345deg,
     var(--_fan-0) 360deg
   );
-  --_grain-tile: repeating-radial-gradient(
-    circle at 50% 50%,
-      #888888 0px, #eaeaea 1.5px, #696969 3.4px, #696969 4.4px, #7c7c7c 6.6px, #bebebe 8.9px,
-      #b1b1b1 10.6px, #2d2d2d 12.5px, #0e0e0e 13.7px, #000000 15.4px, #717171 17.5px, #646464 19.5px,
-      #797979 21.4px, #949494 23.6px, #5e5e5e 25.2px, #000000 27.2px, #070707 29.5px, #dddddd 31.2px,
-      #9b9b9b 33.5px, #656565 34.7px, #d8d8d8 36px, #6c6c6c 37.8px, #2c2c2c 39.3px, #7c7c7c 40.8px,
-      #000000 42.6px, #232323 44.5px, #ffffff 46.8px, #000000 48.8px, #ffffff 50px, #000000 52.3px,
-      #727272 54.1px, #464646 56.2px, #797979 58px, #9e9e9e 60.2px, #ffffff 62.6px, #d0d0d0 64.2px,
-      #585858 65.4px, #ffffff 67.6px, #6c6c6c 68.7px, #6f6f6f 70.7px, #ffffff 72.1px, #000000 73.9px,
-      #737373 76.2px, #9f9f9f 78.1px, #9c9c9c 79.1px, #d2d2d2 81px, #ffffff 82.2px, #adadad 83.6px,
-      #c1c1c1 86px, #4d4d4d 87.6px, #393939 89.4px, #262626 91.1px, #dedede 93px, #5b5b5b 94.6px,
-      #858585 96.6px, #c7c7c7 99px, #737373 100.7px, #7c7c7c 102.3px, #f4f4f4 104.1px, #8e8e8e 106px,
-      #3d3d3d 107.1px, #3b3b3b 109px, #5a5a5a 110.5px, #000000 111.6px, #1e1e1e 112.6px, #000000 114px,
-      #414141 115.6px, #565656 117.1px, #323232 118.6px, #888888 120px
-  );
-  --_grain-tile-inv: repeating-radial-gradient(
-    circle at 50% 50%,
-      #77777780 0px, #15151580 1.5px, #96969680 3.4px, #96969680 4.4px, #83838380 6.6px, #41414180 8.9px,
-      #4e4e4e80 10.6px, #d2d2d280 12.5px, #f1f1f180 13.7px, #ffffff80 15.4px, #8e8e8e80 17.5px, #9b9b9b80 19.5px,
-      #86868680 21.4px, #6b6b6b80 23.6px, #a1a1a180 25.2px, #ffffff80 27.2px, #f8f8f880 29.5px, #22222280 31.2px,
-      #64646480 33.5px, #9a9a9a80 34.7px, #27272780 36px, #93939380 37.8px, #d3d3d380 39.3px, #83838380 40.8px,
-      #ffffff80 42.6px, #dcdcdc80 44.5px, #00000080 46.8px, #ffffff80 48.8px, #00000080 50px, #ffffff80 52.3px,
-      #8d8d8d80 54.1px, #b9b9b980 56.2px, #86868680 58px, #61616180 60.2px, #00000080 62.6px, #2f2f2f80 64.2px,
-      #a7a7a780 65.4px, #00000080 67.6px, #93939380 68.7px, #90909080 70.7px, #00000080 72.1px, #ffffff80 73.9px,
-      #8c8c8c80 76.2px, #60606080 78.1px, #63636380 79.1px, #2d2d2d80 81px, #00000080 82.2px, #52525280 83.6px,
-      #3e3e3e80 86px, #b2b2b280 87.6px, #c6c6c680 89.4px, #d9d9d980 91.1px, #21212180 93px, #a4a4a480 94.6px,
-      #7a7a7a80 96.6px, #38383880 99px, #8c8c8c80 100.7px, #83838380 102.3px, #0b0b0b80 104.1px, #71717180 106px,
-      #c2c2c280 107.1px, #c4c4c480 109px, #a5a5a580 110.5px, #ffffff80 111.6px, #e1e1e180 112.6px, #ffffff80 114px,
-      #bebebe80 115.6px, #a9a9a980 117.1px, #cdcdcd80 118.6px, #77777780 120px
-  );
-  /* Twice the box, so the offset never drags an edge into view. */
-  --_grain-scale: 200% 200%;
+  --_grain-tile: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-124%20-124%20248%20248%22%3E%3Cdefs%3E%3Cpath%20id%3D%22a%22%20fill%3D%22none%22%20stroke-width%3D%220.6%22%20d%3D%22M0%200a1%201%200%200%201%202%200a3%203%200%200%201%20-6%200a5%205%200%200%201%2010%200a7%207%200%200%201%20-14%200a9%209%200%200%201%2018%200a11%2011%200%200%201%20-22%200a13%2013%200%200%201%2026%200a15%2015%200%200%201%20-30%200a17%2017%200%200%201%2034%200a19%2019%200%200%201%20-38%200a21%2021%200%200%201%2042%200a23%2023%200%200%201%20-46%200a25%2025%200%200%201%2050%200a27%2027%200%200%201%20-54%200a29%2029%200%200%201%2058%200a31%2031%200%200%201%20-62%200a33%2033%200%200%201%2066%200a35%2035%200%200%201%20-70%200a37%2037%200%200%201%2074%200a39%2039%200%200%201%20-78%200a41%2041%200%200%201%2082%200a43%2043%200%200%201%20-86%200a45%2045%200%200%201%2090%200a47%2047%200%200%201%20-94%200a49%2049%200%200%201%2098%200a51%2051%200%200%201%20-102%200a53%2053%200%200%201%20106%200a55%2055%200%200%201%20-110%200a57%2057%200%200%201%20114%200a59%2059%200%200%201%20-118%200a61%2061%200%200%201%20122%200a63%2063%200%200%201%20-126%200a65%2065%200%200%201%20130%200a67%2067%200%200%201%20-134%200a69%2069%200%200%201%20138%200a71%2071%200%200%201%20-142%200a73%2073%200%200%201%20146%200a75%2075%200%200%201%20-150%200a77%2077%200%200%201%20154%200a79%2079%200%200%201%20-158%200a81%2081%200%200%201%20162%200a83%2083%200%200%201%20-166%200a85%2085%200%200%201%20170%200a87%2087%200%200%201%20-174%200a89%2089%200%200%201%20178%200a91%2091%200%200%201%20-182%200a93%2093%200%200%201%20186%200a95%2095%200%200%201%20-190%200a97%2097%200%200%201%20194%200a99%2099%200%200%201%20-198%200a101%20101%200%200%201%20202%200a103%20103%200%200%201%20-206%200a105%20105%200%200%201%20210%200a107%20107%200%200%201%20-214%200a109%20109%200%200%201%20218%200a111%20111%200%200%201%20-222%200a113%20113%200%200%201%20226%200a115%20115%200%200%201%20-230%200a117%20117%200%200%201%20234%200a119%20119%200%200%201%20-238%200a121%20121%200%200%201%20242%200a123%20123%200%200%201%20-246%200a125%20125%200%200%201%20250%200a127%20127%200%200%201%20-254%200%22%2F%3E%3C%2Fdefs%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M-124-124h248v248h-248z%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%223.5%204.9%205.7%2010.3%204.8%209.2%200.6%202.3%2010.3%203.8%208.3%200.6%202.3%201.0%202.8%203.1%200.6%200.9%201.2%208.9%205.2%200.6%22%20transform%3D%22rotate%280%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%225.7%200.6%203.5%200.6%200.6%207.4%200.8%200.9%2014.5%207.4%201.2%2011.7%202.8%204.1%200.8%2010.2%204.2%2012.2%208.1%201.3%201.6%200.7%22%20transform%3D%22rotate%2845%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%220.6%200.6%201.3%203.3%200.6%204.1%201.5%201.3%206.1%202.4%201.4%202.4%204.4%200.6%2013.3%200.6%205.0%206.7%200.6%205.6%201.6%203.1%22%20transform%3D%22rotate%2890%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%220.6%200.6%200.7%2011.2%200.8%205.1%209.6%2010.3%201.5%201.6%202.7%205.4%200.6%205.0%205.7%207.1%200.6%2010.5%200.6%201.5%203.4%209.0%22%20transform%3D%22rotate%28135%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%221.5%209.3%202.8%201.3%201.4%200.7%200.6%200.6%204.2%2020.6%200.6%200.6%2015.6%202.7%201.9%201.0%203.2%206.3%202.2%202.0%200.6%208.9%22%20transform%3D%22rotate%28180%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%220.6%202.4%206.6%200.6%204.7%2010.8%203.6%205.6%200.6%202.1%200.6%206.7%201.3%202.2%2026.2%206.9%2013.4%202.2%202.4%204.7%202.3%201.2%22%20transform%3D%22rotate%28225%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%221.9%200.6%201.7%2016.0%2011.6%203.5%202.5%201.5%200.6%201.1%205.5%207.3%201.6%205.6%205.4%204.3%203.9%205.1%201.6%204.4%201.2%202.4%22%20transform%3D%22rotate%28270%29%22%2F%3E%3Cuse%20href%3D%22%23a%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%220.9%22%20stroke-dasharray%3D%225.3%204.2%201.3%2010.5%203.8%203.1%200.6%202.9%201.0%204.0%202.2%206.1%203.8%205.8%201.5%203.7%204.8%206.3%201.6%206.7%207.3%204.2%22%20transform%3D%22rotate%28315%29%22%2F%3E%3C%2Fsvg%3E");
+  --_grain-tile-inv: none;
+  /* Bigger than the disc, so that moving it never brings its edge into view */
+  --_grain-scale: max(248px, 100% + 8px) max(248px, 100% + 8px);
   --_grain-alpha: 0.37;
 }
 
-/* Centred, not corner-anchored: a tile that repeats can start anywhere, but
-   these rings' centre has to land on the element's. */
+/* Centred on the element, and gone where the grooves point at the lamp. */
 .amb-mat-brushed-round::before {
-  background-position:
-    calc(50% - var(--_grain-x)) calc(50% - var(--_grain-y)),
-    calc(50% + var(--_grain-x)) calc(50% + var(--_grain-y));
+  background-position: 50% 50%;
+  mask: conic-gradient(from var(--_sheen-angle), #000 20deg, rgb(0 0 0 / var(--_g45)) 45deg, rgb(0 0 0 / var(--_g90)) 65deg 115deg, rgb(0 0 0 / var(--_g45)) 135deg, #000 160deg 200deg, rgb(0 0 0 / var(--_g45)) 225deg, rgb(0 0 0 / var(--_g90)) 245deg 295deg, rgb(0 0 0 / var(--_g45)) 315deg, #000 340deg);
+  --_g45: calc(1 - .45 * min(1, var(--_reach)));
+  --_g90: calc(1 - .85 * min(1, var(--_reach)));
 }
+.amb-mat-brushed::before { background-position: 0 0; }
 
 /* --------------------------------------------------------------------------
    SURFACE SHAPES (Concave/Convex)
    -------------------------------------------------------------------------- */
 
 /* Curved faces: --amb-curve is the slope at the rim. A face takes 1.77 of that slope
-   more of the lamp where it leans towards it, and its sheen far more. */
+   more of the lamp where it leans towards it, and its sheen far more. Under a lamp
+   overhead its paint is even and its sheen dies away from the middle. */
 .amb-surface-concave, .amb-surface-convex {
-  --_c: var(--amb-curve);
-  --_e: calc(50% / (abs(var(--_amb-x)) + abs(var(--_amb-y))));
-  background: linear-gradient(calc(atan2(var(--_amb-y), var(--_amb-x)) - 90deg),
+  --_c: calc(var(--amb-curve) * pow(var(--_amb-lean), .25));
+  --_to: atan2(var(--_amb-y), var(--_amb-x));
+  --_e: calc(50% / (abs(cos(var(--_to))) + abs(sin(var(--_to)))));
+  --_even: pow(1 - var(--_amb-lean), 4);
+  --_dull: calc((10 + 20 * var(--_d)) * var(--amb-curve) * var(--amb-curve));
+  background: radial-gradient(farthest-side,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) / var(--_even)) 0%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.1225) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.1225) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.1225) + var(--_amb-fs)) / var(--_even)) 35%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.49) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.49) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.49) + var(--_amb-fs)) / var(--_even)) 70%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) / var(--_even)) 100%)
+      0 0 / calc(100% * min(1, var(--_even) * 1000)) 100%,
+    linear-gradient(calc(var(--_to) - 90deg),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs))) calc(50% - var(--_e)),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs))) calc(50% - var(--_e) * .6),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs))) 50%,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs))) calc(50% + var(--_e) * .6),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs))) calc(50% + var(--_e)));
 }
-.amb-surface-convex { --_c: calc(var(--amb-curve) * -1); }
+.amb-surface-convex { --_c: calc(var(--amb-curve) * -1 * var(--_amb-lean)); }
 /* A trough, curved across only, so only that much of the lamp's direction counts */
 .amb-surface-concave-h {
   --_c: calc(var(--amb-curve) * var(--_amb-x) * -1);
   --_e: 50%;
+  --_even: pow(1 - var(--_amb-lean), 4);
+  --_dull: calc((10 + 20 * var(--_d)) * var(--amb-curve) * var(--amb-curve));
   background: linear-gradient(to right,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) / var(--_even)) 0%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) / var(--_even)) 25%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) / var(--_even)) 50%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) / var(--_even)) 75%,
+    color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) / var(--_even)) 100%)
+      0 0 / calc(100% * min(1, var(--_even) * 1000)) 100%,
+    linear-gradient(to right,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -1) * var(--_c) * -1) + var(--_amb-fs))) calc(50% - var(--_e)),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * -0.6) * var(--_c) * -0.6) + var(--_amb-fs))) calc(50% - var(--_e) * .6),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0) * var(--_c) * 0) + var(--_amb-fs))) 50%,
@@ -1133,6 +1123,46 @@
 @property --amb-light-span { syntax: "<length>"; inherits: true; initial-value: 448px; }
 @property --_amb-x { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --_amb-y { syntax: "<number>"; inherits: true; initial-value: -1; }
+@property --_amb-lean { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --_amb-over { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-off { syntax: "<number>"; inherits: true; initial-value: 3; }
+@property --_amb-w { syntax: "<number>"; inherits: true; initial-value: 2; }
+@property --_amb-s { syntax: "<number>"; inherits: true; initial-value: 1.3; }
+@property --_amb-top { syntax: "<number>"; inherits: true; initial-value: 1; }
+/* What a part needs to know of where the lamp is, worked out once for all of them */
+@property --_amb-bl { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-sp { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-a1 { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-a2 { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-a3 { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-gs { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-gl { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-is { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-ib { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-io { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-go { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-ed { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --_amb-es { syntax: "<number>"; inherits: true; initial-value: 0; }
+/* Registered so that each is worked out once, and not again wherever it is used */
+@property --_paint { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --amb-ground { syntax: "<color>"; inherits: true; initial-value: #0000; }
+@property --_amb-dd { syntax: "<number>"; inherits: true; initial-value: .5; }
+@property --_amb-ss { syntax: "<number>"; inherits: true; initial-value: .01; }
+@property --_on { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_cut { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_o { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_q { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_gl { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_gapl { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_gapo { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --_body { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_up { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_h { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_in { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_w { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_go { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_of { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --_g { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --_amb-l { syntax: "<number>"; inherits: true; initial-value: .5; }
 @property --_amb-a { syntax: "<number>"; inherits: true; initial-value: .9; }
 @property --_amb-b { syntax: "<number>"; inherits: true; initial-value: .2; }
@@ -1157,9 +1187,14 @@
    would be near the lamp. The page itself is one. */
 :root, .amb-scope, .amb-scene {
   --_end-t: .2;
+  --_far-r: calc(-.3 * var(--_amb-lean));
   --_d: var(--amb-light-distance);
-  --_amb-x: calc(var(--amb-light-x) / hypot(var(--amb-light-x), var(--amb-light-y)));
-  --_amb-y: calc(var(--amb-light-y) / hypot(var(--amb-light-x), var(--amb-light-y)));
+  /* Towards the lamp, 1 long, and shorter as the lamp lifts: nothing at all straight
+     overhead. --_amb-over is how much of the fade is then the overhead one. */
+  --_amb-x: calc(var(--amb-light-x) / max(1, hypot(var(--amb-light-x), var(--amb-light-y))));
+  --_amb-y: calc(var(--amb-light-y) / max(1, hypot(var(--amb-light-x), var(--amb-light-y))));
+  --_amb-lean: min(1, hypot(var(--amb-light-x), var(--amb-light-y)));
+  --_amb-over: calc(1 - var(--_amb-lean) * var(--_amb-lean));
   /* Light on the face: paint * (a e^(-t/l) + b) + g e^(-t/m) + n, t = 0..1 over the span */
   --_amb-l: calc(.4 + .23 * var(--_d));
   --_amb-a: calc(.935 + (.112 - .226 * var(--_d)) * var(--_d));
@@ -1173,17 +1208,45 @@
   --_ref: calc(var(--_amb-a) * exp(-.2 / var(--_amb-l)) + var(--_amb-b));
   --_amb-key: calc(var(--amb-key-light-intensity) * .6396 / var(--_ref));
   --_amb-fill: calc(var(--amb-fill-light-intensity) * .5773);
-  /* ...at the dim end, t = 1.3: lamp and room, diffuse and sheen */
-  --_amb-kd: calc(var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)));
-  --_amb-ks: calc(var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)));
+  /* A lifted lamp lights a round pool instead, r spans from its middle:
+     paint * (1 + r^2/w^2)^-2 + .. (1 + r^2/s^2)^-3. The pool's middle is --_amb-off
+     spans from the scene's, towards the lamp, and the face that is as bright as
+     outside a scene moves in from .3 spans off to the middle. */
+  --_amb-off: calc((2 + 1.9 * var(--_d)) * var(--_amb-lean));
+  --_amb-w: calc(1.24 + 1.44 * var(--_d));
+  --_amb-s: calc(1.1 + .4 * var(--_d));
+  --_amb-top: calc(var(--amb-key-light-intensity) * .6396 * pow(1 + pow((var(--_amb-off) - .3 * var(--_amb-lean)) / var(--_amb-w), 2), 2));
+  --_amb-shine: calc(.102 + .085 * var(--_d));
+  --_end-r: calc(var(--_far-r) + var(--_amb-off));
+  /* ...at the dim end, t = 1.3 or a span past the middle: lamp and room, diffuse and sheen */
+  --_amb-kd: calc((1 - var(--_amb-over)) * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b))) + var(--_amb-over) * var(--_amb-top) * pow(1 + pow((var(--_end-r)) / var(--_amb-w), 2), -2));
+  --_amb-ks: calc((1 - var(--_amb-over)) * (var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n))) + var(--_amb-over) * var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((var(--_end-r)) / var(--_amb-s), 2), -3));
   --_amb-fd: calc(var(--_amb-fill) * .952);
   --_amb-fs: calc(var(--_amb-fill) * .038);
+  --_amb-dd: calc(var(--_amb-kd) + var(--_amb-fd));
+  --_amb-ss: calc(var(--_amb-ks) + var(--_amb-fs));
   /* The lamp's share of the light mid-scene sets how dark shadows are */
-  --_amb-mid: calc(var(--_amb-key) * (var(--_amb-a) * exp(-.5 / var(--_amb-l)) + var(--_amb-b)));
+  --_amb-mid: calc((1 - var(--_amb-over)) * (var(--_amb-key) * (var(--_amb-a) * exp(-.5 / var(--_amb-l)) + var(--_amb-b))) + var(--_amb-over) * var(--_amb-top) * pow(1 + pow((var(--_amb-off) + .3) / var(--_amb-w), 2), -2));
   --_amb-share: calc(var(--_amb-mid) / (var(--_amb-mid) + var(--_amb-fd) + .0001));
   --_amb-se: pow(var(--_amb-share), calc(1.08 + .1 * var(--_d)));
   /* What edges mirror, put at t = .7; the fade lifts it from the end */
   --_amb-dim: calc((var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) / (var(--_amb-a) * exp(-.7 / var(--_amb-l)) + var(--_amb-b)));
+  /* Shadows, glow, recesses and edges: overhead, and what leaning adds. How soft (bl),
+     how much wider (sp) and how dark (a1 a2 a3) the streak is; the glow (gs gl); the
+     shadow in a recess (is ib io) and light down a gap (go); an edge's paint and sheen. */
+  --_amb-bl: calc(.9 - .6 * var(--_d) + var(--_amb-lean) * (1.08 + (.9 * var(--_d) - 1.73) * var(--_d)));
+  --_amb-sp: calc(.1 - .14 * var(--_d) + var(--_amb-lean) * (.46 + (.32 * var(--_d) - .52) * var(--_d)));
+  --_amb-a1: calc(.28 + var(--_amb-lean) * (.09 * var(--_d) - .1));
+  --_amb-a2: calc(.57 + .27 * var(--_d) + var(--_amb-lean) * ((.27 - .24 * var(--_d)) * var(--_d) - .24));
+  --_amb-a3: calc(.36 + .6 * var(--_d) - var(--_amb-lean) * .43 * var(--_d));
+  --_amb-gs: calc((.1 - .12 * var(--_d) + var(--_amb-lean) * (.08 + (.7 - .44 * var(--_d)) * var(--_d))));
+  --_amb-gl: calc((.45 + var(--_amb-lean) * (.39 + (.64 * var(--_d) - .88) * var(--_d))));
+  --_amb-is: calc((.5 + .45 * pow(var(--_amb-lean), .15)));
+  --_amb-ib: calc((.9 - 1.6 * var(--_amb-lean) * (1 - var(--_amb-lean))));
+  --_amb-io: calc((.76 + .12 * var(--_d) - .2 * (1 - var(--_amb-lean))));
+  --_amb-go: calc((1 - var(--_amb-lean)) * (.35 + .37 * var(--_d)));
+  --_amb-ed: calc((.87 + .25 * var(--_amb-lean)));
+  --_amb-es: calc((.3 + .7 * var(--_amb-lean)));
   /* Shadow length per px of height */
   --_amb-cot: calc((390 + 624 * var(--_d)) / (175 + 344 * var(--_d)));
   /* The lamp's colour multiplies the paint. Mixed in twice, so a slight tint is as
@@ -1197,13 +1260,14 @@
 
 .amb-scene {
   --_end-t: 1.3;
+  --_far-r: 1;
   position: relative;
   isolation: isolate;
   overflow: clip;
   background: color(from var(--amb-ground) srgb-linear
-    calc(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs))
-    calc(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs))
-    calc(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs)));
+    calc(r * var(--_amb-dd) + var(--_amb-ss))
+    calc(g * var(--_amb-dd) + var(--_amb-ss))
+    calc(b * var(--_amb-dd) + var(--_amb-ss)));
 }
 
 .amb-scene::after {
@@ -1213,46 +1277,83 @@
   z-index: 9;
   pointer-events: none;
   mix-blend-mode: color-dodge;
+  --_px: calc(var(--_amb-x) * (2 + 1.9 * var(--_d)));
+  --_py: calc(var(--_amb-y) * (2 + 1.9 * var(--_d)));
   /* Centred on the scene, or from its near edge if it is longer than the fade: no
      part of a scene is behind the lamp. (--_amb-lead: score.py holds it centred.)
      Dodge divides by 1 - this, in encoded values: tone at the end over tone here */
-  background: linear-gradient(calc(atan2(var(--_amb-y), var(--_amb-x)) - 90deg) in srgb,
+  /* The lifted lamp's pool goes over it; along the rim it is nothing, and not drawn. */
+  background: radial-gradient(circle at calc(50% + var(--amb-light-span) * var(--_px)) calc(50% + var(--amb-light-span) * var(--_py)) in srgb,
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.7, var(--amb-light-span) * -0.2 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.57, var(--amb-light-span) * -0.07 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0.12 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.12 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0.12 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.12 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0.12 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.12 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0.12 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.44, var(--amb-light-span) * 0.06 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0.24 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.24 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0.24 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.24 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0.24 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.24 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0.24 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.3, var(--amb-light-span) * 0.2 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0.37 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.37 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0.37 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.37 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0.37 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.37 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0.37 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.15, var(--amb-light-span) * 0.35 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0.5 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.5 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0.5 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.5 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0.5 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.5 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0.5 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.02, var(--amb-light-span) * 0.52 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0.65 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.65 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0.65 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.65 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0.65 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.65 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0.65 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.25, var(--amb-light-span) * 0.75 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((0.82 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.82 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((0.82 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.82 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((0.82 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((0.82 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 0.82 * var(--_end-r)),
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.5, var(--amb-light-span) * 1 + var(--_amb-lead, 0px)),
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-top) * pow(1 + pow((1 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((1 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-top) * pow(1 + pow((1 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((1 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-top) * pow(1 + pow((1 * var(--_end-r)) / var(--_amb-w), 2), -2) + var(--_amb-fd)) + var(--_amb-top) * var(--_amb-shine) * pow(1 + pow((1 * var(--_end-r)) / var(--_amb-s), 2), -3) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4)) / var(--_amb-over)) calc(var(--amb-light-span) * 1 * var(--_end-r)))
+      0 0 / calc(100% * min(1, var(--_amb-over) * 1000)) 100%,
+    linear-gradient(calc(atan2(var(--_amb-y), var(--_amb-x)) - 90deg) in srgb,
     color(from var(--amb-ground) srgb-linear
-      calc(pow(max(0, 1.055 - (1.055 * pow(r * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(g * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
-      calc(pow(max(0, 1.055 - (1.055 * pow(b * (var(--_amb-kd) + var(--_amb-fd)) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.8, var(--amb-light-span) * 1.3 + var(--_amb-lead, 0px))
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.7, var(--amb-light-span) * -0.2 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(0.07 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(0.07 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.57, var(--amb-light-span) * -0.07 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.06 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.06 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.44, var(--amb-light-span) * 0.06 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.2 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.2 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.3, var(--amb-light-span) * 0.2 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.35 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.35 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * -0.15, var(--amb-light-span) * 0.35 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.52 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.52 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.02, var(--amb-light-span) * 0.52 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-0.75 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-0.75 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.25, var(--amb-light-span) * 0.75 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.5, var(--amb-light-span) * 1 + var(--_amb-lead, 0px)),
+    color(from var(--amb-ground) srgb-linear
+      calc(pow(max(0, 1.055 - (1.055 * pow(r * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(r * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(g * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(g * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))
+      calc(pow(max(0, 1.055 - (1.055 * pow(b * var(--_amb-dd) + var(--_amb-ks) + var(--_amb-fs), .4167) - .055) / (1.055 * pow(b * (var(--_amb-key) * (var(--_amb-a) * exp(-1 * var(--_end-t) / var(--_amb-l)) + var(--_amb-b)) + var(--_amb-fd)) + var(--_amb-key) * (var(--_amb-g) * exp(-1 * var(--_end-t) / var(--_amb-m)) + var(--_n)) + var(--_amb-fs), .4167) - .055)) / 1.055, 2.4))) min(50% + var(--amb-light-span) * 0.8, var(--amb-light-span) * 1.3 + var(--_amb-lead, 0px))
   );
 }
 /* Gives its own light: above the lamp's fade. */
@@ -1273,7 +1374,7 @@
     calc(r * max(0, 1 + 2 * cos(var(--amb-light-hue) * 1deg)))
     calc(g * max(0, 1 + 2 * cos((var(--amb-light-hue) - 120) * 1deg)))
     calc(b * max(0, 1 + 2 * cos((var(--amb-light-hue) + 120) * 1deg)))) var(--_amb-sat)) var(--_amb-sat));
-  --_sheen: calc(var(--_amb-ks) + var(--_amb-fs));
+  --_sheen: calc(var(--_amb-ss));
   --_amb-diffuse: color(from var(--_paint) srgb-linear
     calc(r * var(--amb-shade) * var(--amb-exposure) + var(--_sheen))
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_sheen))
@@ -1286,9 +1387,9 @@
 :where(.amb-scene) .amb-led, :where(.amb-scene) .amb-self-lit { z-index: 10; }
 
 /* Finishes under this lamp (ambient3d/v4/score_finishes.py). Brushed metal takes
-   .15 + (1.7 + 1.2d) e^(-(1.6 + 1.9d) sin^2) times a face's lamp light, sin being
-   how far the lamp has swung from square across the grain; spun is that for every
-   direction at once. The fade is a gain, so it would lift the room's part of a
+   .08 + (1.8 + 1.2d) e^(-(1.6 + 2.2d) sin^3) times a face's lamp light, sin being
+   how far the lamp has swung from square across the grain; spun is much the same
+   for every direction at once, and even all round under a lamp overhead. The fade is a gain, so it would lift the room's part of a
    metal's light along with the lamp's: metals are balanced as they look
    mid-scene and scaled down to its dim end. A flat gloss face mirrors the room, never this lamp. */
 :where(.amb-scene) .amb-mat-shiny, :where(.amb-scene) .amb-mat-blasted {
@@ -1298,6 +1399,8 @@
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_gloss)));
 }
 :where(.amb-scene) .amb-mat-shiny:where(:not(.amb-surface-convex, .amb-surface-concave, .amb-surface-concave-h)) { background-image: none; }
+/* ...unless the lamp is overhead, which is where it looks */
+:where(.amb-scene) .amb-mat-shiny { --_gloss: calc(var(--amb-fill-light-intensity) * .0255 + var(--_amb-kd) * (.15 + .6 * var(--_d)) * pow(1 - var(--_amb-lean), 3)); }
 :where(.amb-scene) .amb-mat-glass { --amb-light-saturation: var(--_amb-sat); }   /* its veil is all lamp */
 :where(.amb-scene) .amb-mat-blasted { --_grain-alpha: .25; }
 :where(.amb-scene) .amb-mat-brushed,
@@ -1308,23 +1411,25 @@
     calc(r * max(0, 1 + 2 * cos(var(--amb-light-hue) * 1deg)))
     calc(g * max(0, 1 + 2 * cos((var(--amb-light-hue) - 120) * 1deg)))
     calc(b * max(0, 1 + 2 * cos((var(--amb-light-hue) + 120) * 1deg)))) var(--_amb-sat)) var(--_amb-sat));
-  --_end: calc((var(--_amb-kd) + var(--_amb-fd)) / (var(--_amb-mid) + var(--_amb-fd)));
+  --_end: calc(var(--_amb-dd) / (var(--_amb-mid) + var(--_amb-fd)));
   --_lamp: calc(var(--_amb-mid) * var(--_end));
   --_room: calc(var(--_amb-fd) * 1.71 * var(--_end));
-  --_peak: calc(1.7 + 1.2 * var(--_d));
-  --_fall: calc(-1.6 - 1.9 * var(--_d));
   --_key-gain: calc(var(--_gain) * .6396 * var(--_lamp) / var(--_amb-kd));
   --amb-exposure: calc(var(--_lamp) * var(--_gain) + var(--_room));
 }
 :where(.amb-scene) .amb-mat-brushed {
-  --_gain: calc(.15 + var(--_peak) * exp(var(--_fall) * var(--_amb-x) * var(--_amb-x)));
-  --_grain-alpha: .22;
+  --_peak: calc((1.77 + 1.2 * var(--_d)) * (1 + .2 * var(--_amb-over)));
+  --_fall: calc(-1.6 - 2.2 * var(--_d));
+  --_gain: calc(.08 + var(--_peak) * exp(var(--_fall) * pow(abs(var(--_amb-x)), 3)));
+  --_grain-alpha: 0.13;
   --_amb-diffuse: color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--amb-exposure)) calc(g * var(--amb-shade) * var(--amb-exposure)) calc(b * var(--amb-shade) * var(--amb-exposure)));
   background: var(--amb-lit);
 }
 :where(.amb-scene) .amb-mat-brushed-round {
+  --_peak: calc((1.7 + 1.2 * var(--_d)) * (1 + .55 * var(--_amb-over)));
+  --_fall: calc((-1.6 - 1.9 * var(--_d)) * sqrt(var(--_amb-lean)));
   --_gain: calc(.15 + var(--_peak) * (0.0833 * exp(var(--_fall) * 0.000) + 0.1667 * exp(var(--_fall) * 0.067) + 0.1667 * exp(var(--_fall) * 0.250) + 0.1667 * exp(var(--_fall) * 0.500) + 0.1667 * exp(var(--_fall) * 0.750) + 0.1667 * exp(var(--_fall) * 0.933) + 0.0833 * exp(var(--_fall) * 1.000)));
-  --_grain-alpha: .13;
+  --_grain-alpha: 0.2;
   --_fan-0: color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-metal-0)) calc(g * var(--amb-shade) * var(--_amb-metal-0)) calc(b * var(--amb-shade) * var(--_amb-metal-0)));
   --_fan-15: color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-metal-15)) calc(g * var(--amb-shade) * var(--_amb-metal-15)) calc(b * var(--amb-shade) * var(--_amb-metal-15)));
   --_fan-30: color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-metal-30)) calc(g * var(--amb-shade) * var(--_amb-metal-30)) calc(b * var(--amb-shade) * var(--_amb-metal-30)));

@@ -356,7 +356,7 @@
      var()s substituted on the element that declares it, so reading
      --amb-led-color one level up would bake in the bank's colour (or the
      fallback) and inherit that down, and a per-key colour would never be
-     seen. Same trap --amb-curve-delta is declared per element to avoid. */
+     seen. */
   --_ambx-sel-color: var(--amb-led-color, var(--amb-highlight-color));
 }
 
