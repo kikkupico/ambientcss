@@ -261,7 +261,9 @@ def window(level=1.0, on=()):
             u0, u1, e = a + (b - a) * i / n, a + (b - a) * (i + 1) / n, p + (q - p) * (i + .5) / n
             me = bpy.data.meshes.new("Pane")
             me.from_pydata([(-2e5, y(u0), z), (2e5, y(u0), z), (2e5, y(u1), z), (-2e5, y(u1), z)], [], [(0, 1, 2, 3)])
-            me.materials.append(ink("Pane", (1, 1, 1), e * level))
+            pane = ink("Pane", (1, 1, 1), e * level)
+            pane.cycles.emission_sampling = "NONE"   # met by reflections only: sampled as a lamp, it lights the paint too
+            me.materials.append(pane)
             o = bpy.data.objects.new("Pane", me)
             bpy.context.collection.objects.link(o)
             o.rotation_euler = (0, 0, math.radians(WINDOW))
