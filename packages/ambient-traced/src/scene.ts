@@ -296,7 +296,7 @@ export class Scene {
       spec: painted ? 1 : Math.max(0, p("--ambt-spec")),
       aniso: Math.min(0.95, Math.max(0, p("--ambt-aniso"))),
       spun: p("--ambt-spun") > 0,
-      crown: studio ? 0 : p("--ambt-crown"),   // a scene shows a flat face flat
+      crown: p("--ambt-crown"),
       grain: Math.max(0, p("--ambt-grain")),
       dishX: p("--ambt-dish-x"),
       dishY: p("--ambt-dish-y"),

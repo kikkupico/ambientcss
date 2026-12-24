@@ -71,14 +71,24 @@ together compared to the darker ladder.
 
 ## Shiny
 
-`.amb-mat-shiny` — grounded on a shallow glossy cap, curved just enough to
-mirror the whole room to you. What gloss adds to a matte body is the lamp's own
-image: a small bright spot at the mirror angle, `sin(half the lamp's angle) /
-sin(45°)` of the way from the centre to the edge. It shrinks as the lamp moves
-off. The CSS draws a disc of the same area as the lamp's square image, because a
-gradient cannot turn a square to face the light.
+`.amb-mat-shiny` is a clear coat that mirrors a window: a softbox with a crisp near
+edge that fades outwards, and a bar across it. Each face is crowned 6° at its rim
+whatever its size, so a small key and a wide panel show the same picture.
 
-<RenderComparison slug="mat-shiny" classes="amb-mat-shiny amb-surface" size={[40, 40]} />
+The window belongs to the room. It stays up on the left wherever the lamp goes, and
+is as bright as the lamp is. The shape of the face does change it:
+
+- `amb-surface-convex` sees more of the room, so the picture is smaller.
+- `amb-surface-concave` turns it over.
+- `amb-surface-concave-h` does that one way only, which turns the bands.
+
+Gloss adds the same light to any paint, so it is strong on dark paint and faint on pale.
+
+<div style={{ display: "flex", gap: 24, padding: 32 }} className="amb-scene">
+  {["amb-surface", "amb-surface-convex", "amb-surface-concave", "amb-surface-concave-h"].map((face) => (
+    <div key={face} className={`ambient ${face} amb-fillet amb-mat-shiny`} style={{ width: 96, height: 96, borderRadius: 16, "--amb-albedo": "#b3202a", "--amb-thickness": 6 }} />
+  ))}
+</div>
 
 ## Glass
 

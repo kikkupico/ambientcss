@@ -2,7 +2,7 @@
 
     python3 v4/score_finishes.py <dir of .npy> <work dir> [traced] [leans]
 
-Mean light on each patch (as linear light), and round the spun ones every 15 deg.
+What gloss mirrors is score_gloss.py's. Mean light on each patch (as linear light), and round the spun ones every 15 deg.
 """
 import json
 import os
@@ -31,7 +31,7 @@ for d in (0, 1, 2):
     for t in LEANS or ("0", "45", "90"):
         a, lean = np.radians(int(t.split("-")[0])), int((t + "-lean100").split("lean")[1].strip("-")) / 100
         ref = face(f"key{d}-0-{t.split('-')[1]}", LEANS[t]) if LEANS else REF[d]
-        b = "".join(f'<div class="ambient amb-surface amb-chamfer amb-mat-{CLS.get(k, k)}" style="position:absolute;left:{x - s / 2}px;top:{y - s / 2}px;width:{s}px;height:{s}px;border-radius:{s / 2 if r else 8}px;--amb-albedo:color(srgb-linear {ALB[k]} {ALB[k]} {ALB[k]})"></div>' for x, y, s, r, k in ns["FINISHES"])
+        b = "".join(f'<div class="ambient amb-surface amb-chamfer amb-mat-{CLS.get(k, k)}" style="position:absolute;left:{x - s / 2}px;top:{y - s / 2}px;width:{s}px;height:{s}px;border-radius:{s / 2 if r else 8}px;--_mirror:0;--ambt-crown:.0001;--amb-albedo:color(srgb-linear {ALB[k]} {ALB[k]} {ALB[k]})"></div>' for x, y, s, r, k in ns["FINISHES"])
         n = f"finishes-{d}-{t}"
         names.append(n)
         open(f"{out}/{n}.html", "w").write(f"""<!DOCTYPE html><link rel="stylesheet" href="file://{ROOT}/packages/ambient-css/src/ambient.css"><style>body{{margin:0}}</style>

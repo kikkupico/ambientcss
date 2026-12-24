@@ -683,18 +683,17 @@ fn bounce(h: Hit, o: vec3f, d: vec3f) -> vec3f {
   return c * e + select(P.emit, vec3f(0.0), h.wall);
 }
 
-/* A flat face shows a flat-on viewer no lamp at all, so gloss is seen on a
-   shallow cap whose rim leans 45 degrees: it mirrors the whole room and none
-   of the page (build_cap in ambient3d/traced_materials.py). A disc takes its
-   normals as they are, a tile through the usual square-to-disc map. */
-fn glossNormal(P: Prim, S: Surf) -> vec3f {
-  if (P.crown <= 0.0) { return S.n; }
-  let s = clamp(toLocal(P, S.pos.xy - P.c) / max(P.half, vec2f(1.0)), vec2f(-1.0), vec2f(1.0));
-  let round_ = clamp(P.r / max(min(P.half.x, P.half.y), 0.1), 0.0, 1.0);
-  var m = mix(s * sqrt(1.0 - s.yx * s.yx * 0.5), s, round_) * 0.70711 * P.crown;
-  m *= min(1.0, 0.998 / max(length(m), 1e-4));
-  let dome = m / sqrt(1.0 - dot(m, m));
-  return normalize(vec3f(S.n.xy / max(S.n.z, 0.05) + toWorld(P, dome), 1.0));
+/* What a gloss face mirrors, on a white card's scale: the window of
+   ambient3d/v4/stage.py (\`window\`), which the CSS draws as --_glare. It stays where
+   it is whatever the lamp does. The face is crowned, 6 degrees at the rim whatever
+   its size, so where it looks depends only on how far across the part a point is. */
+fn mirrored(P: Prim, S: Surf) -> f32 {
+  // A dome (dish < 0) is a stronger mirror, a dish one that turns the picture over.
+  let k = select(1.0 - 9.51 * P.dish, min(vec2f(-1.0), -9.51 * P.dish), P.dish > vec2f(0.0));
+  let s = toWorld(P, k * clamp(toLocal(P, S.pos.xy - P.c) / max(P.half, vec2f(1.0)), vec2f(-1.0), vec2f(1.0)));
+  let q = dot(s, vec2f(-0.906, -0.423));
+  let box = select(mix(2.7, 0.4, clamp((q - 0.04) / 1.36, 0.0, 1.0)), 0.4 * clamp(2.4 - q, 0.0, 1.0), q > 1.4);
+  return box * smoothstep(0.0, 0.08, q) + 1.05 * smoothstep(-0.4, -0.32, q) * (1.0 - smoothstep(-0.16, -0.08, q));
 }
 
 /* Cycles' own two corrections for a bumped normal on a flat face: diffuse light
@@ -732,9 +731,12 @@ fn shade(S: Surf, eye: vec3f) -> vec3f {
   // Blender's Principled: IOR 1.5 at specular level .5 is F0 .04, and the
   // diffuse base gets what the specular layer lets through. A metal's tone
   // carries the lamp's tint, which its reflections are about to apply again.
-  let gn = bumpMirror(P, glossNormal(P, S));
+  let gn = bumpMirror(P, S.n);
   let f0 = mix(vec3f(0.04 * P.spec), min(P.color * select(METAL, 1.0, S.rim) / max(L.tint, vec3f(0.25)), vec3f(1.0)), P.metal);
   let glossy = max(P.spec, P.metal) > 0.0;
+  // Gloss mirrors the room and its window, never the lamp itself.
+  let coat = P.crown > 0.0 && !S.rim;
+  if (coat) { out += 0.04 * P.crown * far.key / 0.6396 * mirrored(P, S) * far.tint; }
   let gdv = max(dot(gn, V), 0.03);
   let F = select(vec3f(0.0), schlick(f0, gdv), glossy);
   let diffuse = P.color * (1.0 - P.metal) * (1.0 - max(F.x, max(F.y, F.z)) * step(P.metal, 0.5));
@@ -767,7 +769,7 @@ fn shade(S: Surf, eye: vec3f) -> vec3f {
     if (s.rad > 0.0 && (ndl > 0.0 || gdl > 0.0)) {
       let e = s.rad / s.pdf * visibleTo(o, S.id, vec2f(0.5), s.d);
       out += diffuse * e / PI * max(ndl, 0.0) * bumpShade(P, n, s.d);
-      if (glossy && gdl > 0.0) {
+      if (glossy && !coat && gdl > 0.0) {
         let l = vec3f(dot(s.d, T), dot(s.d, B), gdl);
         let h = normalize(v + l);
         let D = ggxD(h, a);
@@ -854,8 +856,9 @@ fn shade(S: Surf, eye: vec3f) -> vec3f {
         let hit = trace(o, d, S.id, 400.0);
         if (hit.id != NONE) { Li = bounce(hit, o, d); }
         else if (studio_) {
-          Li = vec3f(L.fill + seeLamps(L, S.pos, n, d, ps * ggxD(h, a) / (4.0 * v.z * (1.0 + lambda(v, a)))));
-        } else { Li = studio(L, d, tight); }
+          Li = vec3f(L.fill);
+          if (!coat) { Li += seeLamps(L, S.pos, n, d, ps * ggxD(h, a) / (4.0 * v.z * (1.0 + lambda(v, a)))); }
+        } else { Li = studio(L, d, tight && !coat); }
       } else {
         Li = ground(o, d, S.id, S.pos.z - P.zb);
       }

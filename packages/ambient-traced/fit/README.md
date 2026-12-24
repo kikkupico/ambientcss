@@ -35,12 +35,13 @@ The v4 classes are scored on the sheets `.amb-scene` was fitted to
 ```sh
 python3 ambient3d/v4/score.py <renders> <work dir> traced
 python3 ambient3d/v4/score_finishes.py <renders> <work dir> traced
+python3 ambient3d/v4/score_gloss.py <renders> <work dir> traced
 ```
 
 Mean difference as seen, of 255, over 24 sheets of heights, openings, gaps, curves
 and edges, pale and dark, three lamp distances, two directions: **1.3**, against 2.6
 for the CSS (99th percentile 9 against 19). Finishes, RMS L\* of the average tone over
-nine lamps: brushed 2.0, spun 1.0, rubber 0.8, shiny 0.3. The demo's console against
+nine lamps: brushed 2.0, spun 1.0, rubber 0.8. What gloss mirrors (`score_gloss.py`): 0.4 to 1.5 of 255. The demo's console against
 its Blender film frame (`/film?traced&mode=day`): 2.2 by day and 2.0 by night, against
 6.0 and 3.5 for the CSS.
 
@@ -54,7 +55,7 @@ watts, with radiance watts / (pi area), checked on a bare diffuse plate.
   it came out at L* 74.4 against the photograph's 74.2.
 - **Rubber** (`.amb-mat-blasted`): roughness .43, bump .32mm, albedo .066,
   solved together for the photograph's tone, grain and bright skew.
-- **Gloss**: roughness .08, on a cap whose rim leans 45 degrees.
+- **Gloss**: a crowned coat mirroring the window of `stage.py`, worked out per pixel.
 - **Glass**: the transfer, blur and edge bands measured in
   `ambient3d/derived/notes/glass.md`. It has no lamp highlight because a pane of
   roughness .65 shows none in Blender either.

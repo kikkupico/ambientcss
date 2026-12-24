@@ -13,3 +13,4 @@ One set of shape classes, sized in px.
 - The same light laws, fitted to Blender, now apply in and out of a scene, and floating parts cast their own shadow in ray traced mode.
 - `--amb-light-x: 0; --amb-light-y: 0` puts the lamp straight overhead, and anything between there and the rim lifts it part of the way. It used to give no light direction at all. Fitted to Blender, in ray traced mode too.
 - Brushed and spun metal have the short, fine scratches of the renders instead of long lines and rings.
+- `amb-mat-shiny` mirrors a window, in and out of scenes, in place of a spot that scenes left out. It stays put when the lamp moves, and domes, dishes and troughs each bend it their own way.

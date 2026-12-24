@@ -36,7 +36,7 @@ const finish = (name: string, classes: string, tells: string, paint?: string, ro
 });
 const finishes = (room: Room): Sample[] => [
   finish("Matte", "", "amb-surface", room.signal),
-  finish("Shiny", "amb-mat-shiny amb-surface-convex", "amb-mat-shiny", "#b3202a"),
+  finish("Shiny", "amb-mat-shiny", "amb-mat-shiny", "#b3202a"),
   finish("Brushed", "amb-mat-brushed", "amb-mat-brushed", "#b9bcc2"),
   finish("Spun", "amb-mat-brushed-round", "amb-mat-brushed-round", "#c9b083", true),
   finish("Rubber", "amb-mat-blasted", "amb-mat-blasted", "#2b2d33"),

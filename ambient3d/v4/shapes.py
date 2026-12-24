@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import bpy
 import skeuo_kit as kit
-from v4.stage import Cuts, body, disc, finish, shoot, studio
+from v4.stage import Cuts, body, disc, finish, lacquer, shoot, studio, window
 
 TOP = 40.0
 PAINT = {"dark": (0.045,) * 3, "pale": (0.80,) * 3}
@@ -117,6 +117,17 @@ def finishes(m):
         o.location = c
 
 
+# Gloss, lit by nothing but its window: centre x, y, size, round, slope at the rim across and down (+ dome, - dish)
+GLOSS = [(80, 90, 104, 0, 0, 0), (215, 90, 104, 1, 0, 0), (350, 90, 104, 1, .2, .2), (485, 90, 104, 0, .4, .4), (60, 230, 48, 0, 0, 0),
+         (215, 230, 104, 1, -.2, -.2), (350, 230, 104, 0, -.4, -.4), (485, 230, 104, 0, -.3, 0), (90, 360, 130, 1, 0, 0), (300, 365, 130, 1, .1, .1), (500, 365, 130, 1, -.1, -.1)]
+
+
+def gloss(m):
+    for x, y, d, rnd, cx, cy in GLOSS:
+        box = disc(x, y, d / 2) if rnd else (x - d / 2, y - d / 2, x + d / 2, y + d / 2)
+        body("Gloss", box, d if rnd else 8, TOP - 1, TOP + 5, [lacquer(x, y, d / 2, (cx, cy))], 1)
+
+
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("sheet")
@@ -128,9 +139,15 @@ if __name__ == "__main__":
     for name, light in LIGHTS:
         if name.endswith("-90") and a.sheet != "finishes":
             continue
+        if a.sheet == "gloss" and name != "key0-0":   # it is lit by its window, not by these
+            continue
         if a.only and a.only not in name:
             continue
         kit.reset_scene()
         globals()[a.sheet](panel(a.paint))
-        studio(**light)
-        shoot(os.path.join(a.out, f"{a.sheet}-{a.paint}-{name}.npy"), a.samples)
+        if a.sheet == "gloss":
+            studio(key=0, fill=0)
+            window()
+        else:
+            studio(**light)
+        shoot(os.path.join(a.out, "gloss.npy" if a.sheet == "gloss" else f"{a.sheet}-{a.paint}-{name}.npy"), a.samples)

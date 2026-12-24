@@ -226,6 +226,9 @@
    Sunk, the same part has the lamp-side wall's shadow on its floor, the room shut
    out round the walls, and the far wall's bounce. */
 .ambient {
+  --_glare: linear-gradient(#0000, #0000);   /* gloss is the part's own, not its children's, and so is its curve */
+  --_kx: 1;
+  --_ky: 1;
   --_body: calc(max(0, var(--amb-thickness)) * 1px);
   --_up: calc(max(0, var(--amb-elevation)) * 1px);
   --_h: calc(var(--_up) + var(--_body));
@@ -366,19 +369,22 @@
   /* Default: no additional treatment */
 }
 
-/* Gloss, grounded (ambient3d/derived/notes/shiny.md) on a shallow glossy cap,
-   curved just enough to mirror the whole room to the reader. What it adds to
-   a matte body is the lamp's own image: one small bright spot, where the
-   mirror angle puts it. A normal leaning half the lamp's angle reflects it,
-   so on a cap whose rim leans 45deg the spot sits sin(half) / sin(45deg) of
-   the way out: 0.65 for the corner lights, 0.54 for the sides (rendered:
-   0.64, 0.53). It shrinks as the lamp goes further off, and the same light
-   packed into it makes it brighter. The lamp is square and its image is too;
-   a gradient cannot turn a square to face the light, so this is the disc of
-   the same area.
+/* Gloss: a clear coat, and what it mirrors is a window (ambient3d/v4, stage.py
+   `window`, the `gloss` sheet). The face is crowned a little, 6 degrees at the rim
+   whatever its size, so the picture in it is as large as the part is. The window is a
+   softbox lit from behind the way product photographers do it: a crisp near edge, hot
+   beside it and fading outwards, and a bar across that leaves a thin strip. It is part
+   of the room, up on the left, and stays there wherever the lamp goes; it is as bright
+   as the lamp is.
 
-   The rest of the room is a softbox and white walls, an even lift of 2.6% of
-   the fill, and the body gives up the 4% that the gloss turns away. */
+   A curved face is another mirror, --_kx and --_ky times as strong across and down: a
+   dome sees more of the room, so the picture is smaller, a dish turns it over, and a
+   trough does that one way only, which turns the bands. Near enough straight lines
+   still, up to a slope of .4.
+
+   Gloss adds its 4% of that whatever the paint, so it is strong on dark paint and
+   faint on pale: each stop is the white that lifts this paint by so much light. The
+   rest of the room is an even lift of 2.6% of the fill. */
 .amb-mat-shiny {
   --amb-mat-specular: 1;
   --amb-mat-roughness: 0;
@@ -394,33 +400,20 @@
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_gloss))
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_gloss))
   );
-  --_lamp-off: hypot(var(--amb-light-x), var(--amb-light-y));
-  --_lamp-dist: hypot(1, var(--amb-light-x), var(--amb-light-y));
-  --_spot: calc(
-    var(--_gloss) + var(--amb-key-light-intensity) * 0.177 *
-      var(--_lamp-dist) * var(--_lamp-dist) * var(--_lamp-dist)
-  );
-  --_spot-color: color(
-    from var(--amb-albedo) srgb-linear
-    calc(r * var(--amb-shade) * var(--amb-exposure) + var(--_spot))
-    calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_spot))
-    calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_spot))
-  );
-  /* Named, not inline: CSS tools move a declaration holding rgb(from ...) into a
-     later @supports, where it would beat the surface classes. */
-  --_spot-edge: rgb(from var(--_spot-color) r g b / 0);
-  /* From the centre to the spot, per unit of lamp offset. */
-  --_spot-out: calc(
-    70.7% * sin(atan(var(--_lamp-off)) / 2) / max(0.001, var(--_lamp-off))
-  );
-  --_spot-r: calc(13.4% / var(--_lamp-dist));
-  background-image: radial-gradient(
-    calc(var(--_spot-r) * 1.12) calc(var(--_spot-r) * 1.12) at
-      calc(50% + var(--amb-light-x) * var(--_spot-out))
-      calc(50% + var(--amb-light-y) * var(--_spot-out)),
-    var(--_spot-color) 78%,
-    var(--_spot-edge) 100%
-  );
+  --_mirror: calc(var(--amb-key-light-intensity) * .04);
+  --_gx: calc(-.906 * var(--_kx));
+  --_gy: calc(-.423 * var(--_ky));
+  --_ga: calc(atan2(var(--_gy), var(--_gx)) - 90deg);
+  --_ge: calc(50% / (abs(var(--_gx)) + abs(var(--_gy))));
+  /* A curved face lays it over its own shading */
+  --_glare: linear-gradient(var(--_ga),
+    #fff0 calc(50% - 2.4 * var(--_ge)),
+    color(from var(--_amb-diffuse) srgb-linear 1 1 1 / calc((pow(.2126 * r + .7152 * g + .0722 * b + .4 * var(--_mirror), .4167) - pow(.2126 * r + .7152 * g + .0722 * b, .4167)) / max(.05, 1 - pow(.2126 * r + .7152 * g + .0722 * b, .4167)))) calc(50% - 1.4 * var(--_ge)),
+    color(from var(--_amb-diffuse) srgb-linear 1 1 1 / calc((pow(.2126 * r + .7152 * g + .0722 * b + 2.7 * var(--_mirror), .4167) - pow(.2126 * r + .7152 * g + .0722 * b, .4167)) / max(.05, 1 - pow(.2126 * r + .7152 * g + .0722 * b, .4167)))) calc(50% - .07 * var(--_ge)),
+    #fff0 calc(50% - .01 * var(--_ge)) calc(50% + .09 * var(--_ge)),
+    color(from var(--_amb-diffuse) srgb-linear 1 1 1 / calc((pow(.2126 * r + .7152 * g + .0722 * b + 1.05 * var(--_mirror), .4167) - pow(.2126 * r + .7152 * g + .0722 * b, .4167)) / max(.05, 1 - pow(.2126 * r + .7152 * g + .0722 * b, .4167)))) calc(50% + .15 * var(--_ge)) calc(50% + .33 * var(--_ge)),
+    #fff0 calc(50% + .39 * var(--_ge)));
+  background-image: var(--_glare);
 }
 
 .amb-mat-glass {
@@ -1004,7 +997,7 @@
   --_e: calc(50% / (abs(cos(var(--_to))) + abs(sin(var(--_to)))));
   --_even: pow(1 - var(--_amb-lean), 4);
   --_dull: calc((10 + 20 * var(--_d)) * var(--amb-curve) * var(--amb-curve));
-  background: radial-gradient(farthest-side,
+  background: var(--_glare), radial-gradient(farthest-side,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) / var(--_even)) 0%,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.1225) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.1225) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.1225) + var(--_amb-fs)) / var(--_even)) 35%,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.49) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.49) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.49) + var(--_amb-fs)) / var(--_even)) 70%,
@@ -1017,14 +1010,16 @@
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 0.6) * var(--_c) * 0.6) + var(--_amb-fs))) calc(50% + var(--_e) * .6),
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * (var(--_amb-kd) * max(0, 1 + (1.77 + .85 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fd)) + var(--_amb-ks) * max(0, 1 + (8.3 + 31 * var(--_c) * 1) * var(--_c) * 1) + var(--_amb-fs))) calc(50% + var(--_e)));
 }
-.amb-surface-convex { --_c: calc(var(--amb-curve) * -1 * var(--_amb-lean)); }
+.amb-surface-concave { --_kx: min(-1, -9.51 * var(--amb-curve)); --_ky: var(--_kx); }
+.amb-surface-convex { --_c: calc(var(--amb-curve) * -1 * var(--_amb-lean)); --_kx: calc(1 + 9.51 * var(--amb-curve)); --_ky: var(--_kx); }
 /* A trough, curved across only, so only that much of the lamp's direction counts */
 .amb-surface-concave-h {
+  --_kx: min(-1, -9.51 * var(--amb-curve));
   --_c: calc(var(--amb-curve) * var(--_amb-x) * -1);
   --_e: 50%;
   --_even: pow(1 - var(--_amb-lean), 4);
   --_dull: calc((10 + 20 * var(--_d)) * var(--amb-curve) * var(--amb-curve));
-  background: linear-gradient(to right,
+  background: var(--_glare), linear-gradient(to right,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 1) + var(--_amb-fs)) / var(--_even)) 0%,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0.25) + var(--_amb-fs)) / var(--_even)) 25%,
     color(from var(--_paint) srgb-linear calc(r * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(g * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) calc(b * var(--amb-shade) * var(--_amb-dd) + var(--_amb-ks) / (1 + var(--_dull) * 0) + var(--_amb-fs)) / var(--_even)) 50%,
@@ -1391,16 +1386,13 @@
    how far the lamp has swung from square across the grain; spun is much the same
    for every direction at once, and even all round under a lamp overhead. The fade is a gain, so it would lift the room's part of a
    metal's light along with the lamp's: metals are balanced as they look
-   mid-scene and scaled down to its dim end. A flat gloss face mirrors the room, never this lamp. */
+   mid-scene and scaled down to its dim end. */
 :where(.amb-scene) .amb-mat-shiny, :where(.amb-scene) .amb-mat-blasted {
   --_amb-diffuse: color(from var(--_paint) srgb-linear
     calc(r * var(--amb-shade) * var(--amb-exposure) + var(--_gloss))
     calc(g * var(--amb-shade) * var(--amb-exposure) + var(--_gloss))
     calc(b * var(--amb-shade) * var(--amb-exposure) + var(--_gloss)));
 }
-:where(.amb-scene) .amb-mat-shiny:where(:not(.amb-surface-convex, .amb-surface-concave, .amb-surface-concave-h)) { background-image: none; }
-/* ...unless the lamp is overhead, which is where it looks */
-:where(.amb-scene) .amb-mat-shiny { --_gloss: calc(var(--amb-fill-light-intensity) * .0255 + var(--_amb-kd) * (.15 + .6 * var(--_d)) * pow(1 - var(--_amb-lean), 3)); }
 :where(.amb-scene) .amb-mat-glass { --amb-light-saturation: var(--_amb-sat); }   /* its veil is all lamp */
 :where(.amb-scene) .amb-mat-blasted { --_grain-alpha: .25; }
 :where(.amb-scene) .amb-mat-brushed,

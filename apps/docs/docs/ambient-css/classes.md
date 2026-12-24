@@ -69,7 +69,7 @@ The standard skeuomorphic surface. Use `amb-mat-matte` (or no class) for a flat,
 
 ### Shiny
 
-Adds a reflection of the lamp: a small bright spot that moves with the global light source. (Not in a scene, where a flat face mirrors the room and only curves and edges catch the lamp.) Use `amb-mat-shiny` for polished plastic and lacquer.
+Adds the reflection of a window. It stays where it is when the lamp moves, and a curved face bends it: see [Shiny](./grounded.mdx#shiny). Use `amb-mat-shiny` for polished plastic and lacquer.
 
 ```html
 <div class="ambient amb-surface amb-mat-shiny amb-elevation-2">Shiny Surface</div>

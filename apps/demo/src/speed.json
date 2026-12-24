@@ -1,21 +1,21 @@
 {
   "machine": "Apple M4, Chrome 159",
   "css": {
-    "open": 10.6,
+    "open": 10.9,
     "knob": [
-      2,
-      3.9
+      2.2,
+      4.3
     ],
-    "light": 9.6,
-    "lightFps": 46
+    "light": 9.8,
+    "lightFps": 45
   },
   "traced": {
-    "first": 842,
+    "first": 843,
     "knob": [
-      3.8,
-      3.9
+      4.1,
+      4.2
     ],
-    "light": 16.8,
-    "lightFps": 60
+    "light": 17,
+    "lightFps": 59
   }
 }
