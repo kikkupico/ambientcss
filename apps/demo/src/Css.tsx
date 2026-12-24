@@ -40,7 +40,7 @@ const finishes = (room: Room): Sample[] => [
   finish("Brushed", "amb-mat-brushed", "amb-mat-brushed", "#b9bcc2"),
   finish("Spun", "amb-mat-brushed-round", "amb-mat-brushed-round", "#c9b083", true),
   finish("Rubber", "amb-mat-blasted", "amb-mat-blasted", "#2b2d33"),
-  finish("Glass", "amb-mat-glass", "amb-mat-glass"),
+  { ...finish("Glass", "amb-mat-glass", "amb-mat-glass"), vars: { "--amb-elevation": 24 } },   // its blur grows with its height
 ];
 
 const tag = (classes: string, vars: Vars = {}) => {
@@ -159,17 +159,9 @@ function Lamp({ room }: { room: Room }) {
 function Samples({ room, samples, start, className = "", behind }: { room: Room; samples: Sample[]; start: number; className?: string; behind?: (sample: Sample) => ReactNode }) {
   const [picked, setPicked] = useState(start);
   const { classes, vars } = samples[picked]!;
-  /* What moves in here costs every frame, so it only does while it can be seen. */
-  const tiles = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const watch = new IntersectionObserver(([tile]) => setSeen(tile!.isIntersecting));
-    watch.observe(tiles.current!);
-    return () => watch.disconnect();
-  }, []);
   return (
     <Scene room={room}>
-      <div ref={tiles} className={`samples ${className} ${seen ? "is-seen" : ""}`}>
+      <div className={`samples ${className}`}>
         {samples.map((sample, i) => (
           <button key={sample.name} type="button" className="sample" aria-pressed={i === picked} onClick={() => setPicked(i)}>
             {behind?.(sample)}

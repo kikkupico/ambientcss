@@ -94,11 +94,6 @@ button.puck:active { --amb-thickness: 9; }
 .sample code { display: block; margin-top: 6px; font: 11px/1.4 var(--mono); letter-spacing: 0; text-transform: none; opacity: 0.75; }
 .tile { display: block; width: 104px; aspect-ratio: 1; border-radius: 16px; }
 .behind-glass { position: absolute; top: 34px; left: calc(50% + 8px); width: 68px; aspect-ratio: 1; border-radius: 50%; background: var(--ambx-accent); }
-/* Up off the ball and back, so its blur, shadow and edges can be seen to follow */
-@keyframes lift { from { --amb-elevation: 0; } to { --amb-elevation: 24; } }
-@media (prefers-reduced-motion: no-preference) {
-  .is-seen .amb-mat-glass { animation: lift 2.4s ease-in-out infinite alternate; }
-}
 .tile-round { border-radius: 50%; }
 
 .screen.screen {
