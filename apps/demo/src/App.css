@@ -59,7 +59,12 @@ h3 { font-size: 16px; line-height: 1.5; }
 .page p { margin: 0; color: var(--quiet); text-wrap: pretty; }
 
 .hero { padding-top: 44px; }
-.hero p { font-size: 19px; margin: 14px 0 36px; }
+.hero p { font-size: 19px; margin: 14px 0 20px; }
+.hero-get { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin-bottom: 36px; }
+.hero-get code { font: 15px/1.7 var(--mono); }
+.hero-get .copy { color: var(--quiet); }
+.hero-get .more { margin-left: auto; }
+.hero-get .more::after { content: " \2193"; content: " \2193" / ""; }
 .film { display: block; width: 100%; height: auto; border-radius: 24px; }
 section { padding-top: 136px; }
 
@@ -221,7 +226,9 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
   .head { grid-template-columns: 1fr; margin-bottom: 24px; }
   .head-sub { margin-top: 56px; }
   .hero { padding-top: 32px; }
-  .hero p { font-size: 17px; margin: 12px 0 28px; }
+  .hero p { font-size: 17px; margin: 12px 0 16px; }
+  .hero-get { margin-bottom: 28px; }
+  .hero-get .more { margin-left: 0; }
   section { padding-top: 88px; }
   .film, .live, .panel, .made img { border-radius: 16px; }
   .scene { border-radius: 14px; }

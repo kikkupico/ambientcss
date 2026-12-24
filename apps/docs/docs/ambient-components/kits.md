@@ -76,14 +76,23 @@ You can also write your own, or start from the default in the
 These are not in the package. Each is two files, a module and its stylesheet, that you
 put in your app and change as you like:
 
+- **Arcade**, a cabinet's control panel: glossy domed buttons, a steel spinner, a ball-top lever, and
+  rockers and keys with a lamp inside. `look={{ color }}` paints any control `red`, `blue`, `yellow`, `green`,
+  `white` or `black`; `--arcade-color` takes any other colour.
 - **Receiver**, a 1970s hi-fi: spun aluminium, engraved scales, bat toggles and pilot
   lamps. Its knob comes as `dial` (the default) or `selector`.
 - **Halo**, a stage controller: black rubber and gloss, with LEDs that show every value. Its
   knob comes as `level` (the default) or `pan`, which lights from the middle.
 - **Line**, outlines only: a short one to start your own from.
 
-Try and download them under **Ready-made kits** in the [Kit Builder](/kit-builder), or
-get one from a terminal:
+Try and download them under **Ready-made kits** in the [Kit Builder](/kit-builder). In a project with
+shadcn/ui, this adds one, with the packages it needs:
+
+```bash
+npx shadcn@latest add kikkupico/ambientcss/receiver-kit
+```
+
+Anywhere else:
 
 ```bash
 curl -O https://kikkupico.github.io/ambientcss/kits/receiver-kit.tsx \
@@ -101,7 +110,7 @@ import { receiverKit } from "./receiver-kit";
 </AmbientKitProvider>
 ```
 
-For the others, replace `receiver` with `halo` or `line`. The lamps take `--ambx-accent`.
+For the others, replace `receiver` with `arcade`, `halo` or `line`. The lamps take `--ambx-accent`.
 Receiver's scales and pointers are luminous: with the lamp below about `0.5` they glow in
 `--amb-lume`, whose hue is `lumeHue` on `AmbientProvider`.
 Like `fieldKit`, Receiver's metal has a colour of its own, so lower the light as well as the

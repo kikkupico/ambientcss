@@ -1,0 +1,28 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "ambientcss",
+  "metadata": {
+    "description": "Physically based light for your UI: one lamp, real heights, and control kits that look like hardware."
+  },
+  "owner": {
+    "name": "kikkupico"
+  },
+  "plugins": [
+    {
+      "name": "ambientcss",
+      "description": "Physically based light for your UI: one lamp, real heights, and control kits that look like hardware.",
+      "source": "./",
+      "category": "design",
+      "homepage": "https://ambientcss.com",
+      "tags": [
+        "css",
+        "design",
+        "lighting",
+        "skeuomorphic",
+        "shadcn",
+        "tailwind",
+        "react"
+      ]
+    }
+  ]
+}

@@ -1,15 +1,24 @@
 {
   "name": "@ambientcss/css",
   "version": "4.2.1",
-  "description": "Pure CSS ambient lighting and skeuomorphic utility classes",
+  "description": "Physically based light for CSS: place one lamp, and every shadow, edge and highlight follows. Real heights in px, materials and glass. No JavaScript.",
   "keywords": [
     "css",
+    "css-library",
+    "css-framework",
     "lighting",
     "shadows",
-    "skeuomorphic",
     "box-shadow",
+    "elevation",
+    "skeuomorphic",
+    "skeuomorphism",
+    "neumorphism",
+    "glassmorphism",
     "design-system",
-    "ui"
+    "tailwind",
+    "shadcn",
+    "ui",
+    "agent-skills"
   ],
   "license": "MIT",
   "repository": {
@@ -17,7 +26,7 @@
     "url": "git+https://github.com/kikkupico/ambientcss.git",
     "directory": "packages/ambient-css"
   },
-  "homepage": "https://kikkupico.github.io/ambientcss/",
+  "homepage": "https://ambientcss.com",
   "bugs": {
     "url": "https://github.com/kikkupico/ambientcss/issues"
   },
@@ -42,11 +51,12 @@
   "files": [
     "dist",
     "src",
+    "skills",
     "LICENSE",
     "CHANGELOG.md"
   ],
   "scripts": {
-    "build": "node ../../scripts/build-css.mjs src/ambient.css dist/ambient.css",
+    "build": "node ../../scripts/build-css.mjs src/ambient.css dist/ambient.css && node ../../scripts/copy-skill.mjs ambient-lighting",
     "api:check": "node ../../scripts/check-css-api.mjs src/ambient.css api-baseline.json",
     "api:write": "node ../../scripts/check-css-api.mjs src/ambient.css api-baseline.json --write",
     "clean": "rm -rf dist",

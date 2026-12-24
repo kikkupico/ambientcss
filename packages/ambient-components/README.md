@@ -1,11 +1,19 @@
 # @ambientcss/components
 
-React components built with Ambient CSS.
+React knobs, faders, sliders, switches, buttons and key banks that look like real hardware. Keyboard and
+screen reader support is built in, and a **kit** gives them all another look.
+[Demo](https://ambientcss.com/#components) · [Docs](https://kikkupico.github.io/ambientcss/ambient-components/overview/)
+
+**Kits:** Plugin and Field are in the package. Arcade, Receiver (1970s hi-fi), Halo (stage controller) and Line are files
+you copy in: `npx shadcn@latest add kikkupico/ambientcss/arcade-kit`, or
+[without shadcn](https://kikkupico.github.io/ambientcss/ambient-components/kits/#kits-to-download).
+
+**With an AI agent:** `npx skills add kikkupico/ambientcss`, then ask for a panel, or for a new kit.
 
 ## Install
 
 ```bash
-pnpm add @ambientcss/components @ambientcss/css
+npm install @ambientcss/components @ambientcss/css
 ```
 
 ## Usage

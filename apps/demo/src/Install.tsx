@@ -29,6 +29,22 @@ const WAYS: Way[] = [
     link: "Components docs",
   },
   {
+    name: "Tailwind and shadcn/ui",
+    about: "Adds the stylesheet, and a lamp for light and dark. For a kit, end it with receiver-kit, halo-kit or line-kit.",
+    command: "npx shadcn@latest add kikkupico/ambientcss/ambient",
+    use: "",
+    href: `${DOCS}guide/tailwind-shadcn`,
+    link: "Tailwind and shadcn docs",
+  },
+  {
+    name: "With an AI agent",
+    about: "Skills for Claude Code, Cursor, Codex and others. One lights an app you already have, the other builds control panels and new kits.",
+    command: "npx skills add kikkupico/ambientcss",
+    use: "Light this app with Ambient CSS.",
+    href: `${DOCS}guide/ai-agents`,
+    link: "What the skills do",
+  },
+  {
     name: "Ray traced mode",
     about: `Experimental. It adds ${kb(traced, tracedCss)} gzipped, and needs WebGPU. Without it, the page stays in CSS.`,
     command: "npm i @ambientcss/css @ambientcss/traced",
@@ -85,7 +101,7 @@ function Modes() {
 export function Install() {
   return (
     <section id="installation">
-      <Head title="Installation">Start with the stylesheet. Add the React components or the ray traced mode if you want them.</Head>
+      <Head title="Installation">Start with the stylesheet. Add the rest if you want it.</Head>
       <div className="ways">
         {WAYS.map(({ name, about, command, use, href, link }) => (
           <div key={name} className="way">
