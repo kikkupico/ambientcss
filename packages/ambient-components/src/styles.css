@@ -149,6 +149,10 @@
   transform: rotate(var(--ambx-angle));
 }
 
+/* A layer of its own while it is dragged, so that moving it redraws nothing. Not
+   at rest, where a page full of them would only take memory. */
+.ambx-control[data-dragging] > .ambx-frame-actuator { will-change: transform; }
+
 /* Follow the pointer 1:1 while dragging, ease otherwise. No JS: the root
    already carries data-dragging. */
 .ambx-control[data-animate="auto"] > .ambx-frame-actuator,
