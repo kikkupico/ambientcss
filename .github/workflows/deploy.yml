@@ -34,14 +34,14 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Launch gate
         run: |
           pnpm api:check
           pnpm build
           pnpm typecheck
-          pnpm docs:build
+          pnpm test
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

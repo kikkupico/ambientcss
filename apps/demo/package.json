@@ -6,8 +6,7 @@
     "dev": "vite",
     "build": "node ../../scripts/vite-build-compat.mjs build",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit",
-    "prebake": "node scripts/prebake.mjs"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ambientcss/components": "workspace:*",

@@ -44,6 +44,7 @@ jobs:
           pnpm api:check
           pnpm build
           pnpm typecheck
+          pnpm test
 
       - name: Pack dry-run sanity check
         run: pnpm release:pack

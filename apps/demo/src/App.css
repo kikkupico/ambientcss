@@ -73,8 +73,16 @@ section { padding-top: 136px; }
    too, as that is where ray tracing looks for them, just inside the clip. */
 .panel { border-radius: 24px; overflow: hidden; }
 .scene { --amb-light-span: 960px; border-radius: 22px; padding: 64px 32px 32px; font-family: "Michroma", sans-serif; }
-.pucks { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-evenly; row-gap: 44px; padding-bottom: 64px; touch-action: pan-y; }
+/* Nine to press in the middle, and openings on both sides where there is room:
+   the holes flow into the columns that .spots leaves free. */
+.pucks { display: grid; grid-template-columns: repeat(7, 88px); justify-content: space-evenly; row-gap: 44px; padding-bottom: 64px; }
+.spots { display: grid; grid-area: 1 / 3 / 4 / 6; grid-template: subgrid / subgrid; }
 .puck { width: 88px; aspect-ratio: 1; border-radius: 50%; --amb-radius: 44; --amb-height: 14; }
+.puck-hole { --amb-depth: 9; }
+button.puck { position: relative; padding: 0; border: 0; cursor: pointer; }
+button.puck:active { --amb-height: 9; }
+.puck-light.puck-light { position: absolute; inset: calc(50% - 4px); border-radius: 50%; background: var(--ambx-accent); opacity: 0; transition: opacity 0.15s; }
+.puck[aria-pressed="true"] .puck-light { opacity: 1; }
 
 .samples { display: grid; grid-template-columns: repeat(4, 1fr); gap: 52px 16px; padding-bottom: 52px; }
 .samples-finishes { grid-template-columns: repeat(6, 1fr); }
@@ -108,12 +116,26 @@ section { padding-top: 136px; }
 .copy { padding: 0; border: 0; background: none; color: inherit; font: 13px/1.7 "Geist", system-ui, sans-serif; cursor: pointer; }
 .copy:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-.get { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 20px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
-.get code { font: 14px/1.6 var(--mono); }
-.get .copy { color: var(--quiet); }
-.get .more { margin-left: auto; }
+.modes { overflow-x: auto; font-size: 15px; color: var(--quiet); }
+.modes table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.modes th, .modes td { padding: 12px 0 12px 20px; border-bottom: 1px solid var(--line); font-weight: 400; text-align: right; vertical-align: bottom; }
+.modes th:first-child, .modes td:first-child { padding-left: 0; text-align: left; }
+.modes thead th, .modes tbody td { color: var(--ink); }
+.modes thead th { width: 21%; font-weight: 500; }
+.modes td { white-space: nowrap; }
+.modes p { margin: 14px 0 0; font-size: 13px; }
+.ways { border-top: 1px solid var(--line); }
+.way { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; padding: 28px 0; border-bottom: 1px solid var(--line); }
+.way h3 { margin: 0; }
+.way p { margin: 8px 0 14px; max-width: 46ch; font-size: 15px; color: var(--quiet); }
+.way-code { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.way-code > div { display: flex; align-items: baseline; gap: 20px; }
+.way-code pre { flex: 1; min-width: 0; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.7 var(--mono); }
+.way-code code { font: inherit; }
+.way-code .copy { color: var(--quiet); }
 .more { color: var(--ink); font-size: 15px; text-decoration: none; }
 .more::after { content: " \2192"; content: " \2192" / ""; color: var(--ambx-accent); }
+.more-end { display: block; margin-top: 28px; text-align: right; }
 a.more:hover, .made:hover .more { text-decoration: underline; text-underline-offset: 5px; }
 
 .made { display: grid; justify-items: end; gap: 20px; text-decoration: none; }
@@ -123,7 +145,8 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
 .end nav { display: flex; flex-wrap: wrap; gap: 12px 28px; }
 .end nav a { color: var(--quiet); font-size: 15px; text-decoration: none; }
 .end nav a:hover { color: var(--ink); }
-:is(a, .copy, .sample, .room *):focus-visible { outline: 2px solid var(--ambx-accent); outline-offset: 3px; border-radius: 4px; }
+:is(a, .copy, .sample, .puck, .room *):focus-visible { outline: 2px solid var(--ambx-accent); outline-offset: 3px; }
+:is(a, .copy, .sample):focus-visible { border-radius: 4px; }
 
 /* The Custom window: hardware too, lit by the very room it sets.
    The backdrop stays clear so that room can be judged. */
@@ -187,8 +210,9 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
 
 @media (max-width: 860px) {
   .samples-finishes { grid-template-columns: repeat(3, 1fr); }
-  .pucks { grid-template-columns: repeat(4, auto); }
-  .puck:nth-child(n + 13) { display: none; }
+  .pucks { grid-template-columns: repeat(5, 88px); }
+  .spots { grid-column: 2 / 5; }
+  .puck-hole:nth-child(n + 7) { display: none; }
 }
 @media (max-width: 760px) {
   .page { padding-inline: 20px; }
@@ -205,14 +229,19 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
   .film, .live, .panel, .made img { border-radius: 16px; }
   .scene { border-radius: 14px; }
   .end { margin-top: 80px; }
+  .modes { font-size: 13px; }
+  .modes th, .modes td { padding-left: 10px; }
+  .modes thead th { width: auto; }
+  .way { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
   .scene { padding: 40px 14px 14px; }
   .samples { grid-template-columns: repeat(2, 1fr); gap: 40px 8px; padding-bottom: 40px; }
-  .pucks { row-gap: 32px; padding-bottom: 44px; }
-  .puck { width: 58px; --amb-radius: 29; }
+  .pucks { grid-template-columns: repeat(3, 72px); row-gap: 32px; padding-bottom: 44px; }
+  .spots { grid-column: 1 / 4; }
+  .puck { width: 72px; --amb-radius: 36; }
+  .puck-hole { display: none; }
   .screen.screen { padding: 14px 16px; gap: 14px; }
   .screen pre { font-size: 12px; }
-  .get .more { margin-left: 0; width: 100%; }
 }
 @media (max-width: 360px) { .bar-end { gap: 12px; } .bar .ambx-label { font-size: 7px; } }

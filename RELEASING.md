@@ -31,6 +31,7 @@ For GitHub Actions publishing, configure npm Trusted Publishing for each package
 
 - `@ambientcss/css`
 - `@ambientcss/components`
+- `@ambientcss/traced`
 
 Trusted Publisher settings:
 
@@ -85,7 +86,7 @@ Primary automated flow:
 3. Merge version PR
 4. Action publishes packages with `latest` tag
 
-Implementation detail: CI publish uses `npm publish` (via `scripts/publish-trusted.mjs`, invoked by `pnpm release:changeset:publish`, which first runs `pnpm release:publish:preflight`) to be compatible with npm Trusted Publishing. Release preflight validates publishable packages only (`@ambientcss/css` and `@ambientcss/components`) and does not build docs/demo.
+Implementation detail: CI publish uses `npm publish` (via `scripts/publish-trusted.mjs`, invoked by `pnpm release:changeset:publish`, which first runs `pnpm release:publish:preflight`) to be compatible with npm Trusted Publishing. Release preflight validates publishable packages only (`@ambientcss/css`, `@ambientcss/components` and `@ambientcss/traced`) and does not build docs/demo.
 
 Manual workflow (still available):
 
@@ -103,4 +104,5 @@ No `NPM_TOKEN` secret is required when Trusted Publishing is configured correctl
 ```bash
 npm view @ambientcss/css version
 npm view @ambientcss/components version
+npm view @ambientcss/traced version
 ```

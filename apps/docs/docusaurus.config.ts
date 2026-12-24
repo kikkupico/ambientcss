@@ -70,11 +70,6 @@ const config: Config = {
           position: "left"
         },
         {
-          href: "https://ambientcss.com/bake",
-          label: "Bake",
-          position: "left"
-        },
-        {
           href: "https://ambientcss.com/",
           label: "Demo App",
           position: "right"

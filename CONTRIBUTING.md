@@ -13,7 +13,7 @@ pnpm install
 ```bash
 pnpm build           # build all packages
 pnpm typecheck        # typecheck the workspace
-pnpm --filter @ambientcss/components test   # run component tests
+pnpm test             # run the packages' tests
 pnpm docs:dev         # run the documentation site locally
 pnpm --filter demo dev # run the demo app locally
 ```
@@ -24,9 +24,9 @@ Before opening a PR, run the same checks CI runs:
 pnpm release:check
 ```
 
-## Changes to `@ambientcss/css` or `@ambientcss/components`
+## Changes to a published package
 
-These are the two published packages. Any user-facing change to either needs
+These are `@ambientcss/css`, `@ambientcss/components` and `@ambientcss/traced`. Any user-facing change to one needs
 a [changeset](https://github.com/changesets/changesets):
 
 ```bash
@@ -41,6 +41,16 @@ Changes to `packages/ambient-css/src/ambient.css` are checked against an API
 baseline (`pnpm api:check`) — if you intentionally add or rename a public
 class or custom property, update the baseline with `pnpm --filter
 @ambientcss/css api:write` and include that in your PR.
+
+After a change to a stylesheet, update the sizes the README and the demo quote:
+
+```bash
+pnpm build
+pnpm sizes
+```
+
+`pnpm speed` times the CSS and the ray traced mode in Chrome and updates the
+comparison in both places. It takes about a minute. Run it with nothing else going on.
 
 ## Publishing
 

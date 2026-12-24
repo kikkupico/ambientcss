@@ -6,7 +6,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { tile } from "../variants.mjs";
 
-const css = await readFile("/Users/kikkupico/Projects/ambientcss/packages/ambient-css/src/ambient.css", "utf8");
+const css = await readFile(new URL("../../../packages/ambient-css/src/ambient.css", import.meta.url), "utf8");
 
 const BRUSHED = [
   { id: "A", name: "Previous", note: "What shipped until 21 August 2026.", shipped: true,

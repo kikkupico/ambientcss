@@ -25,12 +25,12 @@ const WORKSPACES_BY_TASK = {
     "apps/demo",
     "apps/docs",
   ],
-  // docs:build is the docs quality gate; docs tsc is noisy with framework-level aliases.
   typecheck: [
     "packages/ambient-css",
     "packages/ambient-components",
     "packages/ambient-traced",
     "apps/demo",
+    "apps/docs",
   ],
 };
 
