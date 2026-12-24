@@ -30,7 +30,6 @@ import receiverStyles from "../../../docs/static/kits/receiver-kit.css?raw";
 import "./kits.css";
 
 const START = { gain: 62, tone: 36, level: 64, mix: 45, bank: "B", loop: true, playing: false };
-type Values = typeof START;
 
 const DOCS = "https://kikkupico.github.io/ambientcss/ambient-components/";
 
@@ -63,8 +62,12 @@ function download(name: string, [code, styles]: [string, string]) {
   saveAs(`${file}.zip`, zip([{ name: `${file}.tsx`, contents: code }, { name: `${file}.css`, contents: styles }]));
 }
 
-/** The same controls for every kit. Only `field` has words for a part's colour. */
-function Panel({ kit, values, set }: { kit: ControlKit; values: Values; set: (next: Partial<Values>) => void }) {
+/** The same controls for every kit, each with values of its own: shared ones would
+ *  redraw every panel for a turn of one knob, which phones can't keep up with.
+ *  Only `field` has words for a part's colour. */
+function Panel({ kit }: { kit: ControlKit }) {
+  const [values, setValues] = useState(START);
+  const set = (next: Partial<typeof START>) => setValues((now) => ({ ...now, ...next }));
   const paint = (color: string) => (kit === fieldKit ? { look: { color } } : null);
   return (
     <AmbientKitProvider kit={kit}>
@@ -94,8 +97,6 @@ function Panel({ kit, values, set }: { kit: ControlKit; values: Values; set: (ne
 }
 
 export function Kits({ room }: { room: Room }) {
-  const [values, setValues] = useState(START);
-  const set = (next: Partial<Values>) => setValues((now) => ({ ...now, ...next }));
   const lit = lowerLight(room);
   return (
     <section id="components">
@@ -109,7 +110,7 @@ export function Kits({ room }: { room: Room }) {
         {KITS.map(({ name, kit, about, files }) => (
           <div key={name}>
             <Scene room={lit} className="kit-panel">
-              <Panel kit={kit} values={values} set={set} />
+              <Panel kit={kit} />
             </Scene>
             <div className="kit-name">
               <h3>{name}</h3>
