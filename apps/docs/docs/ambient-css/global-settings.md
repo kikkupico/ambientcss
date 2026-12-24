@@ -37,8 +37,8 @@ show under full white illumination.
 Everything downstream follows from it. `amb-surface` paints
 albedo × exposure; `amb-groove` cuts a recess **in that same material**, so
 a groove in a red panel is red; the curved classes paint only the shading
-and ride the panel's colour; and the components package's knobs, keys and
-faces read the same lit tone. Turn the key light down and the panel darkens
+and ride the panel's colour; and the controls of the components package
+take the same paint. Turn the key light down and the panel darkens
 the way that red would; give the lamp a hue and the panel takes its cast.
 
 `--amb-shade` is the tone half — a plain multiplier on the same material:
@@ -108,8 +108,7 @@ The actual `--amb-lume` color is computed automatically using `color-mix()` in t
 
 ### Where it's used
 
-- **`amb-glow`** class — applies `box-shadow: 0 0 4px var(--amb-lume)`.
-- **Component accents** — button borders, slider fills, fader dots, and labels in `@ambientcss/components` use `var(--amb-lume)` for their accent color.
+- **`amb-glow`** class — applies `box-shadow: 0 0 6.2px var(--amb-lume)`.
 - **Custom use** — use `var(--amb-lume)` in your own styles for any emissive or accent element (text, borders, shadows).
 
 ### Changing the hue
@@ -132,8 +131,7 @@ ride, so the three can never drift apart. It is affine in light contrast:
 a dish still shades when the key equals the fill.
 
 It is in **points of lightness and unitless** — multiply by `1%` to use it in
-a color, and divide it to turn it into an overlay alpha over a known base
-(this is how `@ambientcss/components` dishes its button cap):
+a color:
 
 ```css
 .my-dish {
@@ -161,8 +159,8 @@ Like `--amb-lume`, it is derived — read it, but **theme it through
 `:root` or on any subtree. `--amb-curve-delta` itself is declared on *every*
 element, because a custom property has its `var()`s substituted on the element
 that declares it — on `:root` alone it would freeze at the document's light
-and ignore any subtree that scopes its own, whether an `AmbientProvider`, an
-`amb-light-*` class, or a pressed button cap. The side effect is that
+and ignore any subtree that scopes its own, whether an `AmbientProvider` or an
+`amb-light-*` class. The side effect is that
 assigning to `--amb-curve-delta` on an ancestor will not reach descendants,
 which is exactly why the knob is a separate variable.
 

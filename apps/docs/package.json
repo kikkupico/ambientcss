@@ -25,6 +25,10 @@
   },
   "devDependencies": {
     "@docusaurus/module-type-aliases": "^3.9.2",
+    "@docusaurus/tsconfig": "~3.9.2",
+    "@docusaurus/types": "~3.9.2",
+    "@types/react": "^19.2.13",
+    "@types/react-dom": "^19.2.3",
     "@types/three": "^0.180.0",
     "typescript": "^5.8.2"
   }

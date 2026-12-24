@@ -1,0 +1,30 @@
+{
+  "css": {
+    "raw": 75291,
+    "gzip": 9156
+  },
+  "styles": {
+    "raw": 13487,
+    "gzip": 2768
+  },
+  "field": {
+    "raw": 7573,
+    "gzip": 1905
+  },
+  "components": {
+    "raw": 25313,
+    "gzip": 8243
+  },
+  "knob": {
+    "raw": 12097,
+    "gzip": 4611
+  },
+  "traced": {
+    "raw": 68118,
+    "gzip": 26062
+  },
+  "tracedCss": {
+    "raw": 9855,
+    "gzip": 2737
+  }
+}

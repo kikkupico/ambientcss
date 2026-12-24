@@ -6,6 +6,7 @@ import type { AmbientTracedStatus } from "@ambientcss/traced/react";
 import "@ambientcss/traced/traced.css";
 import { Css } from "./Css";
 import { Head } from "./Head";
+import { Install } from "./Install";
 import { LiveConsole } from "./LiveConsole";
 import { RoomDialog } from "./RoomDialog";
 import { Kits } from "./kits/Kits";
@@ -24,7 +25,6 @@ const NAMES: Record<Mode, string> = { day: "Day", night: "Night", scifi: "Sci-fi
 const LINKS = [
   ["GitHub", "https://github.com/kikkupico/ambientcss"],
   ["Docs", "https://kikkupico.github.io/ambientcss/"],
-  ["Bake CSS", "/bake"],
 ] as const;
 
 export function App() {
@@ -104,7 +104,7 @@ export function App() {
       <section id="made-with">
         <Head title="Made with it">
           kubernetes3d is a live Kubernetes cluster, drawn as a server room. Its racks, panels and
-          switches are Ambient CSS, baked to static CSS for day and night.
+          switches are lit with Ambient CSS, by day and by night.
         </Head>
         <a className="made" href="https://kubernetes3d.com/" target="_blank" rel="noopener noreferrer">
           <img src={kubernetes3dShot} alt="A server room of racks, each a part of a Kubernetes cluster" width={1568} height={782} loading="lazy" />
@@ -112,11 +112,13 @@ export function App() {
         </a>
       </section>
 
+      <Install />
+
       <footer className="end">
         <span className="bar-name">ambient</span>
         <nav>
           {LINKS.map(([name, href]) => (
-            <a key={name} href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+            <a key={name} href={href} target="_blank" rel="noopener noreferrer">
               {name}
             </a>
           ))}

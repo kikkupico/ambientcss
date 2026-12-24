@@ -43,17 +43,21 @@ Lighting behavior is physically grounded and calibrated against raytraced 3D ref
 
 ---
 
-## Quick Start
+## Installation
 
-### Pure CSS
+Start with the stylesheet. Add the React components or the ray traced mode if you want them.
+
+### CSS
 
 ```bash
 npm install @ambientcss/css
 ```
 
-```html
-<link rel="stylesheet" href="node_modules/@ambientcss/css/dist/ambient.css" />
+```js
+import "@ambientcss/css/ambient.css";
+```
 
+```html
 <!-- Set up light environment on any parent -->
 <div class="amb-light-tl">
   <button class="ambient amb-surface amb-chamfer amb-elevation-1 amb-rounded">
@@ -62,7 +66,7 @@ npm install @ambientcss/css
 </div>
 ```
 
-### React Components
+### React components
 
 ```bash
 npm install @ambientcss/components @ambientcss/css
@@ -85,6 +89,64 @@ function App() {
 }
 ```
 
+### Ray traced mode (experimental)
+
+```bash
+npm install @ambientcss/css @ambientcss/traced
+```
+
+```tsx
+import "@ambientcss/css/ambient.css";
+import "@ambientcss/traced/traced.css";
+import { AmbientTraced } from "@ambientcss/traced/react";
+
+<AmbientTraced>…your lit UI…</AmbientTraced>
+```
+
+It draws the same HTML with a path tracer, and needs WebGPU. Without it, the page stays
+in CSS. More in its [README](./packages/ambient-traced).
+
+### Without a build step
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ambientcss/css@4/dist/ambient.css" />
+```
+
+### Size and speed
+
+<!-- modes: written by `pnpm speed` -->
+| | CSS | Ray traced |
+|---|---:|---:|
+| Download, gzipped | **9.2 kB** | **38.0 kB** |
+| First draw | 10 ms | 10 ms, then 0.8 s to trace |
+| Turning a knob, each frame | 2 to 4 ms | 6 ms, and the GPU |
+| Moving the light, each frame | 9 ms | 20 ms, and the GPU |
+
+Main thread time for the demo's console on one computer (Apple M4, Chrome 159), without
+the components' JavaScript in the download. A frame at 60 fps has 16.7 ms.
+Drawing counts too: the moving light ran at 48 fps in CSS and
+50 fps ray traced, which lowers its resolution to keep up. The knob ran at 60 in both.
+<!-- /modes -->
+
+File by file:
+
+<!-- sizes: written by `pnpm sizes` -->
+| File | What it is | Minified | Gzipped |
+|---|---|---:|---:|
+| `@ambientcss/css/ambient.css` | Every class | 75.3 kB | **9.2 kB** |
+| `@ambientcss/components` | Every React control | 25.3 kB | **8.2 kB** |
+| `@ambientcss/components/styles.css` | Their styles | 13.5 kB | **2.8 kB** |
+| `@ambientcss/components/field.css` | The optional Field kit | 7.6 kB | **1.9 kB** |
+| `@ambientcss/traced` | The optional ray traced mode | 68.1 kB | **26.1 kB** |
+| `@ambientcss/traced/traced.css` | Its styles | 9.9 kB | **2.7 kB** |
+<!-- /sizes -->
+
+React itself is not counted. Controls you don't import are left out of your bundle.
+
+---
+
+## Composing Controls
+
 Each component is a **preset**: a mechanism that owns the kinematics, the value
 and the ARIA, paired with a set of parts that own the paint. Reach past the
 preset and the mechanism will wear whatever you draw:
@@ -100,7 +162,6 @@ preset and the mechanism will wear whatever you draw:
 The control publishes `--ambx-percent`, `--ambx-angle` and `--ambx-size` on its
 own root, so a part can be pure CSS. See
 [Composing controls](https://kikkupico.github.io/ambientcss/ambient-components/composing).
-
 
 ---
 
@@ -153,8 +214,8 @@ one class covers every hue and shade:
 ```
 
 `--amb-albedo` takes any CSS colour and both variables inherit, so a panel
-colours everything inside it — grooves, dishes and the components package's
-knobs and keys all read the same lit tone. Dim the key light and a crimson
+colours everything inside it: grooves, dishes and the controls of the components
+package. Dim the key light and a crimson
 panel darkens like crimson; give the lamp a hue and it takes the cast.
 
 The former `.amb-surface-darker`, `-darkest`, `-lighter` and `-lightest`

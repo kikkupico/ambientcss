@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { Copy, Get } from "./Copy";
+import { Copy } from "./Copy";
 import { Head } from "./Head";
 import { Scene } from "./Scene";
 import type { Room } from "./rooms";
@@ -60,31 +60,70 @@ function Screen({ children }: { children: string }) {
   );
 }
 
-/** What stands under the lamp; a phone shows the first twelve. */
-const PUCKS = Array.from({ length: 18 }, (_, i) => ["amb-dome", "", "amb-dish"][(i + Math.floor(i / 6)) % 3]);
+/** Three by three: each circle is a side for the lamp to stand on, and the
+ *  middle one hands it back to the room. */
+const SPOTS = ["Top left", "Top", "Top right", "Left", "The room's own", "Right", "Bottom left", "Bottom", "Bottom right"];
+const MIDDLE = 4;
+const SHAPES_OF_SPOTS = ["amb-dome", "", "amb-dish"];
+/** Sunk circles beside them, for panels with room to spare. */
+const HOLES = Array.from({ length: 12 }, (_, i) => i);
+
+type Direction = { x: number; y: number };
+
+/** The direction, swinging round to where it is told to be. */
+function useSwing(to: Direction, moving: boolean): Direction {
+  const [angle, setAngle] = useState(() => Math.atan2(to.y, to.x));
+  const shown = useRef(angle);
+  shown.current = angle;
+  const target = Math.atan2(to.y, to.x);
+  useEffect(() => {
+    const from = shown.current;
+    const turn = Math.atan2(Math.sin(target - from), Math.cos(target - from));
+    if (!moving || Math.abs(turn) < 1e-4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return setAngle(target);
+    const start = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      const t = Math.min(1, Math.max(0, now - start) / 450);
+      setAngle(from + turn * (1 - (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [target, moving]);
+  return { x: Math.cos(angle), y: Math.sin(angle) };
+}
 
 function Lamp({ room }: { room: Room }) {
-  const [at, setAt] = useState<{ x: number; y: number } | null>(null);
-  const x = at?.x ?? room.theme.lightX;
-  const y = at?.y ?? room.theme.lightY;
+  const [spot, setSpot] = useState(MIDDLE);
+  const [picked, setPicked] = useState(false);
+  const own = { x: room.theme.lightX, y: room.theme.lightY };
+  const to = spot === MIDDLE ? own : { x: (spot % 3) - 1, y: Math.floor(spot / 3) - 1 };
+  /* The room glides by itself; only a pick needs the swing. */
+  const at = useSwing(to, picked);
   return (
-    <Scene
-      room={{ ...room, theme: { ...room.theme, lightX: x, lightY: y } }}
-      onPointerMove={(e) => {
-        const box = e.currentTarget.getBoundingClientRect();
-        const x = ((e.clientX - box.left) / box.width) * 2 - 1;
-        const y = ((e.clientY - box.top) / box.height) * 2 - 1;
-        if (Math.hypot(x, y) > 0.08) setAt({ x, y });
-      }}
-      onPointerLeave={() => setAt(null)}
-    >
+    <Scene room={{ ...room, theme: { ...room.theme, lightX: at.x, lightY: at.y } }}>
       <div className="pucks">
-        {PUCKS.map((shape, i) => (
-          <div key={i} className={`puck amb-raised amb-edge-cut ${shape}`} />
+        {HOLES.map((i) => (
+          <span key={i} className="puck puck-hole amb-sunk" aria-hidden />
         ))}
+        <div className="spots" role="group" aria-label="Where the lamp is">
+          {SPOTS.map((name, i) => (
+            <button
+              key={name}
+              type="button"
+              className={`puck amb-raised amb-edge-cut ${SHAPES_OF_SPOTS[(i + Math.floor(i / 3)) % 3]}`}
+              aria-label={name}
+              aria-pressed={i === spot}
+              onClick={() => {
+                setPicked(true);
+                setSpot(i);
+              }}
+            >
+              <span className="puck-light amb-self-lit" />
+            </button>
+          ))}
+        </div>
       </div>
       <Screen>
-        {`${tag("amb-scene", { "--amb-light-x": x.toFixed(2), "--amb-light-y": y.toFixed(2) })}
+        {`${tag("amb-scene", { "--amb-light-x": +to.x.toFixed(2), "--amb-light-y": +to.y.toFixed(2) })}
   ${tag("amb-raised amb-dome amb-edge-cut", { "--amb-height": 14 })}</div>
 </div>`}
       </Screen>
@@ -119,7 +158,7 @@ function Samples({ room, samples, start, className = "", behind }: { room: Room;
 export function Css({ room }: { room: Room }) {
   return (
     <section id="css">
-      <Head title="One lamp, a few classes">It's a stylesheet, with no JavaScript. Move across the panel to move the lamp.</Head>
+      <Head title="One lamp, a few classes">It's a stylesheet, with no JavaScript. Pick a circle to put the lamp on that side of the panel.</Head>
       <Lamp room={room} />
 
       <Head sub title="Shapes">Heights and depths are in pixels, and shadows are worked out from them. Pick one to see its HTML.</Head>
@@ -134,7 +173,7 @@ export function Css({ room }: { room: Room }) {
         behind={({ name }) => (name === "Glass" ? <span className="behind-glass" /> : null)}
       />
 
-      <Get command="npm i @ambientcss/css" href="https://kikkupico.github.io/ambientcss/ambient-css/classes" link="All the classes" />
+      <a className="more more-end" href="https://kikkupico.github.io/ambientcss/ambient-css/classes" target="_blank" rel="noopener noreferrer">All the classes</a>
     </section>
   );
 }

@@ -1,8 +1,6 @@
-/* Two pages share this entry: the demo at / and Bake (the one-light CSS
-   compiler) at /bake. The route is picked BEFORE either is imported, so the
-   demo's global stylesheets never reach Bake, and Bake's dark tool chrome never
-   reaches the demo. The Workers asset config serves index.html for both (SPA
-   fallback), and for old /traced links, which open the demo with it on. */
-if (/^\/bake\/?$/.test(location.pathname)) void import("./bake/main");
-else if (__DEV__ && /^\/film\/?$/.test(location.pathname)) void import("./film/main");
+/* The demo, and in the dev server the page that tools/hero-film records. The
+   route is picked before either is imported, so their global stylesheets never
+   meet. The Workers asset config serves index.html for every path (SPA
+   fallback), so old /traced links open the demo with ray tracing on. */
+if (__DEV__ && /^\/film\/?$/.test(location.pathname)) void import("./film/main");
 else void import("./demo-main");

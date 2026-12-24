@@ -2,7 +2,7 @@
 title: Getting Started
 ---
 
-Ambient CSS is organized as two packages:
+Ambient CSS is organized as two main packages:
 
 - `@ambientcss/css`: CSS primitives and ambient utility classes.
 - `@ambientcss/components`: React components built with those primitives.

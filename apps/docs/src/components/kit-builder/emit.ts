@@ -261,6 +261,7 @@ export function emitUsage(cfg: KitConfig): string {
     `  AmbientPanel,`,
     ...presets.map((name, i) => `  ${name}${i === presets.length - 1 ? "" : ","}`),
     `} from "@ambientcss/components";`,
+    `import "@ambientcss/css/ambient.css";`,
     `import "@ambientcss/components/styles.css";`,
     `import { ${kit}, ${theme} } from "${module}";`,
     ``,

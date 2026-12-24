@@ -22,6 +22,7 @@ This page documents how this repo is built, tested, deployed, and released.
 
 - `packages/ambient-css`: `@ambientcss/css`
 - `packages/ambient-components`: `@ambientcss/components`
+- `packages/ambient-traced`: `@ambientcss/traced`
 - `apps/demo`: demo application
 - `apps/docs`: documentation site
 - `examples/*`: standalone example projects
@@ -66,6 +67,15 @@ pnpm docs:build
 pnpm release:check
 ```
 
+- Update the sizes quoted in the README and the demo:
+
+```bash
+pnpm build && pnpm sizes
+```
+
+- `pnpm speed` times the CSS and the ray traced mode in Chrome and updates the
+  comparison in both places. It takes about a minute. Run it with nothing else going on.
+
 ## Deployment
 
 ### Docs deployment (GitHub Pages)
@@ -74,7 +84,7 @@ pnpm release:check
 - Trigger: push to `master`
 - Steps:
   1. Install dependencies
-  2. Run launch gate (`pnpm build && pnpm typecheck && pnpm docs:build`)
+  2. Run launch gate (`pnpm api:check && pnpm build && pnpm typecheck && pnpm test`)
   3. Deploy `apps/docs/build` to GitHub Pages
 
 ## Versioning and Releases
@@ -121,9 +131,9 @@ pnpm release:changeset:publish
 
 ## npm Publishing and Auth
 
-CI publishing uses [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) (OIDC) — no tokens or secrets needed. This requires **npm >= 11.5.1** (installed in CI via `npm install -g npm@latest`).
+CI publishing uses [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) (OIDC) — no tokens or secrets needed. This requires **npm >= 11.5.1** (installed in CI via `pnpm add -g npm@11`).
 
-Trusted publishing is configured on npmjs.com for both packages:
+Trusted publishing is configured on npmjs.com for all three packages:
 - Repository: `kikkupico/ambientcss`
 - Workflow: `.github/workflows/changesets.yml`
 

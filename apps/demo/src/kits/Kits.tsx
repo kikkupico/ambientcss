@@ -12,7 +12,6 @@ import {
   pluginKit,
 } from "@ambientcss/components";
 import type { ControlKit } from "@ambientcss/components";
-import { Get } from "../Copy";
 import { Head } from "../Head";
 import { Scene } from "../Scene";
 import { lowerLight } from "../rooms";
@@ -94,7 +93,7 @@ export function Kits({ room }: { room: Room }) {
           </div>
         ))}
       </div>
-      <Get command="npm i @ambientcss/css @ambientcss/components" href={`${DOCS}kits/`} link="About kits" />
+      <a className="more more-end" href={`${DOCS}kits/`} target="_blank" rel="noopener noreferrer">About kits</a>
     </section>
   );
 }

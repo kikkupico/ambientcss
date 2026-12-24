@@ -10,9 +10,8 @@ if (!input || !output) {
   process.exit(1);
 }
 
-// Resolve lightningcss from the caller package so pnpm workspace deps are found.
-const requireFromCwd = createRequire(path.resolve(process.cwd(), "package.json"));
-const { transform } = requireFromCwd("lightningcss");
+// Only the CSS package depends on lightningcss, so pnpm links it there.
+const { transform } = createRequire(new URL("../packages/ambient-css/package.json", import.meta.url))("lightningcss");
 
 const source = await readFile(input);
 const { code } = transform({

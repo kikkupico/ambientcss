@@ -7,10 +7,8 @@ from measured Cycles renders of an equivalent physical scene (see the
 `ambient3d/` kit in the repository and the *Grounded on Blender renders*
 docs page). The public API — every class name and `--amb-*` custom
 property — is frozen by `api-baseline.json` and checked in CI; grounding
-changes values, never names. New in this line: `--amb-albedo` and
-`--amb-shade` let a surface take any colour instead of a fixed lightness
-tier (see the CHANGELOG for migration notes from the removed
-`.amb-surface-lighter/-lightest/-darker/-darkest` classes).
+changes values, never names. `--amb-albedo` and `--amb-shade` paint a
+surface any colour.
 
 ## Scenes
 

@@ -5,10 +5,11 @@ slug: /
 description: Define a light source, and every shadow, highlight and surface gradient follows from it. A physics-based lighting system for CSS, calibrated against Blender raytraces.
 ---
 
-Ambient CSS is a small design system split into two packages:
+Ambient CSS is a small design system split into three packages:
 
 - `@ambientcss/css`: lighting primitives and utility classes.
 - `@ambientcss/components`: React controls built on those primitives.
+- `@ambientcss/traced` (experimental): the same page, ray traced with WebGPU.
 
 ## Concept summary
 
