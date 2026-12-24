@@ -28,3 +28,6 @@ __pycache__/
 /tools/hero-gif/dist/
 .env*
 /tools/hero-film/out/
+
+# truth: pages, screenshots and reports; the renders in truth/ are tracked
+/tools/truth/out/
