@@ -690,8 +690,9 @@ fn bounce(h: Hit, o: vec3f, d: vec3f) -> vec3f {
 fn mirrored(P: Prim, S: Surf) -> f32 {
   // A dome (dish < 0) is a stronger mirror, a dish one that turns the picture over.
   let k = select(1.0 - 9.51 * P.dish, min(vec2f(-1.0), -9.51 * P.dish), P.dish > vec2f(0.0));
-  let s = toWorld(P, k * clamp(toLocal(P, S.pos.xy - P.c) / max(P.half, vec2f(1.0)), vec2f(-1.0), vec2f(1.0)));
-  let q = dot(s, vec2f(-0.906, -0.423));
+  // It curves alike both ways, so the bands lean the same on a wide panel as on a square one.
+  let g = k * vec2f(-0.906, -0.423);
+  let q = dot(clamp(toLocal(P, S.pos.xy - P.c), -P.half, P.half), g) * (abs(g.x) + abs(g.y)) / max(dot(P.half, abs(g)), 1.0);
   let box = select(mix(2.7, 0.4, clamp((q - 0.04) / 1.36, 0.0, 1.0)), 0.4 * clamp(2.4 - q, 0.0, 1.0), q > 1.4);
   return box * smoothstep(0.0, 0.08, q) + 1.05 * smoothstep(-0.4, -0.32, q) * (1.0 - smoothstep(-0.16, -0.08, q));
 }
