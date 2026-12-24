@@ -1,5 +1,11 @@
 # @ambientcss/traced
 
+## 0.2.1
+
+### Patch Changes
+
+- 7b4a0e9: What `amb-mat-shiny` mirrors leans the same on a wide panel as in the CSS. It used to follow the panel's proportions.
+
 ## 0.2.0
 
 ### Minor Changes

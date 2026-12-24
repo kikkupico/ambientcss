@@ -1,5 +1,11 @@
 # @ambientcss/css
 
+## 4.2.1
+
+### Patch Changes
+
+- 7b4a0e9: Print on controls outside a scene is readable on dark paint again, and faces in an `amb-scope` (`AmbientProvider scene={false}`) are as bright as they are in a scene. 4.2.0 lost both.
+
 ## 4.2.0
 
 ### Minor Changes
