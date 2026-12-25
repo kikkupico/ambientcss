@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Before and after: daisyUI and Radix Themes with Ambient CSS</title>
+    <meta name="description" content="Two dark design systems that paint their depth on, laid over the same pages lit by one lamp. Same HTML, same sizes, same colours. Drag the divider to compare." />
+    <link rel="canonical" href="https://ambientcss.com/compare/" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b0c0e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ambientcss.com/compare/" />
+    <meta property="og:title" content="Before and after Ambient CSS" />
+    <meta property="og:description" content="daisyUI and Radix Themes, plain and lit by one lamp. Same HTML, same sizes, same colours." />
+    <meta property="og:image" content="https://ambientcss.com/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono&family=Michroma&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./compare.css" />
+  </head>
+  <body>
+    <nav class="bar">
+      <a class="name" href="/">ambient</a>
+      <a href="https://kikkupico.github.io/ambientcss/guide/design-systems">Docs</a>
+      <a href="https://github.com/kikkupico/ambientcss">GitHub</a>
+    </nav>
+
+    <header>
+      <h1>The same page, lit</h1>
+      <p>Many design systems paint their depth on: a highlight here, a shadow there, always from the same side. Here one lamp makes it instead. The HTML, the sizes and the colours stay as they were. Drag the divider, and use the controls on either side.</p>
+    </header>
+
+    <main>
+      <section id="daisyui" data-compare="/compare/daisyui/" data-name="daisyUI">
+        <div class="about">
+          <h2>daisyUI</h2>
+          <p>The dark theme, with its own <code>--depth</code> on. Light does the most here: cards leave the page, faders sit in slots, and a pressed key goes in.</p>
+        </div>
+      </section>
+
+      <section id="radix-themes" data-compare="/compare/radix/" data-name="Radix Themes">
+        <div class="about">
+          <h2>Radix Themes</h2>
+          <p>A React page in the <code>classic</code> variant, whose highlights are drawn by hand and drawn well. The buttons gain little. The gain is in what was left flat: knobs, cards, and a field that no longer looks like a menu.</p>
+        </div>
+      </section>
+
+      <section class="how">
+        <h2>How it is done</h2>
+        <div>
+          <p>No component is edited. One more stylesheet finds the system's own parts and gives each a height. Its paints are worked out so that a flat face comes out as the theme's colour.</p>
+          <pre><code>  &lt;link rel="stylesheet" href="daisyui.css"&gt;
+<b>+ &lt;link rel="stylesheet" href="ambient-daisyui.css"&gt;</b></code></pre>
+          <p>These two stylesheets cover the parts on these pages, in the dark theme. An agent can write one for your system with <code>npx skills add kikkupico/ambientcss</code>, or follow <a href="https://kikkupico.github.io/ambientcss/guide/design-systems">the guide</a>.</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./compare.ts"></script>
+  </body>
+</html>

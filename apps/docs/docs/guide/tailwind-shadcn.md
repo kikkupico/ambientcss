@@ -25,21 +25,31 @@ A lit part gets its colour from `--amb-albedo` and its shadow from its height, s
 
 ## shadcn/ui
 
-This sets up the stylesheet and a lamp for light and dark:
+One stylesheet lights the whole app. No component is edited:
 
 ```bash
-npx shadcn@latest add kikkupico/ambientcss/ambient
+npm i @ambientcss/css
+curl -O https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/scripts/shadcn-theme.mjs
+node shadcn-theme.mjs src/ambient-shadcn.css
 ```
 
-Then:
+Import it after your own stylesheet, outside any layer:
 
-1. Put `amb-scope` on `<body>` and `amb-scene` on the page's main container. Dialogs and menus are drawn
-   outside the container, and get the same lamp from the scope.
-2. Edit the components in `components/ui`. A card becomes `ambient amb-surface amb-fillet [--amb-thickness:6]`,
-   an input `ambient amb-surface [--amb-thickness:-3]`, and a dialog also floats: `[--amb-elevation:24]
-   [--amb-bounce:0]`. Your pages don't change.
-3. Darken `--muted-foreground` a little, and give `--primary` a real colour: paint is darker under a lamp than
-   in a flat theme.
+```ts
+import "./index.css"
+import "./ambient-shadcn.css"
+```
 
-The [skill for AI agents](./ai-agents.md) has the full list, component by component, and does it for you.
-[Kits](../ambient-components/kits.md) of knobs, faders and switches install the same way.
+It finds shadcn's parts by their `data-slot`: buttons stand up, inputs and tracks are sunk, menus and dialogs float, in
+light and dark. The lamp, the paints and the heights are at the end of the file, below "YOURS". Change them there; they
+are kept when you run the script again after an update.
+
+To change one part, mark the utility as important: `[--amb-thickness:4]!`.
+
+The change is quiet on purpose. Tables, badges and text stay flat, and the page is a little under white, because pure
+white leaves no room for a highlight.
+
+For other design systems, see [Your design system](./design-systems.md).
+
+The [skill for AI agents](./ai-agents.md) does this for you. [Kits](../ambient-components/kits.md) of knobs, faders and
+switches install with the shadcn command.

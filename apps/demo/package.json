@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node ../../scripts/vite-build-compat.mjs build",
+    "dev": "node compare/build.mjs && vite",
+    "build": "node compare/build.mjs && node ../../scripts/vite-build-compat.mjs build",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit"
   },
@@ -16,9 +16,11 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@radix-ui/themes": "3.3.0",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
     "@vitejs/plugin-react": "^4.3.4",
+    "daisyui": "5.8.3",
     "playwright": "1.57.0",
     "typescript": "^5.8.2",
     "vite": "^6.1.0"

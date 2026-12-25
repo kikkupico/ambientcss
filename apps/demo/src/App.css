@@ -142,6 +142,11 @@ button.puck:active { --amb-thickness: 9; }
 .more-end { display: block; margin-top: 28px; text-align: right; }
 a.more:hover, .made:hover .more { text-decoration: underline; text-underline-offset: 5px; }
 
+.systems { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.systems a { display: grid; gap: 16px; align-content: start; text-decoration: none; }
+.systems img { display: block; width: 100%; height: auto; aspect-ratio: 1.9; object-fit: cover; border-radius: 16px; }
+.systems a:hover .more { text-decoration: underline; text-underline-offset: 5px; }
+
 .made { display: grid; justify-items: end; gap: 20px; text-decoration: none; }
 .made img { width: 100%; height: auto; border-radius: 24px; display: block; }
 
@@ -236,7 +241,7 @@ a.more:hover, .made:hover .more { text-decoration: underline; text-underline-off
   .modes { font-size: 13px; }
   .modes th, .modes td { padding-left: 10px; }
   .modes thead th { width: auto; }
-  .way { grid-template-columns: minmax(0, 1fr); }
+  .way, .systems { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 620px) {
   .scene { padding: 40px 14px 14px; }

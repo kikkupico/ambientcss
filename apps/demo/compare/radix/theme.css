@@ -1,0 +1,25 @@
+/* ==== The lamp. The colours stay the theme's own. ==== */
+:root {
+  --amb-light-x: var(--lamp-x, -.55); --amb-light-y: -.85; --amb-light-distance: .7;
+  --amb-key-light-intensity: .72; --amb-fill-light-intensity: .15; --amb-light-saturation: 0%;
+}
+.radix-themes { --amb-albedo: match(var(--gray-1)); }
+
+/* The painted light goes. */
+:is(.rt-Card, .rt-SelectTrigger)::before, :is(.rt-Card, .rt-BaseButton, .rt-ProgressRoot)::after, .rt-SliderTrack::before { display: none; }
+
+/* ==== What each part is, and how high it stands (px) ==== */
+.rt-Card { --amb-albedo: match(var(--gray-2)); --amb-ground: match(var(--gray-1)); --amb-thickness: 8; --amb-fillet-width: 1.2; }
+.rt-Card > * { --amb-ground: match(var(--gray-2)); }
+.rt-BaseButton { --amb-albedo: match(var(--accent-9)); --amb-thickness: 4; --amb-curve: .14; }
+.rt-IconButton { --amb-thickness: 6; }
+.rt-BaseButton:hover { --amb-shade: 1.08; }
+.rt-BaseButton:active { --amb-thickness: 1; filter: none; }
+.rt-SelectTrigger { --amb-albedo: match(var(--gray-3)); --amb-thickness: 3; background-image: none; }
+.rt-SelectContent { --amb-albedo: match(var(--gray-3)); --amb-ground: match(var(--gray-2)); --amb-thickness: 2; --amb-elevation: 10; --amb-bounce: 0; }
+.rt-TextFieldRoot, .rt-SegmentedControlRoot { --amb-albedo: match(var(--gray-1)); --amb-thickness: -2.5; background-image: none; }
+.rt-SliderTrack, .rt-ProgressRoot { --amb-albedo: match(var(--gray-1)); --amb-thickness: -2; }
+.rt-SliderRange, .rt-ProgressIndicator { --amb-albedo: match(var(--accent-9)); --amb-thickness: -1.5; }
+
+/* A shadow in a dark well can't be seen, so an empty box needs its rim drawn. */
+:is(.rt-BaseCheckboxRoot, .rt-BaseRadioRoot)[data-state=unchecked]:not(:focus-visible)::before { outline: 1px solid var(--gray-a7); outline-offset: -1px; }

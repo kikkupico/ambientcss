@@ -9,7 +9,8 @@ shadcn registry: `npx shadcn@latest add kikkupico/ambientcss/ambient` (or `arcad
 ## Read first
 
 - [Light an app or design system](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/SKILL.md): setup, a table of parts and heights, and the rules that are easy to miss
-- [With Tailwind and shadcn/ui](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/references/tailwind-shadcn.md): the import line, and what to change in each component
+- [With Tailwind and shadcn/ui](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/references/tailwind-shadcn.md): the import line, and a script that lights a shadcn/ui app from one stylesheet
+- [Light any design system](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-lighting/references/design-systems.md): one stylesheet over daisyUI, Radix Themes or your own, without editing a component. [Before and after](https://ambientcss.com/compare/)
 - [Control panels and kits](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-kits/SKILL.md): React controls, their props and the ready-made kits
 - [Design a new kit](https://raw.githubusercontent.com/kikkupico/ambientcss/master/skills/ambient-kits/references/new-kit.md)
 

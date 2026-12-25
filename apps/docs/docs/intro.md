@@ -33,6 +33,7 @@ Read [Guide > Concept](/guide/concept) for the full model.
 
 - Start with `Guide > Getting Started`.
 - Use [Guide > Concept](/guide/concept) for the lighting/shadow model.
+- See [before and after](https://ambientcss.com/compare/) on daisyUI and Radix Themes, and light [your design system](/guide/design-systems).
 - Coming from version 3? See [Upgrading to v4](/guide/upgrading-to-v4).
 - Use `@ambientcss/components` pages for per-component props and examples.
 - Use `@ambientcss/css` pages for the classes, starting with [Scenes](/ambient-css/scene).

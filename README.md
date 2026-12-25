@@ -104,6 +104,12 @@ stylesheet and a light and dark lamp, the others are [kits](#kits):
 npx shadcn@latest add kikkupico/ambientcss/ambient
 ```
 
+### Your design system
+
+One more stylesheet can light a design system you already use, without editing a component. See
+[daisyUI and Radix Themes, before and after](https://ambientcss.com/compare/), and
+[how to do it](https://kikkupico.github.io/ambientcss/guide/design-systems).
+
 ### With an AI agent
 
 Two skills teach Claude Code, Cursor, Codex and others to use it properly: `ambient-lighting` lights an app or design

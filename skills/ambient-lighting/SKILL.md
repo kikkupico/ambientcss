@@ -1,6 +1,6 @@
 ---
 name: ambient-lighting
-description: Gives an existing app or design system physically consistent light with Ambient CSS (@ambientcss/css), in plain CSS, Tailwind, shadcn/ui or any framework. Replaces hand-made box-shadows and borders with real heights under one lamp. Use when asked to add depth, realistic shadows, a tactile, skeuomorphic, neumorphic or hardware look, to make shadows consistent, or when a project already uses @ambientcss/css.
+description: Gives an existing app or design system physically consistent light with Ambient CSS (@ambientcss/css), in plain CSS, Tailwind, shadcn/ui, daisyUI, Radix Themes or any framework. Replaces hand-made box-shadows and borders with real heights under one lamp. Use when asked to add depth, realistic shadows, a tactile, skeuomorphic, neumorphic or hardware look, to make shadows consistent, or when a project already uses @ambientcss/css.
 license: MIT
 ---
 
@@ -16,8 +16,19 @@ highlight follows from the two. Never write a `box-shadow`, a gradient or a high
 - Take screenshots of the main screens, light and dark, to compare with.
 - For a whole app, do one screen first and show it. Ask before restyling the rest if the user asked for less.
 
-With Tailwind or shadcn/ui, read [references/tailwind-shadcn.md](references/tailwind-shadcn.md) now. Without
-its import line, sizes set by utilities are ignored.
+**With shadcn/ui, stop here** and follow [references/tailwind-shadcn.md](references/tailwind-shadcn.md): a script lights
+the whole app from one stylesheet, and no component is edited. With Tailwind alone, read it for its import line;
+without that, sizes set by utilities are ignored.
+
+**With another component library** (daisyUI, Radix Themes, Bootstrap, an in-house one), follow
+[references/design-systems.md](references/design-systems.md): one stylesheet over its own class names, and its colours kept.
+
+Decide which of the two it is, and say so:
+
+- **An app of text, forms and tables**: light it quietly. Heights of 1 to 2 px, wells of -1, `amb-scope` on `<body>` and
+  no `amb-scene`. The gain is that keys, fields and menus are told apart at a glance. It won't look like another app.
+- **A page of controls** (a player, a mixer, a thermostat, a game, a landing page): use the sizes below, a scene, a
+  colour, a material. This is where light changes the picture.
 
 ## 2. Install, and set one lamp
 
@@ -49,7 +60,11 @@ npm i @ambientcss/css
 
 ## 3. Turn each part into a thing with a height
 
-Every lit part is `ambient` + a surface + a size. Remove its old background, border and shadow.
+Every lit part is `ambient` + a surface + a size. Remove its old background, border and shadow. The sizes are for a
+page of controls: divide them by three in an app of text and forms.
+
+If the design system marks its parts (`data-slot`, a class for each, plain elements), don't touch the markup: write one
+stylesheet that gives those selectors the classes' rules, with `scripts/light.mjs`.
 
 | Part | Classes | Size |
 | --- | --- | --- |
@@ -76,7 +91,8 @@ Every lit part is `ambient` + a surface + a size. Remove its old background, bor
 6. **Light rooms darken paint**: grey text that passed on white may not here. Measure, don't assume.
 7. A brand colour that is white or black makes a grey button. Use a real colour for the main action.
 8. Don't transition or animate the light, thicknesses or `box-shadow` across many parts. Move parts with `transform`.
-9. `amb-mat-*` classes use `::before` and set `overflow: hidden`. Put them on an inner face if that is taken.
+9. **Dark mode**: a shadow in a dark well can't be seen. Draw the rim of inputs and tracks with a thin light border.
+10. `amb-mat-*` classes use `::before` and set `overflow: hidden`. Put them on an inner face if that is taken.
 
 Materials, to use on a few parts only: `amb-mat-shiny`, `amb-mat-glass`, `amb-mat-brushed`,
 `amb-mat-brushed-round` (round parts), `amb-mat-blasted`. Edges: `amb-chamfer`, `amb-fillet`, with
