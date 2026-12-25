@@ -9,6 +9,7 @@ const sidebars: SidebarsConfig = {
       items: [
         "guide/getting-started",
         "guide/tailwind-shadcn",
+        "guide/design-systems",
         "guide/ai-agents",
         "guide/concept",
         "guide/upgrading-to-v4",

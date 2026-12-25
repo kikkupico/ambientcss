@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Studio</title>
+<link rel="stylesheet" href="daisyui.css">
+<link rel="stylesheet" href="layout.css">
+</head>
+<body>
+<main>
+  <section class="card bg-base-100 player">
+    <div class="card-body">
+      <div class="art" aria-hidden="true"></div>
+      <div><h2 class="card-title">Low Tide</h2><p>Marlow Avenue</p></div>
+      <input type="range" class="range range-primary" aria-label="Position" min="0" max="100" value="38">
+      <div class="row"><small>1:34</small><small>4:07</small></div>
+      <div class="row mid">
+        <button class="btn btn-circle" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="btn btn-circle btn-primary btn-xl" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn btn-circle" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card bg-base-100 mixer">
+    <div class="card-body">
+      <div class="row"><h2 class="card-title">Mixer</h2>
+        <div role="tablist" class="tabs tabs-box"><button role="tab" class="tab tab-active">A</button><button role="tab" class="tab">B</button><button role="tab" class="tab">C</button></div></div>
+      <div class="strip"><span>Drums</span><input type="range" class="range range-accent" aria-label="Drums" value="78"><input type="checkbox" class="toggle toggle-accent" aria-label="Drums on" checked></div>
+      <div class="strip"><span>Bass</span><input type="range" class="range range-accent" aria-label="Bass" value="62"><input type="checkbox" class="toggle toggle-accent" aria-label="Bass on" checked></div>
+      <div class="strip"><span>Keys</span><input type="range" class="range range-accent" aria-label="Keys" value="34"><input type="checkbox" class="toggle toggle-accent" aria-label="Keys on"></div>
+      <div class="strip"><span>Voice</span><input type="range" class="range range-accent" aria-label="Voice" value="88"><input type="checkbox" class="toggle toggle-accent" aria-label="Voice on" checked></div>
+      <div class="strip"><span>Tape</span><input type="range" class="range range-accent" aria-label="Tape" value="50"><input type="checkbox" class="toggle toggle-accent" aria-label="Tape on"></div>
+      <div class="join pads"><button class="btn join-item" aria-pressed="true">Mute</button><button class="btn join-item" aria-pressed="false">Solo</button><button class="btn join-item" aria-pressed="false">Loop</button><button class="btn join-item" aria-pressed="false">Mono</button></div>
+      <progress class="progress progress-accent" value="68" max="100" aria-label="Level"></progress>
+    </div>
+  </section>
+
+  <section class="card bg-base-100 master">
+    <div class="card-body">
+      <h2 class="card-title">Export</h2>
+      <label class="input"><input type="text" value="low-tide-final" aria-label="File name"><kbd class="kbd kbd-sm">⌘</kbd><kbd class="kbd kbd-sm">E</kbd></label>
+      <select class="select" aria-label="Format"><option>WAV, 24-bit</option><option>FLAC</option><option>MP3</option></select>
+      <div class="row start"><label><input type="radio" name="rate" class="radio radio-primary" checked> 48 kHz</label><label><input type="radio" name="rate" class="radio radio-primary"> 96 kHz</label></div>
+      <label><input type="checkbox" class="checkbox checkbox-primary" checked> Normalise loudness</label>
+      <label><input type="checkbox" class="checkbox checkbox-primary"> Keep stems</label>
+      <div class="row end"><button class="btn">Cancel</button><button class="btn btn-secondary">Export mix</button></div>
+    </div>
+  </section>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

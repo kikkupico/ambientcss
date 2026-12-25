@@ -4,6 +4,7 @@ import { AmbientProvider, AmbientSelect, AmbientSwitch } from "@ambientcss/compo
 import { AmbientTraced } from "@ambientcss/traced/react";
 import type { AmbientTracedStatus } from "@ambientcss/traced/react";
 import "@ambientcss/traced/traced.css";
+import { Compare } from "./Compare";
 import { Copy } from "./Copy";
 import { Css } from "./Css";
 import { Head } from "./Head";
@@ -104,6 +105,8 @@ export function App() {
       </section>
 
       <Css room={room} />
+
+      <Compare />
 
       <Kits room={room} />
 

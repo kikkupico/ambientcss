@@ -26,30 +26,36 @@ If `tailwind-merge` drops one of two arbitrary properties, check that they are n
 
 ## shadcn/ui
 
-The components are the project's own files, so edit them in `components/ui`. Pages don't change.
+Don't edit the components. A script in this skill writes one stylesheet that finds shadcn's parts by their
+`data-slot` and gives them a height:
 
-1. In the theme: `--background` becomes the page's paint (`#e6e8ec`, dark `#33363d`), `--amb-albedo: var(--background)`.
-   Darken `--muted-foreground` (about `oklch(.42 0 0)`, dark `oklch(.78 0 0)`). Give `--primary` a real colour: the
-   default is black, or white in the dark, which turns grey under a lamp.
-2. `<body class="amb-scope">`, and `amb-scene` in place of `bg-background` on the main container.
-3. In each component, replace the left with the right:
+```bash
+npm i @ambientcss/css
+node <this skill>/scripts/shadcn-theme.mjs src/ambient-shadcn.css
+```
 
-| File | Remove | Add |
-| --- | --- | --- |
-| `card` | `bg-card`, `border` or `ring-1 ring-*`, `shadow-*`, `overflow-hidden` | `ambient amb-surface amb-fillet [--amb-thickness:6]` |
-| `button`, each filled or outline variant | `bg-*`, `border*`, `shadow-*`, `bg-clip-padding`, `active:translate-y-px` | `ambient amb-surface amb-fillet [--amb-thickness:4] active:[--amb-thickness:1]`, and `[--amb-albedo:var(--primary)]` for its colour |
-| `button`, `ghost` and `link` | | nothing: they are not things |
-| `input`, `textarea`, `select` trigger | `border*`, `bg-*`, `shadow-*` | `ambient amb-surface [--amb-thickness:-3]` |
-| `switch` root | `bg-*`, `border*` | `ambient amb-surface [--amb-thickness:-4]`, `data-checked:[--amb-albedo:var(--primary)]` |
-| `switch` thumb | `bg-*`, `ring-0`, `shadow-*` | `ambient amb-surface amb-fillet [--amb-thickness:4] [--amb-shade:1]` and a pale paint of its own, such as `[--amb-albedo:#e6e8ec]`, or it takes the track's |
-| `tabs` list | `bg-muted` | `ambient amb-surface [--amb-thickness:-4]` |
-| `tabs` trigger, chosen | `bg-background`, `shadow-sm`, `border*` | `ambient`, `data-active:bg-(--amb-lit) data-active:[--amb-thickness:4]` |
-| `progress`, `slider` track | `bg-*` | `ambient amb-surface [--amb-thickness:-3]` |
-| `dialog`, `popover`, `dropdown-menu`, `select` content | `bg-popover`, `border` or `ring-1`, `shadow-*` | `ambient amb-surface amb-fillet [--amb-thickness:6] [--amb-elevation:24] [--amb-bounce:0]` |
+Import it after the app's stylesheet, **outside any layer**, so that it beats `bg-card`, `border` and `shadow-*`
+without removing them. It needs no other import of Ambient CSS, no `amb-scope` and no `amb-scene`.
 
-   Attribute names differ between the Base UI and Radix versions (`data-checked` or `data-[state=checked]`,
-   `data-active` or `data-[state=active]`). Use the ones already in the file.
-4. Focus: replace `focus-visible:ring-3 focus-visible:ring-ring/50` (or `ring-[3px]`) with
-   `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`, and remove `outline-none`.
-   Keep the `aria-invalid` colours, as an outline too.
-5. Search `components/ui` for what is left: `grep -nE "shadow-|ring-1|bg-(card|popover|primary|input)" components/ui/*.tsx`
+```ts
+import "./index.css"
+import "./ambient-shadcn.css"
+```
+
+It works with the Base UI and the Radix versions, light and dark (`.dark`). Below the line marked "YOURS" are the lamp,
+the two paints (`--page`, `--plate`) and the heights. Change them there: that part is kept when the script runs again.
+
+What to know:
+
+- **Heights stay at 1 to 2 px.** At 4 to 6 the same page looks like the neumorphism of 2020. Light it evenly:
+  no `amb-scene`, whose fade turns a page of data grey.
+- **The page can't be pure white**, or there is no room for a highlight. `--page` is just under it, cards just over the page.
+- **One part, one time**: a utility loses to the stylesheet, so write `[--amb-thickness:4]!` or `[--amb-albedo:var(--chart-1)]!`.
+- **Composed parts lose their `data-slot`.** `<DialogTrigger render={<Button/>}>` is a `dialog-trigger`. The script finds
+  buttons by their `group/button` class; do the same for a component of the app's own.
+- **The app's own components** aren't covered. Add their selector to the lists at the top of the script.
+- **In the dark a shadow in a well can't be seen.** The stylesheet draws the rim of inputs and tracks there. Keep it.
+- **Leave flat**: tables, badges, charts, ghost buttons, links, anything that is only text. Light does nothing for them.
+
+Check with the app's own pages: a menu and a dialog open, an input focused and one invalid, a cell that is edited in
+place, both themes. The cost is about 11 kB of CSS, compressed.

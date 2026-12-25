@@ -1,0 +1,23 @@
+/* ==== The lamp. The colours stay the theme's own. ==== */
+:root {
+  --amb-light-x: var(--lamp-x, -.55); --amb-light-y: -.85; --amb-light-distance: .7;
+  --amb-key-light-intensity: .72; --amb-fill-light-intensity: .15; --amb-light-saturation: 0%;
+}
+body { --amb-albedo: match(var(--color-base-300)); }
+:is(.card, .btn, .input, .select, .toggle, .checkbox, .radio, .progress, .tabs-box, .tab-active, .kbd, .art) { border-color: transparent; transition: none; }
+
+/* ==== What each part is, and how high it stands (px) ==== */
+.card { --amb-albedo: match(var(--color-base-100)); --amb-ground: match(var(--color-base-300)); --amb-thickness: 7; }
+.card > * { --amb-ground: match(var(--color-base-100)); }
+.btn { --amb-albedo: match(var(--btn-color, var(--color-base-200))); --amb-thickness: 3.5; }
+.btn:hover { --amb-shade: 1.08; }
+.btn:active { --amb-thickness: .8; }
+.btn[aria-pressed=true] { --amb-thickness: -2; --amb-fillet: 0; --amb-shade: .8; }
+.kbd { --amb-albedo: match(var(--color-base-200)); --amb-thickness: 1.6; --amb-fillet-width: .7; }
+.tab-active { --amb-albedo: match(var(--color-base-200)); --amb-thickness: 2; --amb-fillet-width: .8; }
+.input, .select, .tabs-box, .progress, .toggle, .range { --amb-albedo: match(var(--color-base-300)); --amb-thickness: -2.5; }
+.checkbox, .radio { --amb-albedo: match(var(--color-base-300)); --amb-thickness: -2; }
+.checkbox:checked { --amb-albedo: match(var(--input-color)); }
+.art { --amb-thickness: -2.5; }
+
+:is(.btn, .input, .select, .toggle, .checkbox, .radio, .range):focus-visible { outline: 2px solid var(--color-base-content); outline-offset: 2px; }

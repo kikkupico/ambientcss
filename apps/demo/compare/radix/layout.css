@@ -1,0 +1,11 @@
+/* The page's own layout. Both versions use it. */
+body { margin: 0; }
+main { width: min(1080px, 100% - 48px); margin: 0 auto; padding: 32px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.radix-themes { --default-font-family: system-ui, sans-serif; }
+.radix-themes[data-is-root-theme="true"] { display: grid; align-items: center; }
+.degrees { font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+.rt-SegmentedControlRoot { width: 100%; }
+.rt-IconButton svg { width: 22px; height: 22px; fill: currentColor; }
+.room { padding-bottom: 18px; }
+@media (max-width: 940px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { main { grid-template-columns: minmax(0, 1fr); width: calc(100% - 32px); padding: 16px 0; gap: 16px; } }

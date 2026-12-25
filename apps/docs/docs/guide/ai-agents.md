@@ -7,7 +7,7 @@ Two skills hold what an agent needs to know:
 
 | Skill | What it does | Ask for |
 | --- | --- | --- |
-| `ambient-lighting` | Lights an app or design system you already have, in plain CSS, Tailwind or shadcn/ui | "Light this app with Ambient CSS" |
+| `ambient-lighting` | Lights an app or design system you already have, in plain CSS, Tailwind, shadcn/ui, daisyUI, Radix Themes and others | "Light this app with Ambient CSS" |
 | `ambient-kits` | Builds panels of knobs, faders and switches with a kit, or designs a new kit | "Build a drum machine with the arcade kit", "Make a cassette deck kit" |
 
 ## Install

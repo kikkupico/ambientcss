@@ -1,0 +1,16 @@
+/* The page's own layout. Both versions use it. */
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; min-height: 100vh; font: 15px/1.5 system-ui, sans-serif; background: var(--color-base-300); color: var(--color-base-content); display: grid; place-items: center; }
+main { width: min(1080px, 100% - 48px); margin: 32px auto; display: grid; grid-template-columns: 270px minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; }
+.bg-base-100 { background-color: var(--color-base-100); box-shadow: 0 1px 3px rgb(0 0 0 / .1), 0 1px 2px -1px rgb(0 0 0 / .1); }
+.card-body { gap: 16px !important; } .player .card-body { gap: 12px !important; }
+h2, p { margin: 0; } p, small { opacity: .7; } h2 { font-size: 18px; line-height: 1.3; }
+label:not(.input) { display: flex; align-items: center; gap: 10px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .mid { justify-content: center; } .start { justify-content: flex-start; gap: 24px; } .end { justify-content: flex-end; margin-top: auto; }
+.strip { display: grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items: center; }
+.range, .input, .select { width: 100% !important; }
+.pads .btn { flex: 1; } .join { display: flex; }
+svg { width: 1.4em; height: 1.4em; fill: currentColor; }
+.art { aspect-ratio: 1.25; border-radius: var(--radius-field); background: radial-gradient(circle at 70% 32%, #ffd9a0 0 9%, #0000 9.6%), linear-gradient(#24305e, #7a4a86 38%, #e8836b 60%, #1c4a63 60.5%, #0d2436); }
+@media (max-width: 940px) { main { grid-template-columns: 1fr 1fr; } .player { grid-row: span 2; } }
+@media (max-width: 680px) { main { grid-template-columns: 1fr; width: calc(100% - 32px); margin: 16px auto; gap: 16px; } }
