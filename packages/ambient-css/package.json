@@ -1,6 +1,6 @@
 {
   "name": "@ambientcss/css",
-  "version": "4.2.1",
+  "version": "4.2.2",
   "description": "Physically based light for CSS: place one lamp, and every shadow, edge and highlight follows. Real heights in px, materials and glass. No JavaScript.",
   "keywords": [
     "css",

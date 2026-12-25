@@ -1,5 +1,14 @@
 # @ambientcss/components
 
+## 4.2.2
+
+### Patch Changes
+
+- fdf751c: Each package now contains a skill for AI agents: `ambient-lighting` lights an app or design system you already have, and `ambient-kits` builds control panels and kits. `npx skills sync` finds them. The descriptions and READMEs are new.
+- Updated dependencies [5d29d69]
+- Updated dependencies [fdf751c]
+  - @ambientcss/css@4.2.2
+
 ## 4.2.1
 
 ### Patch Changes

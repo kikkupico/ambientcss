@@ -1,6 +1,6 @@
 {
   "name": "@ambientcss/components",
-  "version": "4.2.1",
+  "version": "4.2.2",
   "description": "React knobs, faders, sliders, switches and buttons that look like real hardware, with kits to restyle them: arcade, hi-fi, stage controller. Accessible, lit by Ambient CSS.",
   "keywords": [
     "react",

@@ -1,5 +1,12 @@
 # @ambientcss/css
 
+## 4.2.2
+
+### Patch Changes
+
+- 5d29d69: `amb-mat-shiny` mirrors its window at the right strength in a scene whose lamp is near. It was too faint there.
+- fdf751c: Each package now contains a skill for AI agents: `ambient-lighting` lights an app or design system you already have, and `ambient-kits` builds control panels and kits. `npx skills sync` finds them. The descriptions and READMEs are new.
+
 ## 4.2.1
 
 ### Patch Changes
