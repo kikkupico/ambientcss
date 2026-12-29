@@ -156,7 +156,7 @@ in CSS. More in its [README](./packages/ambient-traced).
 <!-- modes: written by `pnpm speed` -->
 | | CSS | Ray traced |
 |---|---:|---:|
-| Download, gzipped | **9.8 kB** | **38.5 kB** |
+| Download, gzipped | **10.3 kB** | **39.1 kB** |
 | First draw | 11 ms | 11 ms, then 0.8 s to trace |
 | Turning a knob, each frame | 2 to 4 ms | 4 ms, and the GPU |
 | Moving the light, each frame | 10 ms | 17 ms, and the GPU |
@@ -172,11 +172,11 @@ File by file:
 <!-- sizes: written by `pnpm sizes` -->
 | File | What it is | Minified | Gzipped |
 |---|---|---:|---:|
-| `@ambientcss/css/ambient.css` | Every class | 91.3 kB | **9.8 kB** |
+| `@ambientcss/css/ambient.css` | Every class | 94.9 kB | **10.3 kB** |
 | `@ambientcss/components` | Every React control | 25.6 kB | **8.2 kB** |
-| `@ambientcss/components/styles.css` | Their styles | 13.5 kB | **2.8 kB** |
+| `@ambientcss/components/styles.css` | Their styles | 13.8 kB | **2.8 kB** |
 | `@ambientcss/components/field.css` | The optional Field kit | 7.6 kB | **1.9 kB** |
-| `@ambientcss/traced` | The optional ray traced mode | 67.9 kB | **26.1 kB** |
+| `@ambientcss/traced` | The optional ray traced mode | 68.0 kB | **26.1 kB** |
 | `@ambientcss/traced/traced.css` | Its styles | 8.8 kB | **2.6 kB** |
 <!-- /sizes -->
 

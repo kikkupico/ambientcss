@@ -541,6 +541,7 @@
   --amb-albedo: color(srgb-linear .004 .0043 .0055);
   --amb-thickness: -9;
   --amb-bounce: 0;
+  --_sheen: calc(var(--_amb-ss) * .35);
 }
 .amb-plugin-text,
 .amb-plugin-key-text {
@@ -624,6 +625,8 @@
   height: calc(100% + var(--ambx-button-cap-pad-y) * 2 + 4px);
   --amb-thickness: 2.5;
   --amb-gap: 2;
+  --amb-ground: color(srgb-linear .004 .0043 .0055);
+  --amb-bounce: 0;
 }
 .amb-plugin-button-round, .amb-plugin-button-square {
   display: inline-grid;
@@ -685,4 +688,5 @@
 .amb-plugin-bank .ambx-key:focus-visible { outline-offset: 2px; border-radius: 7px; }
 
 /* A module: a plate with the same edge, and the ground of what stands on it. */
-.amb-plugin-panel { --amb-thickness: 4; --amb-fillet-width: 1; --amb-ground: var(--_paint); }
+.amb-plugin-panel { --amb-thickness: 4; --amb-fillet-width: 1; --_panel-ground: var(--_paint); }
+.amb-plugin-panel > * { --amb-ground: var(--_panel-ground); }
