@@ -1,5 +1,11 @@
 # @ambientcss/css
 
+## 4.2.4
+
+### Patch Changes
+
+- 49bed99: Recalibrate contact shadows, per-channel wall-bounce glow, painted far-side rims, satin/bright-cut metal edges, and scene-compensated gloss fill against the Blender truth scenes and hero console renders. Scope `.amb-plugin-panel`'s `--amb-ground` to its children, match `.amb-plugin-button` caps to their dark openings, and dim specular sheen inside narrow `.amb-plugin-well` openings.
+
 ## 4.2.3
 
 ### Patch Changes
