@@ -16,7 +16,7 @@ export type Mode = "day" | "night" | "scifi" | "custom";
 
 export const ROOMS: Record<Exclude<Mode, "custom">, Room> = {
   day: {
-    theme: { lightX: -0.35, lightY: -1, keyLight: 0.72, fillLight: 0.7, lightDistance: 0.25, lightHue: 40, lightSaturation: 2 },
+    theme: { lightX: -0.35, lightY: -1, keyLight: 0.8, fillLight: 0.85, lightDistance: 1, lightHue: 40, lightSaturation: 2 },
     desk: "#c9ccd2",
     paint: "#e7e9ec",
     accent: "#ff6a1f",
