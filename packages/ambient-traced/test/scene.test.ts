@@ -70,6 +70,16 @@ describe("stack", () => {
     const s = stack([page(), item({ box: [0, 0, 80, 40], thickness: -9 }), { ...item({ box: [10, 5, 40, 35], thickness: -9 }), el: null }]);
     expect(s[2]!.flags & FLAG.unseen).toBeTruthy();
   });
+  it("lines a gap with what the part says it is cut in, or else what it is on", () => {
+    const gap = (ground: number[] | null) => {
+      const it = item({ box: [10, 5, 40, 35], thickness: -9 });
+      return { ...it, el: null, look: { ...it.look, color: [1, 0.2, 0], ground } } as unknown as typeof it;
+    };
+    const lined = (ground: number[] | null) => stack([page(), item({ box: [0, 0, 80, 40], thickness: 9 }), gap(ground)])[2]!;
+    expect(lined(null).wall).toEqual([0.5, 0.5, 0.5]);
+    expect(lined([0, 0, 0]).wall).toEqual([0, 0, 0]);
+    expect(lined([0, 0, 0]).look.color).toEqual([0, 0, 0]);
+  });
 });
 
 describe("studioLight", () => {
