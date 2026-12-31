@@ -1,5 +1,12 @@
 # @ambientcss/components
 
+## 4.2.5
+
+### Patch Changes
+
+- Updated dependencies [b4f824c]
+  - @ambientcss/css@4.2.5
+
 ## 4.2.4
 
 ### Patch Changes
