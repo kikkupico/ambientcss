@@ -1242,7 +1242,13 @@
      levels make it outside a scene, however far the lamp: distance changes the
      fade, not the exposure, and pale paint does not burn out. */
   --_ref: calc(var(--_amb-a) * exp(-.2 / var(--_amb-l)) + var(--_amb-b));
-  --_amb-key: calc(var(--amb-key-light-intensity) * .6396 / var(--_ref));
+  /* The rig's lamp is as wide as its frame, 600 by 448. A scene that is wider for its span
+     says by how much (--_amb-wide), and its lamp grows with it: hardly any more light from
+     near, where the ends are far off, nearly as much more as it is wider from far.
+     Measured at 1 to 3 times as wide and all three distances, within 1%. */
+  --_amb-lw: calc(1 + (var(--_amb-wide, 1) - 1) * var(--_amb-lean));
+  --_amb-lr: calc(.59 + (.881 + 1.902 * var(--_d)) * var(--_d));
+  --_amb-key: calc(var(--amb-key-light-intensity) * .6396 / var(--_ref) * var(--_amb-lw) * sqrt((var(--_amb-lr) * var(--_amb-lr) + 1) / (var(--_amb-lr) * var(--_amb-lr) + var(--_amb-lw) * var(--_amb-lw))));
   --_amb-fill: calc(var(--amb-fill-light-intensity) * .5773);
   /* A lifted lamp lights a round pool instead, r spans from its middle:
      paint * (1 + r^2/w^2)^-2 + .. (1 + r^2/s^2)^-3. The pool's middle is --_amb-off

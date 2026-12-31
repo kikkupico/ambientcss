@@ -1,6 +1,7 @@
 /* A scene the size of the console: its lamp stays centred on it, as in Blender,
-   where a longer scene would start the fade at its near corner. */
-.console-desk { --_amb-lead: 9999px; --amb-light-span: 480px; display: grid; place-items: center; }
+   where a longer scene would start the fade at its near corner. And its lamp is as
+   much wider than the rig's: (800 / 480) / (600 / 448). */
+.console-desk { --_amb-lead: 9999px; --_amb-wide: 1.2444; --amb-light-span: 480px; display: grid; place-items: center; }
 
 /* 720 x 404, 1px = 1mm. Heights are real: Blender builds from them. */
 .console.console {

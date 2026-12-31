@@ -68,6 +68,8 @@ type Look = {
   studio: Omit<SceneLight, "box"> | null;
   gap: number;
   gapDepth: number;
+  /** What the part says it is cut in (--amb-ground of its own), if it does. */
+  ground: readonly [number, number, number] | null;
   edge: number;
   rim: readonly [number, number, number] | null;
   rimRough: number;
@@ -264,6 +266,9 @@ export class Scene {
     const thickness = ambient ? p("--amb-thickness") * zoom : 0;
     const elevation = ambient ? Math.max(0, p("--amb-elevation")) * zoom : 0;
     const gap = ambient && thickness >= 0 ? Math.max(0, p("--amb-gap")) * zoom : 0;
+    // Black round a button, say, whatever the panel's paint. Inherited, it is only the scene's.
+    const own = (e: Element | null) => (e ? getComputedStyle(e).getPropertyValue("--amb-ground") : "");
+    const stated = gap > 0 && own(el) !== own(el.parentElement) ? parseColor(own(el)) : null;
     const part = scene ? "flat" : thickness < 0 ? "sunk" : thickness > 0 || elevation > 0 || gap > 0 ? "raised" : null;
 
     let angle = s.rotate && s.rotate !== "none" ? (num(s.rotate) * Math.PI) / 180 : 0;
@@ -309,6 +314,7 @@ export class Scene {
         : null,
       gap,
       gapDepth: p("--amb-gap-depth") * zoom,
+      ground: stated ? [stated[0], stated[1], stated[2]] : null,
       edge: thickness > 0 || gap > 0 ? Math.max(0, p("--ambt-edge-width")) * zoom : 0,
       rim: rimmed ? [rim[0], rim[1], rim[2]] : null,
       rimRough: has("amb-edge-satin") ? EDGE_ROUGH.satin : EDGE_ROUGH.cut,
@@ -682,8 +688,9 @@ export function stack<T extends Stackable>(items: T[]): T[] {
       it.zt = base + k.thickness;
       // The gap round a cap is lined with what it is cut in.
       if (!it.el && s) {
-        it.look = { ...k, color: s.look.color };
-        it.wall = s.look.color;
+        const color = k.ground ?? s.look.color;
+        it.look = { ...k, color };
+        it.wall = color;
       }
       return;
     }
