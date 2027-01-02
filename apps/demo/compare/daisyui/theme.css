@@ -4,7 +4,9 @@
   --amb-key-light-intensity: .72; --amb-fill-light-intensity: .15; --amb-light-saturation: 0%;
 }
 body { --amb-albedo: match(var(--color-base-300)); }
-:is(.card, .btn, .input, .select, .toggle, .checkbox, .radio, .progress, .tabs-box, .tab-active, .kbd, .art) { border-color: transparent; transition: none; }
+:is(.card, .btn, .input, .select, .toggle, .checkbox, .radio, .progress, .tabs-box, .tab-active, .kbd, .art) { transition: none; }
+/* The light draws their edges. Not those of a field: a well has none on the side away from the lamp, so .input and .select keep theirs. */
+:is(.card, .btn, .toggle, .checkbox, .radio, .progress, .tabs-box, .tab-active, .kbd, .art) { border-color: transparent; }
 
 /* ==== What each part is, and how high it stands (px) ==== */
 .card { --amb-albedo: match(var(--color-base-100)); --amb-ground: match(var(--color-base-300)); --amb-thickness: 7; }

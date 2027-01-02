@@ -60,7 +60,7 @@ npm i @ambientcss/css
 
 ## 3. Turn each part into a thing with a height
 
-Every lit part is `ambient` + a surface + a size. Remove its old background, border and shadow. The sizes are for a
+Every lit part is `ambient` + a surface + a size. Remove its old background, border and shadow, but let a text field keep its border. The sizes are for a
 page of controls: divide them by three in an app of text and forms.
 
 If the design system marks its parts (`data-slot`, a class for each, plain elements), don't touch the markup: write one
@@ -91,7 +91,8 @@ stylesheet that gives those selectors the classes' rules, with `scripts/light.mj
 6. **Light rooms darken paint**: grey text that passed on white may not here. Measure, don't assume.
 7. A brand colour that is white or black makes a grey button. Use a real colour for the main action.
 8. Don't transition or animate the light, thicknesses or `box-shadow` across many parts. Move parts with `transform`.
-9. **Dark mode**: a shadow in a dark well can't be seen. Draw the rim of inputs and tracks with a thin light border.
+9. **Fields keep their border**: a well has no edge on the side away from the lamp. In the dark its shadow can't be seen
+   at all: draw the rim of inputs and tracks with a thin light border.
 10. `amb-mat-*` classes use `::before` and set `overflow: hidden`. Put them on an inner face if that is taken.
 
 Materials, to use on a few parts only: `amb-mat-shiny`, `amb-mat-glass`, `amb-mat-brushed`,
@@ -103,7 +104,7 @@ Materials, to use on a few parts only: `amb-mat-shiny`, `amb-mat-glass`, `amb-ma
 Take the same screenshots again, light and dark, with a dialog open and an input focused. Compare, and fix:
 
 - All shadows fall the same way, and dialogs match the page.
-- No old `shadow-*`, `border` or `bg-*` is left on lit parts.
+- No old `shadow-*`, `border` or `bg-*` is left on lit parts, except the border of a text field.
 - Text has a contrast of 4.5:1 on the paint **as drawn** (sample the screenshot, not the token).
 - Raised things are things one can press or hold. If everything is raised, nothing is: remove some.
 

@@ -46,12 +46,15 @@ writeFileSync("ambient-theme.css", light({
     .card  { --amb-albedo: match(var(--color-base-100)); --amb-ground: match(var(--color-base-300)); --amb-thickness: 7; }
     .btn   { --amb-albedo: match(var(--btn-color, var(--color-base-200))); --amb-thickness: 3.5; border-color: transparent; }
     .btn:active { --amb-thickness: .8; }
-    .input { --amb-albedo: match(var(--color-base-300)); --amb-thickness: -2.5; border-color: transparent; }
+    .input { --amb-albedo: match(var(--color-base-300)); --amb-thickness: -2.5; }
   `,
 }));
 ```
 
 `match()` works out the paint for a colour, so that a flat face comes out as that colour under the lamp.
+
+Cards and buttons lose their borders, because the light draws their edges. **Let text fields keep theirs**: a well's
+shadow marks the sides near the lamp, and the others would have almost no edge.
 
 Sliders, switches and menus take a few lines more. The complete files for
 [daisyUI](https://github.com/kikkupico/ambientcss/tree/master/apps/demo/compare/daisyui) and

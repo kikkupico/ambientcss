@@ -43,7 +43,7 @@ writeFileSync("ambient-theme.css", light({
     .card > * { --amb-ground: match(var(--card-color)); }
     .btn  { --amb-albedo: match(var(--button-color)); --amb-thickness: 3.5; --amb-curve: .14; }
     .btn:active { --amb-thickness: .8; }
-    .input, .slider-track { --amb-albedo: match(var(--page-color)); --amb-thickness: -2.5; }
+    .input, .slider-track { --amb-albedo: match(var(--page-color)); --amb-thickness: -2.5; }   /* .input keeps its border */
   `,
 }));
 ```
@@ -57,7 +57,11 @@ track -2 to -2.5, checkbox -2, menu 2 with `--amb-elevation: 10`.
 ## 3. What goes wrong
 
 - **The painted light is still there.** Remove the old gradients, borders and highlight pseudo-elements. Keep a
-  border's width and make it transparent, or sizes change.
+  border's width and make it transparent, or sizes change. **Not on fields**: see the next point.
+- **A field without its border.** A well's shadow marks the sides near the lamp and leaves the others with almost no
+  edge (1.06:1 on a pale page, where the border had 3:1). Let fields keep the border's colour. The well is drawn inside it.
+- **The page's own element.** With `scene: "body"`, give `body` no margin and `min-height: 100vh`: the fade ends where
+  the element does.
 - **Vendor pseudo-elements** (`::-webkit-slider-thumb`, `::-moz-range-thumb`) need a rule each. In one list, a browser
   that doesn't know one drops them all.
 - **A `box-shadow` that isn't light.** daisyUI fills a range with a huge shadow of its thumb. Keep it, last in the
@@ -73,4 +77,6 @@ track -2 to -2.5, checkbox -2, menu 2 with `--amb-elevation: 10`.
 - The box of every element is the same in both versions: compare `getBoundingClientRect()` over `main *`.
 - Sample the page, a card and a main button in both screenshots. Flat faces should be within a few points of 255.
 - Look at both, one over the other, with a menu open, a key pressed, a box empty and a field focused.
+- Look once more in high contrast mode (`forcedColors: "active"` in Playwright's `emulateMedia`). Lit parts get an
+  outline there. What you draw yourself on a pseudo-element, outside `drawn`, needs its own.
 - Moving the lamp restyles every lit part. It is fine now and then, not on each scroll or pointer move on a phone.

@@ -117,6 +117,10 @@ as they would be near the lamp, and there is no fade.
   Use `amb-scope`, or a raised plate.
 - **A scene clips what overflows it**, menus and tooltips included. Render those
   outside it.
+- **A scene can be the page itself**, on `<body>`. Give it `margin: 0` and `min-height: 100vh`, because the fade
+  ends where the element does.
+- **In high contrast mode** the browser takes shadows and paints away, so every part with a height gets an outline
+  instead, and materials and the fade are left out.
 - The same [classes](./classes.md) work outside a scene. Each part is then lit as it
   would be near the lamp, with no fade.
 
