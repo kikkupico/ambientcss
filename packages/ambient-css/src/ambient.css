@@ -1311,6 +1311,10 @@
     calc(g * var(--_amb-dd) + var(--_amb-ss))
     calc(b * var(--_amb-dd) + var(--_amb-ss)));
 }
+/* The page's own element. Browsers draw its background on the window, behind it: isolated, the
+   fade would have nothing to blend with and turn the page black. They give the window its
+   overflow too, and clipped, the page could not be scrolled. */
+.amb-scene:where(html, body) { isolation: auto; overflow: visible; }
 
 .amb-scene::after {
   content: "";
@@ -1492,4 +1496,21 @@
   --_amb-metal-60: calc(var(--_lamp) * (.15 + var(--_peak) * exp(var(--_fall) * 0.750)) + var(--_room));
   --_amb-metal-75: calc(var(--_lamp) * (.15 + var(--_peak) * exp(var(--_fall) * 0.933)) + var(--_room));
   --_amb-metal-90: calc(var(--_lamp) * (.15 + var(--_peak) * exp(var(--_fall) * 1.000)) + var(--_room));
+}
+
+/* --------------------------------------------------------------------------
+   HIGH CONTRAST (forced colours)
+
+   The browser takes away shadows and paints, which is all a part is made of.
+   Whatever has a height gets an outline, over its border if it has one, and what
+   lies flat gets none. Focused, it keeps its focus ring. Grain, glass and the
+   fade would only be in the way of the text.
+   -------------------------------------------------------------------------- */
+@media (forced-colors: active) {
+  .ambient:where(:not(:focus-visible)), .amb-mat-glass:where(:not(:focus-visible)) {
+    outline: min(1px, max(var(--amb-thickness) * 1px, var(--amb-thickness) * -1px, var(--amb-elevation) * 1px)) solid;
+    outline-offset: -1px;
+  }
+  .amb-mat-glass { backdrop-filter: none; }
+  .amb-scene::after, .amb-mat-glass::after, .amb-mat-blasted::before, .amb-mat-brushed::before, .amb-mat-brushed-round::before { display: none; }
 }

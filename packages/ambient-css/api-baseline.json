@@ -46,6 +46,7 @@
     ".amb-rounded-xl",
     ".amb-scene",
     ".amb-scene::after",
+    ".amb-scene:where(html",
     ".amb-scope",
     ".amb-scope) *",
     ".amb-scope))",
@@ -80,7 +81,9 @@
     ":where(.amb-scene) > *",
     ":where(.amb-scope) > :where(:not(.amb-scene",
     ":where(.ambient)",
-    ":where(:root"
+    ":where(:root",
+    "@media (forced-colors: active)",
+    "body)"
   ],
   "properties": [
     "--amb-albedo",

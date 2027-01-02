@@ -23,3 +23,5 @@
 
 /* A shadow in a dark well can't be seen, so an empty box needs its rim drawn. */
 :is(.rt-BaseCheckboxRoot, .rt-BaseRadioRoot)[data-state=unchecked]:not(:focus-visible)::before { outline: 1px solid var(--gray-a7); outline-offset: -1px; }
+/* So does a field. Radix draws its border as a shadow, which the light has replaced. */
+.rt-TextFieldRoot:not(:focus-within) { outline: 1px solid var(--gray-a7); outline-offset: -1px; }

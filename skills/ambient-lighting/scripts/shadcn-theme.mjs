@@ -80,7 +80,8 @@ ${is(KEY, TOGGLE)}:hover { --amb-shade: var(--hover); }
 ${is(KEY)}:active { --amb-thickness: .4; }
 ${is(TOGGLE)}:is([data-pressed], [data-state=on]) { --amb-thickness: -1.2; --amb-shade: var(--well); }
 
-${is(FIELD, TABS)} { --amb-thickness: -1.2; --amb-shade: var(--well); border-color: transparent; }
+${is(FIELD, TABS)} { --amb-thickness: -1.2; --amb-shade: var(--well); }   /* a field keeps its border: a well alone has no edge on the side away from the lamp */
+${is(TABS)} { border-color: transparent; }
 ${is(FIELD)}.border-transparent:not(:hover, :focus-visible) { --amb-thickness: 0; background-color: transparent; }
 [data-slot=input-group] [data-slot=input] { --amb-thickness: 0; background-color: transparent; }
 ${is(TAB)} { --amb-albedo: var(--plate); --amb-thickness: 1.5; --amb-fillet-width: .6; --amb-shade: 1; border-color: transparent; }
